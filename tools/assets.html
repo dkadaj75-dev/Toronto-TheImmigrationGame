@@ -77,6 +77,7 @@
   <div id="editor"><div class="empty">Select an asset</div></div>
 </div>
 
+<script src="/tools/fields.js"></script>
 <script>
 // ------------------------------------------------------------------ state
 const API = '/api/data/';
@@ -548,6 +549,26 @@ function accidentVarOptions() {
 function accidentAssetOptions() {
   return state.assets.assets.filter((x) => x.category === 'transient').map((x) => ({ value: x.id, label: x.name }));
 }
+/** Hinged, sliding and spinning pieces of the model (game/movingparts.ts). */
+function renderMovingPartsCard(a) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = '<h2>Moving parts</h2><div class="hint">Doors, lids, drawers and drums that move while somebody uses this asset. The piece must be a separately named object in the 3D file.</div>';
+  const actions = () => (a.interactions ?? []).map((id) => [id]);
+  card.appendChild(window.FieldKit.form(a, [{ key: 'movingParts', type: 'list', addLabel: '+ Add moving part', make: () => ({ node: '', axis: 'y', angleDeg: -90 }), title: (part) => part.node || 'unnamed part', fields: [
+    { key: 'node', label: 'Object name in the model', type: 'text', placeholder: 'fridge_door' },
+    { key: 'axis', label: 'Turns around', type: 'select', blank: '— does not turn —', options: [['x', 'x (lid, oven door)'], ['y', 'y (door)'], ['z', 'z (wheel)']] },
+    { key: 'angleDeg', label: 'Opens by (degrees)', type: 'number', hint: 'Negative opens the other way.' },
+    { key: 'slide', label: 'Slides by (metres)', type: 'vec3', hint: 'For drawers and sliding doors.' },
+    { key: 'spin', label: 'Spins (turns per second)', type: 'number', hint: 'Keeps turning while in use, like a washer drum.' },
+    { key: 'openSeconds', label: 'Opens in (s)', type: 'number' }, { key: 'closeSeconds', label: 'Closes in (s)', type: 'number', hint: 'Blank = same as opening.' },
+    { key: 'holdSeconds', label: 'Stays open (s)', type: 'number', hint: 'Blank = until the action ends.' },
+    { key: 'actions', label: 'Only for actions', type: 'ids', options: actions, hint: 'Blank = any use of the asset.' },
+    { key: 'states', label: 'Open while in state', type: 'ids', options: (a.states ?? []).map((s) => [s.id]) },
+  ] }], { path: 'asset', onChange: () => { markDirty(); }, onStructural: () => renderEditor() }));
+  return card;
+}
+
 function renderAccidentsCard(a) {
   const card = document.createElement('div');
   card.className = 'card';
@@ -1306,6 +1327,8 @@ function renderEditor() {
   previewOnLabel.append(previewOn, document.createTextNode(' preview the ON state (overlay + ON mesh) in the 3D preview above'));
   cardState.appendChild(frow('Preview power state', previewOnLabel));
   appendFeatureCard(root, cardState, a, 'electronics', ['screenOverlay', 'stateMeshes']);
+
+  if (window.FieldKit) root.appendChild(renderMovingPartsCard(a));
 
   // --- B6-13 wall mount: an empty block is meaningful (enabled, default height 1.5m).
   const cardWall = document.createElement('div');

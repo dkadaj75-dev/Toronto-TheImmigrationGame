@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Condo Life — Achievements & Endings</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #141a28; color: #dfe6f2; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center;
+    padding: 10px 14px; background: #0f1420ee; backdrop-filter: blur(6px); border-bottom: 1px solid #26304a; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header .grow { flex: 1; }
+  button { border: 0; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; background: #2c3a58; color: #dfe6f2; }
+  button.primary { background: #3d6fd2; color: #fff; }
+  button.danger { background: #7a3040; }
+  button.mini { padding: 4px 9px; font-size: 11px; }
+  button:disabled { opacity: .45; cursor: default; }
+  #status { font-size: 12px; color: #8fa3c8; min-width: 160px; text-align: right; }
+  #status.ok { color: #7fd98a; } #status.err { color: #e58a8a; }
+  #layout { display: grid; grid-template-columns: 250px 1fr; height: calc(100vh - 53px); }
+  #sidebar { border-right: 1px solid #26304a; overflow-y: auto; padding: 8px; }
+  .event-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+    background: transparent; padding: 7px 8px; border-radius: 8px; font-size: 13px; }
+  .event-item:hover { background: #1c2436; }
+  .event-item.active { background: rgba(90,120,190,.28); }
+  .event-item .badge { margin-left: auto; font-size: 10px; color: #8fa3c8; background: #1c2436; border-radius: 999px; padding: 2px 7px; }
+  #editor { overflow-y: auto; padding: 16px; }
+  #editor .empty { color: #5f6f93; padding: 40px; text-align: center; }
+  .card { background: #1a2133; border: 1px solid #26304a; border-radius: 12px; padding: 14px; margin-bottom: 14px; max-width: 760px; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #93a3c0; }
+  .hint { color: #8fa3c8; font-size: 12px; margin: 0 0 12px; }
+  .frow { display: grid; grid-template-columns: 190px 1fr; gap: 10px; align-items: center; padding: 5px 0; }
+  .frow label { font-size: 13px; }
+  input, select { width: 100%; background: #10182a; border: 1px solid #2c3a58; color: #dfe6f2; border-radius: 6px; padding: 6px 8px; font-size: 13px; }
+  .effect { border: 1px solid #2c3a58; border-radius: 10px; padding: 10px; margin: 8px 0; background: #10182a; }
+  .effect-head { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .effect-head select { max-width: 220px; }
+  .effect-head .order { margin-left: auto; display: flex; gap: 6px; }
+  .effect-fields { display: grid; grid-template-columns: 150px 1fr; gap: 8px 10px; align-items: center; }
+  .warn { color: #e0a44a; font-size: 12px; margin-top: 8px; }
+  .trigger-list { font-size: 12px; color: #8fa3c8; }
+  .trigger-list code { color: #b9d2ff; }
+</style>
+
+</head>
+<body>
+<header>
+  <h1>🍁 Achievements & Endings</h1>
+  <span class="grow"></span>
+  <button id="newAchievement">+ New achievement</button>
+  <button id="newEnding">+ New ending</button>
+  <button id="save" class="primary" disabled>Save changes</button>
+  <span id="status">loading…</span>
+</header>
+<div id="layout">
+  <nav id="sidebar"></nav>
+  <div id="editor"><div class="empty">Pick something on the left</div></div>
+</div>
+
+<script src="/tools/condition-builder.js"></script>
+<script src="/tools/fields.js"></script>
+<script>
+// Achievements & Endings editor: data/progress.json (runtime: game/progress.ts). Plain inline script
+// exposed as window.ProgressEditor; everything else is read-only reference data for the dropdowns.
+window.ProgressEditor = (() => {
+'use strict';
+const API = '/api/data/', FILE = 'progress.json';
+// Endings the game shows by itself; deleting or renaming one would leave the player with a blank card.
+const ENGINE_ENDINGS = { deported: 'the visa ran out', overstayed: 'the grace period ran out', starved: 'starvation', repossessed: 'debt' };
+const state = { progress: null, refs: {}, selected: null, dirty: false };
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children); return node; };
+const setStatus = (text, cls = '') => { $('status').textContent = text; $('status').className = cls; };
+function markDirty() { state.dirty = true; $('save').disabled = false; setStatus('unsaved changes'); }
+
+const list = (kind) => state.progress[kind];
+const current = () => state.selected && list(state.selected.kind).find((entry) => entry.id === state.selected.id);
+const builder = window.ConditionBuilder.create({
+  data: () => state.refs, onValueChange: markDirty, onStructuralChange: () => { markDirty(); renderEditor(); },
+});
+const normalize = (value) => window.PathNorm?.publicUrl(value) ?? value;
+
+const FIELDS = {
+  achievements: [
+    { key: 'name', label: 'Name', type: 'text', keep: true }, { key: 'description', label: 'Description', type: 'area', rows: 2, keep: true },
+    { key: 'icon', label: 'Picture', type: 'text', placeholder: 'icons/kit/goose.png', normalize },
+    { key: 'hidden', label: 'Secret', type: 'check', hint: 'Shows as ??? until earned.' },
+    { key: 'condition', label: 'Earned when', type: 'cond', required: true, builder: () => builder, hint: '“… or more” conditions also draw the progress bar on the phone.' },
+  ],
+  endings: [
+    { key: 'kind', label: 'Kind', type: 'select', options: [['win', 'Win'], ['lose', 'Lose']] },
+    { key: 'title', label: 'Title', type: 'text', keep: true }, { key: 'text', label: 'Text', type: 'area', rows: 7, keep: true },
+    { key: 'image', label: 'Picture', type: 'text', placeholder: 'icons/kit/flag_canada.png', normalize },
+    { key: 'allowContinue', label: 'Player may keep living', type: 'check' },
+  ],
+};
+/** Events whose effects show this ending. */
+const firedBy = (endingId) => (state.refs.events?.events ?? []).filter((event) => {
+  const effects = [...(event.effects ?? []), ...(event.choices ?? []).flatMap((choice) => [...(choice.effects ?? []), ...(choice.failEffects ?? [])])];
+  return effects.some((effect) => effect.type === 'ending' && effect.ending === endingId);
+}).map((event) => event.name || event.id);
+
+function renderSidebar() {
+  const nav = $('sidebar'); nav.replaceChildren();
+  for (const [kind, title] of [['achievements', 'Achievements'], ['endings', 'Endings']]) {
+    nav.append(el('div', { className: 'hint', textContent: `${title} (${list(kind).length})` }));
+    for (const entry of list(kind)) {
+      const active = state.selected?.kind === kind && state.selected.id === entry.id;
+      const item = el('button', { className: `event-item${active ? ' active' : ''}`, onclick: () => select(kind, entry.id) }, entry.name || entry.title || entry.id);
+      item.dataset.entry = `${kind}.${entry.id}`;
+      if (kind === 'endings') item.append(el('span', { className: 'badge', textContent: entry.kind }));
+      nav.append(item);
+    }
+  }
+}
+function select(kind, id) { state.selected = { kind, id }; renderAll(); }
+
+function renderEditor() {
+  const root = $('editor'), entry = current(); root.replaceChildren();
+  if (!entry) { root.append(el('div', { className: 'empty', textContent: 'Pick something on the left' })); return; }
+  const { kind, id } = state.selected;
+  const card = el('div', { className: 'card' }, el('h2', { textContent: kind === 'endings' ? 'Ending' : 'Achievement' }), el('div', { className: 'hint', textContent: `id: ${id}` }));
+  if (kind === 'endings') {
+    const events = firedBy(id);
+    const cause = ENGINE_ENDINGS[id] ? `Shown by the game itself: ${ENGINE_ENDINGS[id]}.`
+      : events.length ? `Shown by event: ${events.join(', ')}.` : '⚠ Nothing shows this ending yet. Add a “Show an ending” effect to an event.';
+    card.append(el('div', { className: 'hint', textContent: cause }));
+  }
+  card.append(window.FieldKit.form(entry, FIELDS[kind], { path: kind, onChange: () => { markDirty(); renderSidebar(); }, onStructural: renderEditor }));
+  const move = (step) => {
+    const items = list(kind), at = items.indexOf(entry), to = at + step;
+    if (to < 0 || to >= items.length) return;
+    [items[at], items[to]] = [items[to], items[at]]; markDirty(); renderSidebar();
+  };
+  const remove = el('button', { id: 'delete', className: 'danger', textContent: 'Delete', disabled: kind === 'endings' && id in ENGINE_ENDINGS, onclick: () => {
+    if (!window.confirm(`Delete "${entry.name || entry.title}"?`)) return;
+    state.progress[kind] = list(kind).filter((other) => other !== entry); state.selected = null; markDirty(); renderAll();
+  } });
+  if (remove.disabled) remove.title = 'The game needs this ending';
+  card.append(el('div', { style: 'display:flex;gap:8px;margin-top:12px' }, el('button', { textContent: 'Move up', onclick: () => move(-1) }), el('button', { textContent: 'Move down', onclick: () => move(1) }), remove));
+  root.append(card);
+}
+function renderAll() { renderSidebar(); renderEditor(); }
+
+function add(kind, make) {
+  const ids = new Set(list(kind).map((entry) => entry.id));
+  let n = 1; while (ids.has(`${kind.slice(0, -1)}_${n}`)) n++;
+  const entry = { id: `${kind.slice(0, -1)}_${n}`, ...make }; list(kind).push(entry); markDirty(); select(kind, entry.id);
+}
+$('newAchievement').addEventListener('click', () => add('achievements', { name: 'New achievement', description: '', condition: { all: [] } }));
+$('newEnding').addEventListener('click', () => add('endings', { kind: 'win', title: 'New ending', text: '' }));
+
+/** An achievement with no condition would be earned on the first frame. */
+const problems = () => list('achievements').filter((entry) => { const tree = entry.condition; return !tree || (tree.all ?? tree.any)?.length === 0; }).map((entry) => entry.name || entry.id);
+
+async function load() {
+  setStatus('loading…');
+  try {
+    const get = async (file) => { const res = await fetch(API + file); if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`); return res.json(); };
+    const optional = (file) => get(file).catch(() => null);
+    const [progress, stats, simstate, quests, npcs, interactions, events] = await Promise.all([
+      get(FILE), get('stats.json'), get('simstate.json'), get('quests.json'), optional('npcs.json'), optional('interactions.json'), optional('events.json')]);
+    progress.achievements ??= []; progress.endings ??= [];
+    Object.assign(state, { progress, refs: { stats, simstate, quests, npcs, interactions, events }, dirty: false });
+    renderAll(); $('save').disabled = true; setStatus('loaded', 'ok');
+  } catch (error) { setStatus(String(error.message || error), 'err'); }
+}
+async function save() {
+  const missing = problems();
+  if (missing.length) { setStatus(`“${missing[0]}” needs at least one “earned when” condition`, 'err'); return; }
+  setStatus('saving…');
+  try {
+    const res = await fetch(API + FILE, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.progress, null, 2) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.dirty = false; $('save').disabled = true; setStatus('saved — game hot-reloads', 'ok');
+  } catch (error) { setStatus(String(error.message || error), 'err'); }
+}
+$('save').addEventListener('click', save);
+window.addEventListener('beforeunload', (event) => { if (state.dirty) event.preventDefault(); });
+load();
+return { state, load, save, select, problems, firedBy };
+})();
+</script>
+<script src="/tools/pathnorm.js"></script>
+<script src="/tools/nav.js"></script>
+</body>
+</html>

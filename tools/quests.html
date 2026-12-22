@@ -110,6 +110,7 @@
 </main>
 
 <script src="/tools/condition-builder.js"></script>
+<script src="/tools/fields.js"></script>
 <script>
 // ------------------------------------------------------------------ state
 // Quest Editor: CRUD data/simstate.json (designer variables) and data/quests.json (quests +
@@ -131,10 +132,10 @@ async function fetchJson(name) {
 async function load() {
   setStatus('loading…');
   try {
-    const [simstate, quests, stats, assets, visas, npcs, events] = await Promise.all([
-      fetchJson('simstate.json'), fetchJson('quests.json'), fetchJson('stats.json'), fetchJson('assets.json'), fetchJson('visas.json'), fetchJson('npcs.json'), fetchJson('events.json'),
+    const [simstate, quests, stats, assets, visas, npcs, events, interactions] = await Promise.all([
+      fetchJson('simstate.json'), fetchJson('quests.json'), fetchJson('stats.json'), fetchJson('assets.json'), fetchJson('visas.json'), fetchJson('npcs.json'), fetchJson('events.json'), fetchJson('interactions.json').catch(() => null),
     ]);
-    state.simstate = simstate; state.quests = quests; state.stats = stats; state.assets = assets; state.visas = visas; state.npcs = npcs; state.events = events;
+    state.simstate = simstate; state.quests = quests; state.stats = stats; state.assets = assets; state.visas = visas; state.npcs = npcs; state.events = events; state.interactions = interactions;
     state.dirty.clear();
     if (!state.selectedQuest && quests.quests.length) state.selectedQuest = quests.quests[0].id;
     renderAll();
@@ -203,7 +204,7 @@ function checkInput(get, set, path, opts = {}) {
 // exactly as before; condBuilder.render(node, path) draws the same DOM the inline builder did.
 const { isLeafCond, getLeafOp, anyLeaf, stripCondition } = window.ConditionBuilder;
 const condBuilder = window.ConditionBuilder.create({
-  data: () => ({ stats: state.stats, simstate: state.simstate, quests: state.quests }),
+  data: () => ({ stats: state.stats, simstate: state.simstate, quests: state.quests, npcs: state.npcs, events: state.events, interactions: state.interactions }),
   onStructuralChange: () => { markDirty("quests.json"); renderQuestEditor(); },
   onValueChange: () => { markDirty("quests.json"); renderValidation(); },
 });
@@ -384,6 +385,10 @@ function renderQuestEditor() {
   descArea.dataset.path = 'description'; descArea.rows = 2; descArea.value = quest.description;
   descArea.addEventListener('input', () => { quest.description = descArea.value; markDirty('quests.json'); });
   card1.appendChild(frow('description', descArea));
+  if (window.FieldKit) card1.appendChild(window.FieldKit.form(quest, [
+    { key: 'hint', label: 'How to do it', type: 'area', rows: 2, hint: 'Plain instructions, shown under the quest and on the goal chip.' },
+    { key: 'main', label: 'Main story', type: 'check', hint: 'Main quests come first in the log and drive the goal chip.' },
+  ], { path: 'quest', onChange: () => markDirty('quests.json'), onStructural: () => renderQuestEditor() }));
   const onceWrap = document.createElement('div');
   onceWrap.appendChild(checkInput(() => quest.onceOnly, (v) => { quest.onceOnly = v; renderQuestSidebar(); }, 'onceOnly', { file: 'quests.json' }));
   const onceHint = document.createElement('div');

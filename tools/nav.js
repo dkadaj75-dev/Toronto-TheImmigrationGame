@@ -43,6 +43,7 @@
       { id: 'social', label: 'Social', href: '/tools/social.html' },
       { id: 'theme', label: 'Theme', href: '/tools/theme.html' },
       { id: 'events', label: 'Events', href: '/tools/events.html' },
+      { id: 'progress', label: 'Endings', href: '/tools/progress.html' },
       { id: 'system', label: 'System', href: '/tools/system.html' },
     ];
 

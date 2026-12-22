@@ -106,6 +106,7 @@
 </main>
 
 <script src="/tools/condition-builder.js"></script>
+<script src="/tools/fields.js"></script>
 <script>
 // Career Editor V4: plain inline script for jsdom. It edits visas.json and jobs.json only;
 // tuning/stats/simstate/quests are read-only references for integrity checks and dropdowns.
@@ -261,6 +262,10 @@ function renderVisaEditor() {
     if (v) visa.obtainedVia = v; else delete visa.obtainedVia; markDirty('visas.json');
   }, 'visa.obtainedVia')));
   details.appendChild(frow('application days', numberInput(visa.applicationDays, (v) => { visa.applicationDays = v; markDirty('visas.json'); }, 'visa.applicationDays', { min: 0, emptyValue: 0 })));
+  if (window.FieldKit) details.appendChild(window.FieldKit.form(visa, [
+    { key: 'fee', label: 'application fee', type: 'number', hint: 'Charged when the player applies. Blank = free.' },
+    { key: 'rank', label: 'rank', type: 'number', hint: 'Higher = better status. A job or quest never swaps a visa for a lower rank.' },
+  ], { path: 'visa', onChange: () => markDirty('visas.json'), onStructural: renderVisaEditor }));
   root.appendChild(details);
   const requirements = card('Application requirements'); requirements.appendChild(conditionEditor(visa, 'visa', 'visas.json')); root.appendChild(requirements);
   const actions = card('Actions'); const del = document.createElement('button'); del.id = 'deleteVisa'; del.className = 'danger'; del.textContent = 'Delete visa';

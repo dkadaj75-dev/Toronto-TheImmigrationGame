@@ -83,6 +83,8 @@
     </section>
   </aside>
 </main>
+<script src="/tools/condition-builder.js"></script>
+<script src="/tools/fields.js"></script>
 <script>
 (() => {
 'use strict';
@@ -147,6 +149,10 @@ function selectInput(rows,current,onValue,file,blankLabel){
   return select;
 }
 function uniqueId(prefix,existing){ const used=new Set(existing); let n=existing.length+1; while(used.has(prefix+n)) n++; return prefix+n; }
+const conditionBuilder=window.ConditionBuilder?.create({
+  data:()=>({ stats:state.stats, simstate:state.simstate, quests:state.quests, npcs:state.npcs, interactions:state.interactions, events:state.events }),
+  onStructuralChange:()=>{ markDirty(SOCIAL_FILE); renderInteractions(); }, onValueChange:()=>markDirty(SOCIAL_FILE),
+});
 function levelRows(){ return state.social.relationship.levels.map((l)=>[l.id,l.id]); }
 function assetRows(){
   const categories=[...new Set([...(state.assets?.categories||[]),...(state.assets?.assets||[]).map((a)=>a.category)])];
@@ -222,6 +228,15 @@ function renderNpcs(){
     const visitorActionsText=textInput((npc.visitorActions||[]).join(', '),(v)=>{ const list=v.split(',').map((x)=>x.trim()).filter(Boolean); if(list.length) npc.visitorActions=list; else delete npc.visitorActions; },NPCS_FILE,{placeholder:'chat, hug (interaction ids, comma-separated)'});
     appendField(grid,'Visitor actions (autonomy)',visitorActionsText);
     box.appendChild(grid);
+
+    if(window.FieldKit) box.appendChild(window.FieldKit.form(npc,[
+      { key:'bio', label:'Who they are', type:'area', rows:2, hint:'Shown on their contact card.' },
+      { key:'look', label:'Looks', type:'group', hint:'Dresses the shared character models, so new people need no new 3D files.', fields:[
+        { key:'colors', label:'Colours', type:'group', fields:['top','bottom','shoes','hair','skin'].map((key)=>({ key, label:key, type:'text', placeholder:'#aa3344' })) },
+        { key:'heightScale', label:'Height (1 = normal)', type:'number' },
+        { key:'hat', label:'Hat model', type:'text', placeholder:'models/kit/hat_toque.glb', normalize:normalizeSourcePath },
+      ] },
+    ],{ path:'npc.'+npc.id, onChange:()=>markDirty(NPCS_FILE), onStructural:renderNpcs }));
 
     const persTitle=document.createElement('h3'); persTitle.textContent='Personality'; box.appendChild(persTitle);
     npc.personality||={};
@@ -371,8 +386,15 @@ function renderInteractions(){
     appendField(grid,'Relationship gain',numberInput(it.relationshipGain,(v)=>it.relationshipGain=v,SOCIAL_FILE,{step:'any'}));
     appendField(grid,'Requires level ≥',selectInput(levels,it.requiresLevelAtLeast??'',(v)=>it.requiresLevelAtLeast=v||null,SOCIAL_FILE,'— none —'));
     appendField(grid,'Requires level ≤',selectInput(levels,it.requiresLevelAtMost??'',(v)=>it.requiresLevelAtMost=v||null,SOCIAL_FILE,'— none —'));
-    appendField(grid,'Special',selectInput([['endVisit','endVisit']],it.special??'',(v)=>{ if(v) it.special=v; else delete it.special; },SOCIAL_FILE,'— none —'));
+    appendField(grid,'Special',selectInput([['endVisit','They leave'],['exchangeContact','You get their number']],it.special??'',(v)=>{ if(v) it.special=v; else delete it.special; },SOCIAL_FILE,'— none —'));
     box.appendChild(grid);
+
+    if(window.FieldKit&&window.ConditionBuilder) box.appendChild(window.FieldKit.form(it,[
+      { key:'cost', label:'Costs money', type:'number' },
+      { key:'distanceMeters', label:'Distance between the two (m)', type:'number', hint:'Blank = the normal talking distance.' },
+      { key:'emitsEvent', label:'Fires event', type:'select', blank:'— none —', options:()=>(state.events?.events||[]).map((e)=>[e.id,e.name||e.id]) },
+      { key:'conditions', label:'Only offered if', type:'cond', builder:()=>conditionBuilder },
+    ],{ path:`interactions.${index}`, onChange:()=>markDirty(SOCIAL_FILE), onStructural:renderInteractions }));
 
     const flags=document.createElement('div'); flags.className='grid';
     const autoLabel=document.createElement('label'); autoLabel.className='checkline'; autoLabel.append(checkboxInput(it.autonomyEligible,(v)=>it.autonomyEligible=v,SOCIAL_FILE),document.createTextNode('Autonomy eligible'));
@@ -460,7 +482,9 @@ async function load(){
     const get=async(path)=>{ const r=await fetch(API+path); if(!r.ok) throw new Error(path+': '+r.status); return r.json(); };
     // interactions.json is READ-ONLY reference data here (feeds the visitorActions picker); never PUT.
     const [npcs,social,stats,assets,interactions]=await Promise.all([get(NPCS_FILE),get(SOCIAL_FILE),get('stats.json'),get('assets.json'),get('interactions.json')]);
-    Object.assign(state,{npcs,social,stats,assets,interactions}); state.dirty.clear();
+    // Only feed the condition builder and event dropdown; the page works without them.
+    const [simstate,quests,events]=await Promise.all(['simstate.json','quests.json','events.json'].map((file)=>get(file).catch(()=>null)));
+    Object.assign(state,{npcs,social,stats,assets,interactions,simstate,quests,events}); state.dirty.clear();
     renderAll(); $('save').disabled=true; $('status').textContent='Loaded';
   }catch(error){ $('status').textContent='Load failed'; console.error('[social-editor]',error); }
 }

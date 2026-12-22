@@ -70,6 +70,8 @@ export class MovingPartsController {
     if (!def?.movingParts?.length) return null;
     const known = this.live.get(object);
     if (known?.def === def) return known.parts;
+    // Edited in the Asset Editor while open: close first, or the open pose would become the resting one.
+    for (const { node, basePosition, baseQuaternion } of known?.parts ?? []) { node.position.copy(basePosition); node.quaternion.copy(baseQuaternion); }
     const parts = def.movingParts.flatMap((part) => {
       const node = object.getObjectByName(part.node);
       return node ? [{ part, node, motion: new PartMotion(part), basePosition: node.position.clone(), baseQuaternion: node.quaternion.clone() }] : [];

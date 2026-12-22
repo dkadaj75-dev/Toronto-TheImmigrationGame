@@ -142,6 +142,7 @@
 </section>
 
 <script src="/tools/condition-builder.js"></script>
+<script src="/tools/fields.js"></script>
 <script>
 // =============================================================== Map Editor
 // Slice 1 (objects, snap, nav overlay, inspector) + Slice 2 (draw floors/walls/
@@ -180,19 +181,21 @@ async function getJson(u) { const r = await fetch(u); if (!r.ok) throw new Error
 async function boot() {
   setStatus('loading…');
   try {
-    const [list, assets, tuning, textures, stats, simstate, quests] = await Promise.all([
+    const [list, assets, tuning, textures, stats, simstate, quests, npcs] = await Promise.all([
       getJson('/api/maps'), getJson(API + 'assets.json'), getJson(API + 'tuning.json'),
       getJson('/api/textures').catch(() => []), // B9-1: texture pickers; resilient if unlisted
       // R1: reference data for the Rental availability condition builder; resilient if unavailable.
       getJson(API + 'stats.json').catch(() => ({ needs: [], skills: [] })),
       getJson(API + 'simstate.json').catch(() => ({ variables: [] })),
       getJson(API + 'quests.json').catch(() => ({ quests: [] })),
+      getJson(API + 'npcs.json').catch(() => ({ npcs: [] })),
     ]);
     state.maps = list.maps;
     state.assets = assets;
     state.tuning = tuning;
     state.textures = Array.isArray(textures) ? textures : [];
     state.stats = stats && stats.needs ? stats : { needs: [], skills: [] };
+    state.npcs = npcs;
     state.simstate = simstate && simstate.variables ? simstate : { variables: [] };
     state.quests = quests && quests.quests ? quests : { quests: [] };
     const active = tuning.map?.active;
@@ -1063,12 +1066,31 @@ let availabilityBuilder = null;
 function getAvailabilityBuilder() {
   if (!availabilityBuilder) {
     availabilityBuilder = window.ConditionBuilder.create({
-      data: () => ({ stats: state.stats, simstate: state.simstate, quests: state.quests }),
+      data: () => ({ stats: state.stats, simstate: state.simstate, quests: state.quests, npcs: state.npcs }),
       onStructuralChange: () => { markDirty(); renderInspector(); },
       onValueChange: () => { markDirty(); },
     });
   }
   return availabilityBuilder;
+}
+
+// "Public place" card: a map with a `lot` block shows in the phone's Transit tab (game/travel.ts).
+function renderLotCard(host, doc) {
+  if (!window.FieldKit) return;
+  host.appendChild(Object.assign(document.createElement('h2'), { textContent: 'Public place (Transit tab)' }));
+  const npcs = () => (state.npcs?.npcs ?? []).map((npc) => [npc.id, npc.name]);
+  host.appendChild(window.FieldKit.form(doc, [{ key: 'lot', label: 'Players can travel here', type: 'group', make: () => ({ tagline: '', travelMinutes: 30, fare: 3 }), fields: [
+    { key: 'tagline', label: 'One-line description', type: 'area', rows: 2 },
+    { key: 'icon', label: 'Picture', type: 'text', placeholder: 'icons/kit/park_bench.png', normalize: normalizeAdImagePath },
+    { key: 'travelMinutes', label: 'Trip (minutes)', type: 'number', keep: true },
+    { key: 'fare', label: 'Fare', type: 'number', hint: 'Blank = free (walking distance).' },
+    { key: 'openHours', label: 'Opening hours', type: 'group', make: () => ({ from: 9, to: 18 }), fields: [
+      { key: 'from', label: 'Opens (0–24)', type: 'number', keep: true }, { key: 'to', label: 'Closes (0–24)', type: 'number', keep: true, hint: 'Smaller than opening = closes after midnight.' }] },
+    { key: 'crowd', label: 'People who hang out here', type: 'group', make: () => ({ max: 3, minutesBetweenArrivals: 45, npcs: [] }), fields: [
+      { key: 'max', label: 'At most', type: 'number', keep: true }, { key: 'minutesBetweenArrivals', label: 'Minutes between arrivals', type: 'number' },
+      { key: 'npcs', label: 'Who', type: 'ids', keep: true, options: npcs, hint: `Known people: ${npcs().map(([id]) => id).join(', ')}` }] },
+    { key: 'conditions', label: 'Only open to the player if', type: 'cond', builder: getAvailabilityBuilder },
+  ] }], { path: 'map', onChange: markDirty, onStructural: () => renderInspector() }));
 }
 
 // Renders the "Rental ad" card into `host` for the current map's sparse `rental` block.
@@ -1262,6 +1284,7 @@ function renderInspector() {
       if (list.length) doc.music = list; else delete doc.music;
     }), { text: true, data: 'map.music' }));
     renderRentalCard(host, doc);
+    renderLotCard(host, doc);
     renderExteriorCard(host, doc);
     if (state.mode === 'floors') {
       host.appendChild(Object.assign(document.createElement('h2'), { textContent: 'New floors' }));
