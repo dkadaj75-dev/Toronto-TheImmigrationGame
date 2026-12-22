@@ -68,11 +68,17 @@
     const personality = () => (d().stats && d().stats.personality) || [];
     const variables = () => (d().simstate && d().simstate.variables) || [];
     const quests = () => (d().quests && d().quests.quests) || [];
+    // Optional sources: a host that loads them gets friendlier lists; others still see the basics.
+    const npcs = () => (d().npcs && d().npcs.npcs) || [];
+    const actions = () => (d().interactions && d().interactions.actions) || [];
+    const events = () => (d().events && d().events.events) || [];
 
     // ------------------------------------------------------------ var-path namespace helpers
     function describeVarPath(path) {
       if (path === 'funds' || path === 'creditScore' || path === 'happiness' || path === 'job.level' || path === 'time.hour' || path === 'time.day') return { kind: 'number' };
-      if (path.startsWith('needs.') || path.startsWith('skills.') || path.startsWith('personality.')) return { kind: 'number' };
+      if (/^(needs|skills|personality|counters|relationships)\./.test(path)) return { kind: 'number' };
+      if (path === 'place.isHome') return { kind: 'var', varType: 'boolean' };
+      if (path === 'place.id') return { kind: 'var', varType: 'string' };
       if (path.startsWith('vars.')) {
         const v = variables().find((x) => x.id === path.slice(5));
         return { kind: 'var', varType: v ? v.type : 'string' };
@@ -113,6 +119,15 @@
         ['Mood', [{ value: 'happiness', label: 'Happiness' }]],
         ['Career', [{ value: 'job.level', label: 'Current job level' }]],
         ['Time', [{ value: 'time.hour', label: 'Hour of day' }, { value: 'time.day', label: 'Day' }]],
+        ['Place', [{ value: 'place.isHome', label: 'Is at home' }, { value: 'place.id', label: 'Current map id' }]],
+        ['Friendship (score)', npcs().map((n) => ({ value: 'relationships.' + n.id, label: n.name }))],
+        ['Life so far', [
+          ['shifts', 'Shifts worked'], ['promotions', 'Promotions'], ['earned', 'Money earned at work'], ['missedShifts', 'Shifts missed'], ['jobsLost', 'Jobs lost'],
+          ['billsPaid', 'Bills paid'], ['accidents', 'Household accidents'], ['bladderFailures', 'Bladder failures'], ['blackouts', 'Blackouts'], ['contacts', 'Phone contacts'],
+          ['friends', 'Friends'], ['bestSkill', 'Best skill level'], ['purchases', 'Things bought'], ['moves', 'Moves'], ['lotsVisited', 'Places visited'],
+        ].map(([id, label]) => ({ value: 'counters.' + id, label }))],
+        ['Times done (action)', actions().map((a) => ({ value: 'counters.action.' + a.id, label: a.name || a.id }))],
+        ['Times fired (event)', events().map((e) => ({ value: 'counters.event.' + e.id, label: e.name || e.id }))],
         ['Variables', variables().map((v) => ({ value: 'vars.' + v.id, label: v.name }))],
         ['Quests', quests().map((q) => ({ value: 'quests.' + q.id + '.state', label: q.name + ' (state)' }))],
       ];

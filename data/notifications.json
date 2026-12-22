@@ -87,7 +87,7 @@
     },
     "workReturned": {
       "tier": "passive",
-      "icon": "icons/work.pnh"
+      "icon": "icons/work.png"
     },
     "workMissed": {
       "tier": "card",
@@ -108,7 +108,7 @@
     },
     "jobRequirementsUnmet": {
       "tier": "passive",
-      "icon": "icons/work.svg"
+      "icon": "icons/work.png"
     },
     "visaApplicationSubmitted": {
       "tier": "card",
@@ -230,13 +230,51 @@
       "icon": "icons/bed.png"
     },
     "actionRefusedUnhappy": {
-      "tier": "card"
+      "tier": "card",
+      "icon": "icons/sad.svg"
     },
     "unhappyShift": {
-      "tier": "card"
+      "tier": "card",
+      "icon": "icons/sad.svg"
     },
     "firedUnhappy": {
-      "tier": "modal"
+      "tier": "modal",
+      "icon": "icons/work.png"
+    },
+    "contactLearned": {
+      "tier": "card",
+      "icon": "icons/visitor.svg",
+      "action": {
+        "type": "phoneTab",
+        "tab": "contacts",
+        "label": "Contacts"
+      }
+    },
+    "travelBlocked": {
+      "tier": "passive",
+      "icon": "icons/transit.svg"
+    },
+    "arrivedAtLot": {
+      "tier": "passive",
+      "icon": "icons/transit.svg"
+    },
+    "lotClosed": {
+      "tier": "card",
+      "icon": "icons/transit.svg"
+    },
+    "eventResult": {
+      "tier": "card",
+      "icon": "icons/dice.svg"
+    },
+    "achievementEarned": {
+      "tier": "card",
+      "icon": "icons/trophy.svg",
+      "sound": "questCompleted",
+      "action": {
+        "type": "phoneTab",
+        "tab": "goals",
+        "label": "My dream"
+      }
     }
   }
 }

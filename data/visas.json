@@ -5,7 +5,8 @@
       "id": "visitor",
       "name": "Visitor",
       "durationDays": 3,
-      "losable": true
+      "losable": true,
+      "rank": 0
     },
     {
       "id": "lmia",
@@ -13,66 +14,8 @@
       "durationDays": 10,
       "losable": true,
       "graceDays": 3,
-      "obtainedVia": "quest"
-    },
-    {
-      "id": "temp_worker",
-      "name": "Temporary Foreign Worker",
-      "durationDays": 30,
-      "losable": true,
-      "graceDays": 10,
-      "obtainedVia": "application",
-      "requirements": {
-        "all": [
-          {
-            "var": "vars.job",
-            "eq": true
-          },
-          {
-            "var": "funds",
-            "gte": 3500
-          },
-          {
-            "var": "skills.english",
-            "gte": 25
-          },
-          {
-            "var": "vars.income",
-            "gte": 180
-          }
-        ]
-      }
-    },
-    {
-      "id": "permanent_resident",
-      "name": "Permanent Resident",
-      "durationDays": null,
-      "losable": false,
-      "obtainedVia": "application",
-      "applicationDays": 15,
-      "requirements": {
-        "all": [
-          {
-            "var": "skills.english",
-            "gte": 50
-          },
-          {
-            "var": "funds",
-            "gte": 20000
-          },
-          {
-            "var": "vars.income",
-            "gte": 350
-          }
-        ]
-      }
-    },
-    {
-      "id": "citizen",
-      "name": "Citizen",
-      "durationDays": null,
-      "losable": false,
-      "obtainedVia": "quest"
+      "obtainedVia": "quest",
+      "rank": 1
     },
     {
       "id": "bridging_work_permit",
@@ -101,7 +44,9 @@
             "gte": 500
           }
         ]
-      }
+      },
+      "rank": 2,
+      "fee": 150
     },
     {
       "id": "lmia_extension",
@@ -126,7 +71,130 @@
             "gte": 750
           }
         ]
+      },
+      "rank": 3,
+      "fee": 155
+    },
+    {
+      "id": "study_permit",
+      "name": "Study Permit",
+      "durationDays": 30,
+      "losable": true,
+      "graceDays": 4,
+      "rank": 4,
+      "obtainedVia": "quest"
+    },
+    {
+      "id": "temp_worker",
+      "name": "Temporary Foreign Worker",
+      "durationDays": 30,
+      "losable": true,
+      "graceDays": 10,
+      "obtainedVia": "application",
+      "requirements": {
+        "all": [
+          {
+            "var": "vars.job",
+            "eq": true
+          },
+          {
+            "var": "funds",
+            "gte": 2500
+          },
+          {
+            "var": "skills.english",
+            "gte": 20
+          },
+          {
+            "var": "vars.income",
+            "gte": 180
+          }
+        ]
+      },
+      "rank": 5,
+      "fee": 230
+    },
+    {
+      "id": "post_grad_permit",
+      "name": "Post-Grad Work Permit",
+      "durationDays": 40,
+      "losable": true,
+      "graceDays": 5,
+      "rank": 6,
+      "obtainedVia": "quest"
+    },
+    {
+      "id": "spousal_permit",
+      "name": "Spousal Open Work Permit",
+      "durationDays": 60,
+      "losable": true,
+      "graceDays": 5,
+      "rank": 7,
+      "obtainedVia": "application",
+      "applicationDays": 1,
+      "fee": 255,
+      "requirements": {
+        "all": [
+          {
+            "var": "vars.married",
+            "eq": true
+          }
+        ]
       }
+    },
+    {
+      "id": "permanent_resident",
+      "name": "Permanent Resident",
+      "durationDays": null,
+      "losable": false,
+      "obtainedVia": "application",
+      "applicationDays": 5,
+      "requirements": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "vars.ielts",
+                "eq": true
+              },
+              {
+                "var": "skills.english",
+                "gte": 50
+              }
+            ]
+          },
+          {
+            "var": "vars.biometrics",
+            "eq": true
+          },
+          {
+            "var": "funds",
+            "gte": 8000
+          },
+          {
+            "any": [
+              {
+                "var": "vars.income",
+                "gte": 260
+              },
+              {
+                "var": "vars.married",
+                "eq": true
+              }
+            ]
+          }
+        ]
+      },
+      "rank": 9,
+      "fee": 1525
+    },
+    {
+      "id": "citizen",
+      "name": "Citizen",
+      "durationDays": null,
+      "losable": false,
+      "obtainedVia": "quest",
+      "rank": 10
     }
   ]
 }

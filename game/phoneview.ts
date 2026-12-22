@@ -249,6 +249,12 @@ export class PhoneView {
       level.textContent = `${contact.levelLabel} · ${Math.round(contact.score)}`;
       identity.appendChild(level);
       title.replaceWith(identity);
+      if (contact.bio) {
+        const bio = document.createElement('div');
+        bio.className = 'phone-contact-bio';
+        bio.textContent = contact.bio;
+        card.el.appendChild(bio);
+      }
 
       const bar = document.createElement('div');
       bar.className = 'phone-contact-score';

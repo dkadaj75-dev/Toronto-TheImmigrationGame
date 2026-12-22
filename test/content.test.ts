@@ -1,0 +1,140 @@
+// content.test.ts — integrity of the authored game: every id and file the data mentions exists, and
+// every goal is reachable. Runs against LIVE data, so a rename in one tool that breaks another file
+// is caught here instead of in play. Run: npx tsx test/content.test.ts
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { InteractionsData, AssetsData, Condition, EventEffect, EventsData, JobsData, MapData, NotificationsData, QuestsData, SimStateData, StatsData, TuningData, VisasData } from '../game/data';
+import type { NpcsData } from '../game/npc';
+import type { SocialData } from '../game/social';
+import { ENGINE_ENDINGS, type ProgressData } from '../game/progress';
+import { LIFE_COUNTERS } from '../game/lifestats';
+import { MAX_EVENT_DEPTH } from '../game/events';
+
+let failures = 0;
+const check = (name: string, problems: string[]) => {
+  if (!problems.length) { console.log(`  ok  ${name}`); return; }
+  failures++; console.error(`FAIL  ${name}: ${[...new Set(problems)].slice(0, 12).join(' | ')}`);
+};
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = <T>(file: string): T => JSON.parse(readFileSync(join(root, 'data', file), 'utf8')) as T;
+
+const assets = read<AssetsData>('assets.json'), actions = read<InteractionsData>('interactions.json'), stats = read<StatsData>('stats.json');
+const events = read<EventsData>('events.json'), quests = read<QuestsData>('quests.json'), simstate = read<SimStateData>('simstate.json');
+const jobs = read<JobsData>('jobs.json'), visas = read<VisasData>('visas.json'), npcs = read<NpcsData>('npcs.json'), social = read<SocialData>('social.json');
+const progress = read<ProgressData>('progress.json'), notifications = read<NotificationsData>('notifications.json'), tuning = read<TuningData>('tuning.json');
+const maps = readdirSync(join(root, 'data/maps')).filter((file) => file.endsWith('.json') && file !== 'index.json').map((file) => read<MapData>(`maps/${file}`));
+
+const ids = (list: readonly { id: string }[]) => new Set(list.map((entry) => entry.id));
+const A = { asset: ids(assets.assets), action: ids(actions.actions), event: ids(events.events), quest: ids(quests.quests), need: ids(stats.needs), skill: ids(stats.skills),
+  trait: ids(stats.personality ?? []), variable: ids(simstate.variables), job: ids(jobs.jobs), visa: ids(visas.visas), npc: ids(npcs.npcs), social: ids(social.interactions),
+  map: ids(maps), ending: ids(progress.endings), note: new Set(Object.keys(notifications.events)) };
+
+console.log('content.test — no duplicate ids');
+for (const [name, list] of Object.entries({ assets: assets.assets, actions: actions.actions, events: events.events, quests: quests.quests, jobs: jobs.jobs, visas: visas.visas, npcs: npcs.npcs, achievements: progress.achievements, endings: progress.endings })) {
+  const seen = new Set<string>();
+  check(name, (list as { id: string }[]).filter(({ id }) => seen.has(id) || !seen.add(id)).map(({ id }) => id));
+}
+
+console.log('content.test — effects');
+const effects: [string, EventEffect][] = events.events.flatMap((def) => [
+  ...def.effects, ...(def.choices ?? []).flatMap((choice) => [...choice.effects, ...(choice.failEffects ?? [])]),
+].map((effect): [string, EventEffect] => [def.id, effect]));
+const customCounters = new Set(effects.flatMap(([, effect]) => (effect.type === 'counter' ? [effect.counter] : [])));
+check('every effect points at something real', effects.flatMap(([where, e]) => {
+  const bad = (ok: boolean, what: string) => (ok ? [] : [`${where}: ${e.type} ${what}`]);
+  switch (e.type) {
+    case 'notification': return bad(A.note.has(e.event), e.event);
+    case 'setVar': return bad(A.variable.has(e.var), e.var);
+    case 'grantVisa': return bad(A.visa.has(e.statusId), e.statusId);
+    case 'unlockAsset': case 'spawnTransient': return bad(A.asset.has(e.asset), e.asset);
+    case 'needDelta': return bad(A.need.has(e.need), e.need);
+    case 'skillDelta': return bad(A.skill.has(e.skill), e.skill);
+    case 'relationshipDelta': return bad(!e.npc || A.npc.has(e.npc), e.npc ?? '');
+    case 'grantContact': return bad(A.npc.has(e.npc), e.npc);
+    case 'fireEvent': return bad(A.event.has(e.event), e.event);
+    case 'ending': return bad(A.ending.has(e.ending), e.ending);
+    default: return [];
+  }
+}));
+const depth = (id: string, seen: string[] = []): number => seen.includes(id) ? Infinity
+  : 1 + Math.max(0, ...effects.flatMap(([where, e]) => (where === id && e.type === 'fireEvent' ? [depth(e.event, [...seen, id])] : [])));
+check('no event chain loops or outruns the depth cap', events.events.filter((def) => depth(def.id) > MAX_EVENT_DEPTH).map((def) => def.id));
+check('dilemmas offer 2–4 answers and at least one is always available', events.events.filter((def) => def.choices)
+  .filter((def) => def.choices!.length < 2 || def.choices!.length > 4 || def.choices!.every((choice) => choice.conditions)).map((def) => def.id));
+check('random events are dilemmas or do something', events.events.filter((def) => def.random && !def.choices?.length && !def.effects.length).map((def) => def.id));
+check('random events name real places', events.events.flatMap((def) => (def.random?.lots ?? []).filter((lot) => !maps.find((map) => map.id === lot)?.lot).map((lot) => `${def.id}: ${lot}`)));
+
+console.log('content.test — conditions');
+const counterIds = new Set<string>([...Object.values(LIFE_COUNTERS).filter((value): value is Exclude<typeof value, (id: string) => string> => typeof value === 'string'), ...customCounters]);
+const counterOk = (id: string) => counterIds.has(id)
+  || (id.startsWith('action.') && A.action.has(id.slice(7))) || (id.startsWith('event.') && A.event.has(id.slice(6)))
+  || (id.startsWith('social.') && A.social.has(id.slice(7))) || (id.startsWith('lot.') && !!maps.find((map) => map.id === id.slice(4))?.lot);
+const conditions: [string, Condition][] = [
+  ...actions.actions.map((x) => [`action ${x.id}`, x.conditions]), ...quests.quests.flatMap((x) => [[`quest ${x.id}`, x.trigger], [`quest ${x.id}`, x.completion]]),
+  ...events.events.flatMap((x) => [[`event ${x.id}`, x.conditions], ...(x.choices ?? []).map((c) => [`event ${x.id}`, c.conditions])]),
+  ...jobs.jobs.flatMap((x) => [[`job ${x.id}`, x.requirements], ...x.levels!.map((l) => [`job ${x.id}`, l.requirements])]), ...visas.visas.map((x) => [`visa ${x.id}`, x.requirements]),
+  ...social.interactions.map((x) => [`social ${x.id}`, x.conditions]), ...progress.achievements.map((x) => [`achievement ${x.id}`, x.condition]),
+  ...maps.flatMap((x) => [[`map ${x.id}`, x.rental?.availability], [`map ${x.id}`, x.lot?.conditions]]),
+].filter((entry): entry is [string, Condition] => !!entry[1]);
+const numeric = /^(needs|skills|personality|counters|relationships)\.|^(funds|creditScore|happiness|time\.hour|time\.day|job\.level)$/;
+check('every condition reads a real value, with an operator that can work', conditions.flatMap(([where, condition]) => {
+  const walk = (node: Condition): string[] => {
+    if ('all' in node) return node.all.flatMap(walk);
+    if ('any' in node) return node.any.flatMap(walk);
+    const [space, ...rest] = node.var.split('.'), id = rest.join('.');
+    const value = node.eq ?? node.neq;
+    const known = { needs: A.need.has(id), skills: A.skill.has(id), personality: A.trait.has(id), vars: A.variable.has(id), counters: counterOk(id), relationships: A.npc.has(id),
+      quests: A.quest.has(id.replace(/\.state$/, '')) && ['locked', 'active', 'done'].includes(String(value)), place: id === 'isHome' ? typeof value === 'boolean' : A.map.has(String(value)) }[space] ?? numeric.test(node.var);
+    if (!known) return [`${where}: ${JSON.stringify(node)}`];
+    const type = simstate.variables.find((entry) => entry.id === id)?.type;
+    if ((node.gte !== undefined || node.lte !== undefined) && !numeric.test(node.var) && !(space === 'vars' && type === 'number')) return [`${where}: ${node.var} is not a number`];
+    if (node.var === 'vars.visaStatus' && !A.visa.has(String(value))) return [`${where}: unknown visa ${value}`];
+    if (node.var === 'vars.homeMap' && value !== null && !A.map.has(String(value)) && node.eq !== undefined) return [`${where}: unknown map ${value}`];
+    return [];
+  };
+  return walk(condition);
+}));
+
+console.log('content.test — links between files');
+check('actions fire real events', actions.actions.filter((x) => x.emitsEvent && !A.event.has(x.emitsEvent)).map((x) => `${x.id}: ${x.emitsEvent}`));
+check('social interactions fire real events', social.interactions.filter((x) => x.emitsEvent && !A.event.has(x.emitsEvent)).map((x) => x.id));
+check('assets offer real interactions', assets.assets.flatMap((x) => x.interactions.filter((id) => !A.action.has(id)).map((id) => `${x.id}: ${id}`)));
+check('quest rewards are real', quests.quests.flatMap((x) => x.rewards.filter((r) => (r.type === 'event' && !A.event.has(r.event)) || (r.type === 'grantVisa' && !A.visa.has(r.statusId)) || (r.type === 'unlockAsset' && !A.asset.has(r.asset)) || (r.type === 'setVar' && !A.variable.has(r.var))).map(() => x.id)));
+check('jobs grant real visas', jobs.jobs.filter((x) => x.grantsVisa && !A.visa.has(x.grantsVisa)).map((x) => x.id));
+check('jobs have levels that never pay less', jobs.jobs.filter((x) => !x.levels?.length || x.levels.some((level, i, all) => i > 0 && level.payPerShift < all[i - 1].payPerShift)).map((x) => x.id));
+check('NPC autonomy uses real actions', npcs.npcs.flatMap((x) => (x.visitorActions ?? []).filter((id) => !A.action.has(id)).map((id) => `${x.id}: ${id}`)));
+check('lot crowds are real people', maps.flatMap((x) => (x.lot?.crowd?.npcs ?? []).filter((id) => !A.npc.has(id)).map((id) => `${x.id}: ${id}`)));
+check('the engine’s losing endings are written', Object.values(ENGINE_ENDINGS).filter((id) => progress.endings.find((ending) => ending.id === id)?.kind !== 'lose'));
+
+console.log('content.test — goals can be reached');
+const granted = new Set(['visitor', ...visas.visas.filter((x) => x.obtainedVia === 'application').map((x) => x.id), ...jobs.jobs.flatMap((x) => x.grantsVisa ?? []),
+  ...effects.flatMap(([, e]) => (e.type === 'grantVisa' ? [e.statusId] : [])), ...quests.quests.flatMap((x) => x.rewards.flatMap((r) => (r.type === 'grantVisa' ? [r.statusId] : [])))]);
+check('every visa can be obtained', visas.visas.filter((x) => !granted.has(x.id)).map((x) => x.id));
+const reachable = new Set<string>([...actions.actions.flatMap((x) => x.emitsEvent ?? []), ...social.interactions.flatMap((x) => x.emitsEvent ?? []), ...events.events.filter((x) => x.random).map((x) => x.id),
+  ...quests.quests.flatMap((x) => x.rewards.flatMap((r) => (r.type === 'event' ? [r.event] : []))), ...assets.assets.flatMap((x) => (x.accidentRisks ?? []).flatMap((r) => r.emitsEvent ?? []))]);
+for (let grew = true; grew;) { grew = false; for (const [where, e] of effects) if (e.type === 'fireEvent' && reachable.has(where) && !reachable.has(e.event)) { reachable.add(e.event); grew = true; } }
+check('every event can happen', events.events.filter((x) => !reachable.has(x.id)).map((x) => x.id));
+check('there is a way to win', effects.some(([where, e]) => e.type === 'ending' && reachable.has(where) && progress.endings.find((x) => x.id === e.ending)?.kind === 'win') ? [] : ['no reachable winning ending']);
+check('every quest completes on something and says how', quests.quests.filter((x) => ('all' in x.completion && !x.completion.all.length) || !x.description || !x.hint).map((x) => x.id));
+const placed = new Set(maps.flatMap((x) => x.placedObjects.map((o) => o.asset)));
+const offered = new Set(assets.assets.filter((x) => placed.has(x.id) || typeof x.buyPrice === 'number' || x.category === 'transient' || x.category === 'door').flatMap((x) => x.interactions));
+check('actions that goals count can be done somewhere', conditions.flatMap(([where, c]) => [...JSON.stringify(c).matchAll(/counters\.action\.(\w+)/g)].filter((m) => !offered.has(m[1])).map((m) => `${where}: ${m[1]}`)));
+
+console.log('content.test — files');
+const files = (folder: string): string[] => readdirSync(join(root, 'public', folder), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? files(`${folder}/${entry.name}`) : [`${folder}/${entry.name}`]));
+const present = new Set(['icons', 'models', 'sounds', 'textures', 'npcs'].filter((folder) => existsSync(join(root, 'public', folder))).flatMap(files)); // exact case, as on the web host
+const mentioned: string[] = [];
+const collect = (value: unknown, key = ''): void => {
+  if (key.startsWith('_')) return;
+  if (typeof value === 'string') { if (/^\/?(icons|models|sounds|textures|npcs)\/.+\.\w+$/.test(value)) mentioned.push(value.replace(/^\//, '')); }
+  else if (value && typeof value === 'object') for (const [k, child] of Object.entries(value)) collect(child, Array.isArray(value) ? key : k);
+};
+for (const file of readdirSync(join(root, 'data')).filter((name) => name.endsWith('.json'))) collect(read(file));
+maps.forEach((map) => collect(map));
+check(`${new Set(mentioned).size} pictures, models and sounds exist`, mentioned.filter((path) => !present.has(path)));
+check('tuning names a real start', [A.map.has(tuning.game?.activeMap ?? 'condo') ? '' : 'activeMap', A.visa.has(tuning.visa?.startStatus ?? '') ? '' : 'startStatus'].filter(Boolean));
+
+if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }
+console.log('\nall content tests passed');

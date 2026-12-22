@@ -1,0 +1,456 @@
+{
+  "id": "jim_nortons",
+  "name": "Jim Nortons",
+  "gridSize": 0.25,
+  "snapStep": 0.25,
+  "bounds": {
+    "w": 11,
+    "h": 9
+  },
+  "lot": {
+    "tagline": "Coffee, donuts, and free English practice with people who also hate their job.",
+    "icon": "icons/kit/cafe_counter.png",
+    "travelMinutes": 25,
+    "fare": 3,
+    "openHours": {
+      "from": 5,
+      "to": 23
+    },
+    "crowd": {
+      "max": 4,
+      "minutesBetweenArrivals": 50,
+      "npcs": [
+        "amara",
+        "Mahmoud",
+        "dona_gloria",
+        "priya",
+        "kevin",
+        "brad"
+      ]
+    }
+  },
+  "floors": [
+    {
+      "id": "cafe",
+      "polygon": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          10.5,
+          0.5
+        ],
+        [
+          10.5,
+          6
+        ],
+        [
+          0.5,
+          6
+        ]
+      ],
+      "material": "tile",
+      "texture": "textures/diner_check.jpg"
+    },
+    {
+      "id": "washroom",
+      "polygon": [
+        [
+          0.5,
+          6
+        ],
+        [
+          3.5,
+          6
+        ],
+        [
+          3.5,
+          8.5
+        ],
+        [
+          0.5,
+          8.5
+        ]
+      ],
+      "material": "tile",
+      "texture": "textures/Tiling.jpg"
+    },
+    {
+      "id": "lounge",
+      "polygon": [
+        [
+          3.5,
+          6
+        ],
+        [
+          10.5,
+          6
+        ],
+        [
+          10.5,
+          8.5
+        ],
+        [
+          3.5,
+          8.5
+        ]
+      ],
+      "material": "tile",
+      "texture": "textures/diner_check.jpg"
+    }
+  ],
+  "walls": [
+    {
+      "from": [
+        0.5,
+        0.5
+      ],
+      "to": [
+        0.5,
+        8.5
+      ],
+      "texture": "textures/wall_cafe.jpg",
+      "textureB": "textures/brick.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        0.5
+      ],
+      "to": [
+        10.5,
+        0.5
+      ],
+      "texture": "textures/wall_cafe.jpg",
+      "textureB": "textures/brick.jpg"
+    },
+    {
+      "from": [
+        10.5,
+        0.5
+      ],
+      "to": [
+        10.5,
+        8.5
+      ],
+      "texture": "textures/brick.jpg",
+      "textureB": "textures/wall_cafe.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        8.5
+      ],
+      "to": [
+        10.5,
+        8.5
+      ],
+      "texture": "textures/brick.jpg",
+      "textureB": "textures/wall_cafe.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        6
+      ],
+      "to": [
+        3.5,
+        6
+      ],
+      "texture": "textures/Tiling.jpg",
+      "textureB": "textures/wall_cafe.jpg"
+    },
+    {
+      "from": [
+        3.5,
+        6
+      ],
+      "to": [
+        3.5,
+        8.5
+      ],
+      "texture": "textures/wall_cafe.jpg",
+      "textureB": "textures/Tiling.jpg"
+    }
+  ],
+  "doors": [
+    {
+      "at": [
+        0.5,
+        4.5
+      ],
+      "orientation": "vertical",
+      "assetId": "door_exterior"
+    },
+    {
+      "at": [
+        2.5,
+        6
+      ],
+      "orientation": "horizontal",
+      "assetId": "door_basic"
+    }
+  ],
+  "windows": [
+    {
+      "at": [
+        10.5,
+        3
+      ],
+      "orientation": "vertical",
+      "assetId": "window_basic",
+      "width": 1.0
+    },
+    {
+      "at": [
+        6,
+        8.5
+      ],
+      "orientation": "horizontal",
+      "assetId": "window_basic",
+      "width": 1.0
+    },
+    {
+      "at": [
+        8.5,
+        8.5
+      ],
+      "orientation": "horizontal",
+      "assetId": "window_basic",
+      "width": 1.0
+    }
+  ],
+  "spawn": {
+    "pos": [
+      1.25,
+      4.5
+    ],
+    "facingDeg": 90
+  },
+  "placedObjects": [
+    {
+      "asset": "cafe_counter",
+      "pos": [
+        4,
+        1.875
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "counter",
+      "pos": [
+        5.375,
+        1.875
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "espresso_machine",
+      "pos": [
+        5.375,
+        1.875
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "menu_board",
+      "pos": [
+        4,
+        0.61
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "fridge",
+      "pos": [
+        7.25,
+        1.1
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "poster_raccoon",
+      "pos": [
+        0.61,
+        2.5
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "stool",
+      "pos": [
+        7,
+        2.75
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "cafe_table",
+      "pos": [
+        8.5,
+        2.75
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "stool",
+      "pos": [
+        9.5,
+        2.75
+      ],
+      "rotDeg": 270
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        8.5,
+        1.75
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "cafe_table",
+      "pos": [
+        5.5,
+        5
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        5.5,
+        6
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        4.5,
+        5
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "cafe_table",
+      "pos": [
+        9,
+        5.5
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        8,
+        5.5
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        9.5,
+        6.5
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "armchair",
+      "pos": [
+        7,
+        7.75
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "plant",
+      "pos": [
+        10,
+        8
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "flag_canada",
+      "pos": [
+        9.9,
+        0.85
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "garbage_can",
+      "pos": [
+        2.5,
+        0.9
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "stool",
+      "pos": [
+        4,
+        7
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "cafe_table",
+      "pos": [
+        4.25,
+        8
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "toilet",
+      "pos": [
+        1.1,
+        8
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "sink",
+      "pos": [
+        3,
+        8.15
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "mirror",
+      "pos": [
+        3,
+        8.42
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "wall_lamp",
+      "pos": [
+        0.64,
+        3
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "wall_lamp",
+      "pos": [
+        9,
+        0.64
+      ],
+      "rotDeg": 0
+    }
+  ],
+  "music": [
+    "sounds/fx/music_cafe.mp3"
+  ],
+  "exterior": {
+    "skyColor": "#2a3245",
+    "groundColor": "#3a3d44"
+  }
+}

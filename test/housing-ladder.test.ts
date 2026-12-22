@@ -356,7 +356,10 @@ console.log('\nhousing-ladder.test — the arc is completable');
   runner.funds = 20000;
   runner.vars.income = 500;
   tick();
-  check('English + savings + income complete "The paperwork"', state('the_paperwork') === 'done');
+  check('"The paperwork" also wants biometrics', state('the_paperwork') === 'active');
+  runner.vars.biometrics = true;
+  tick();
+  check('English + biometrics + savings + income complete "The paperwork"', state('the_paperwork') === 'done');
   check('a detached house stays locked without Permanent Residence', !availableNow().includes('etobicoke_bungalow'),
     availableNow().join(', '));
 
@@ -375,6 +378,9 @@ console.log('\nhousing-ladder.test — the arc is completable');
   check('rung 9 (Forest Hill) unlocks for a permanent resident', availableNow().includes('forest_hill_house'), availableNow().join(', '));
   check('the penthouse still refuses a non-citizen', !availableNow().includes('yorkville_penthouse'), availableNow().join(', '));
 
+  check('a permanent resident is sent to the citizenship test', state('great_lakes') === 'active');
+  runner.vars.citizenTest = true;
+  tick();
   runner.vars.visaStatus = 'citizen';
   creditScore = 780;
   runner.vars.income = 775;
@@ -390,15 +396,15 @@ console.log('\nhousing-ladder.test — the arc is completable');
 
   const stillLocked = questsData.quests.filter((q) => runner.quests[q.id] === 'locked').map((q) => q.id);
   const arcIds = ['good_tenant', 'a_real_bedroom', 'career_climb', 'room_with_a_view', 'loft_life',
-    'own_front_door', 'the_paperwork', 'permanent_roots', 'the_driveway', 'citizenship_ceremony',
-    'the_canadian_dream'];
+    'own_front_door', 'the_paperwork', 'permanent_roots', 'the_driveway', 'great_lakes',
+    'citizenship_ceremony', 'the_canadian_dream'];
   check('every quest in the new arc reached "done"', arcIds.every((id) => state(id) === 'done'),
     arcIds.filter((id) => state(id) !== 'done').join(', '));
   check('the playthrough left no arc quest stranded', arcIds.every((id) => !stillLocked.includes(id)));
 
   // the finale is reachable through the OTHER endgame home too
   const alt = new QuestRunner(questsData, simstate, 0);
-  alt.quests.the_driveway = 'done';
+  alt.quests.citizenship_ceremony = 'done';
   alt.vars.visaStatus = 'citizen';
   alt.vars.homeMap = 'forest_hill_house';
   alt.tick({}, {}, { hour: 12, day: 1 });

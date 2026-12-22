@@ -1,0 +1,390 @@
+{
+  "id": "public_library",
+  "name": "Toronto Public Library",
+  "gridSize": 0.25,
+  "snapStep": 0.25,
+  "bounds": {
+    "w": 12,
+    "h": 9
+  },
+  "lot": {
+    "tagline": "Free heating, free books, free Wi-Fi. The only landlord-proof building in the city.",
+    "icon": "icons/kit/bookshelf.png",
+    "travelMinutes": 20,
+    "openHours": {
+      "from": 9,
+      "to": 21
+    },
+    "crowd": {
+      "max": 3,
+      "minutesBetweenArrivals": 80,
+      "npcs": [
+        "priya",
+        "jean_guy",
+        "dona_gloria",
+        "amara"
+      ]
+    }
+  },
+  "floors": [
+    {
+      "id": "stacks",
+      "polygon": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          11.5,
+          0.5
+        ],
+        [
+          11.5,
+          3.5
+        ],
+        [
+          0.5,
+          3.5
+        ]
+      ],
+      "material": "carpet",
+      "texture": "textures/office_carpet.jpg"
+    },
+    {
+      "id": "reading",
+      "polygon": [
+        [
+          0.5,
+          3.5
+        ],
+        [
+          11.5,
+          3.5
+        ],
+        [
+          11.5,
+          8.5
+        ],
+        [
+          0.5,
+          8.5
+        ]
+      ],
+      "material": "wood",
+      "texture": "textures/Wood_Old_Planks.jpg"
+    }
+  ],
+  "walls": [
+    {
+      "from": [
+        0.5,
+        0.5
+      ],
+      "to": [
+        0.5,
+        8.5
+      ],
+      "texture": "textures/wall_library.jpg",
+      "textureB": "textures/brick.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        0.5
+      ],
+      "to": [
+        11.5,
+        0.5
+      ],
+      "texture": "textures/wall_library.jpg",
+      "textureB": "textures/brick.jpg"
+    },
+    {
+      "from": [
+        11.5,
+        0.5
+      ],
+      "to": [
+        11.5,
+        8.5
+      ],
+      "texture": "textures/brick.jpg",
+      "textureB": "textures/wall_library.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        8.5
+      ],
+      "to": [
+        11.5,
+        8.5
+      ],
+      "texture": "textures/brick.jpg",
+      "textureB": "textures/wall_library.jpg"
+    },
+    {
+      "from": [
+        8.5,
+        6
+      ],
+      "to": [
+        11.5,
+        6
+      ],
+      "texture": "textures/Tiling.jpg",
+      "textureB": "textures/wall_library.jpg"
+    },
+    {
+      "from": [
+        8.5,
+        6
+      ],
+      "to": [
+        8.5,
+        8.5
+      ],
+      "texture": "textures/Tiling.jpg",
+      "textureB": "textures/wall_library.jpg"
+    }
+  ],
+  "doors": [
+    {
+      "at": [
+        0.5,
+        5
+      ],
+      "orientation": "vertical",
+      "assetId": "door_exterior"
+    },
+    {
+      "at": [
+        9.25,
+        6
+      ],
+      "orientation": "horizontal",
+      "assetId": "door_basic"
+    }
+  ],
+  "windows": [
+    {
+      "at": [
+        3,
+        8.5
+      ],
+      "orientation": "horizontal",
+      "assetId": "window_basic",
+      "width": 1.0
+    },
+    {
+      "at": [
+        6,
+        8.5
+      ],
+      "orientation": "horizontal",
+      "assetId": "window_basic",
+      "width": 1.0
+    },
+    {
+      "at": [
+        11.5,
+        4.5
+      ],
+      "orientation": "vertical",
+      "assetId": "window_basic",
+      "width": 1.0
+    }
+  ],
+  "spawn": {
+    "pos": [
+      1.25,
+      5
+    ],
+    "facingDeg": 90
+  },
+  "placedObjects": [
+    {
+      "asset": "bookshelf",
+      "pos": [
+        2,
+        0.85
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "bookshelf",
+      "pos": [
+        4.25,
+        0.85
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "bookshelf",
+      "pos": [
+        6.5,
+        0.85
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "bookshelf",
+      "pos": [
+        8.75,
+        0.85
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "bookshelf",
+      "pos": [
+        0.85,
+        2.75
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "study_desk",
+      "pos": [
+        3.25,
+        4.25
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        3.25,
+        5.1
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "study_desk",
+      "pos": [
+        5.75,
+        4.25
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        5.75,
+        5.1
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "study_desk",
+      "pos": [
+        8.25,
+        4.25
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        8.25,
+        5.1
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "oldarmchair",
+      "pos": [
+        3,
+        7.75
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "armchair",
+      "pos": [
+        5.25,
+        7.75
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "lamp",
+      "pos": [
+        4.1,
+        8
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "plant",
+      "pos": [
+        1,
+        8
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "plant",
+      "pos": [
+        10.9,
+        1
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "rug",
+      "pos": [
+        4.25,
+        6.9
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "water_cooler",
+      "pos": [
+        11.15,
+        3
+      ],
+      "rotDeg": 270
+    },
+    {
+      "asset": "poster_canada",
+      "pos": [
+        0.61,
+        6.75
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "garbage_can",
+      "pos": [
+        7.75,
+        8
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "toilet",
+      "pos": [
+        11,
+        7.75
+      ],
+      "rotDeg": 270
+    },
+    {
+      "asset": "sink",
+      "pos": [
+        9.1,
+        8.15
+      ],
+      "rotDeg": 180
+    }
+  ],
+  "music": [
+    "sounds/fx/music_cafe.mp3"
+  ],
+  "exterior": {
+    "skyColor": "#2a3245",
+    "groundColor": "#3a3d44"
+  }
+}

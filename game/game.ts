@@ -498,7 +498,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     if (npc && social.contacts.add(npc.id)) { notify('contactLearned', `New contact: ${npc.name}`); phone.refresh(); }
   };
   progress.onEarned = (def) => {
-    notify('achievementEarned', `${def.icon ?? '🏆'} ${def.name}`, def.description);
+    notify('achievementEarned', `Achievement: ${def.name}`, def.description);
     phone.refresh();
   };
   visa.onStatusChanged = (def) => { quests.vars.visaStatus = def.id; refreshVisaChip(); };

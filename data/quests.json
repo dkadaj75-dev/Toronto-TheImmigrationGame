@@ -4,7 +4,7 @@
     {
       "id": "find_a_job",
       "name": "The arrival",
-      "description": "Welcome to Toronto!\nYou successfully passed the immigration and got your first (very bad) basement apartment!\nYou have a TOURIST Visa of 3 days only. Quick! Find a job!\nUse your smartphone to find your first job as a temporary foreign worker.\nRefresh jobs, new jobs appear regularly!\n\nBut first, let's mop all of these disgusting puddles on the floor! Toronto real estate is a nightmare.",
+      "description": "Welcome to Toronto!\nYou passed immigration with a smile, a suitcase and a TOURIST visa that lasts 3 days. Your first (very bad) basement apartment is, technically, indoors.\n\nFind a job before the visa runs out. A work permit comes with it. So does a hairnet.",
       "trigger": {
         "all": [
           {
@@ -27,93 +27,94 @@
           "event": "event_2"
         }
       ],
-      "onceOnly": true
+      "onceOnly": true,
+      "main": true,
+      "hint": "Tap the phone at the bottom of the screen → Jobs → Apply. Refresh the list for more openings."
     },
     {
-      "id": "pass_the_english_test",
-      "name": "Pass the english test - B1",
-      "description": "Reach level 30 in English.",
+      "id": "mop_the_ocean",
+      "name": "Indoor swimming pool",
+      "description": "The ad said \"water features\". Your basement is leaking.\nMop up three puddles before something evolves in them.",
+      "hint": "Tap a puddle on the floor → Mop up.",
       "trigger": {
         "all": [
           {
-            "var": "skills.english",
-            "gte": 99
+            "var": "time.day",
+            "gte": 1
           }
         ]
       },
       "completion": {
-        "all": [
-          {
-            "var": "skills.english",
-            "eq": 20
-          }
-        ]
+        "var": "counters.action.mop",
+        "gte": 3
       },
-      "rewards": [],
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 20
+        },
+        {
+          "type": "event",
+          "event": "event_floor_dry"
+        }
+      ],
       "onceOnly": true
     },
     {
-      "id": "become_citizen",
-      "name": "Become Citizen",
-      "description": "",
+      "id": "first_meal",
+      "name": "Something resembling food",
+      "description": "You have eaten nothing since the airplane \"chicken\".\nHeat up an arepa and actually eat it.",
+      "hint": "Tap the fridge → Heat up an arepa, then tap the plate → Eat.",
       "trigger": {
         "all": [
           {
-            "var": "quests.become_permanent_resident.state",
-            "gte": "done"
+            "var": "time.day",
+            "gte": 1
           }
         ]
       },
       "completion": {
-        "all": []
+        "var": "counters.action.consume_food",
+        "gte": 1
       },
-      "rewards": [],
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 15
+        }
+      ],
       "onceOnly": true
     },
     {
-      "id": "become_permanent_resident",
-      "name": "Become Permanent Resident",
-      "description": "",
+      "id": "first_shift",
+      "name": "First day at work",
+      "description": "You have a job! Now go to it. They were quite firm about that part.",
+      "hint": "Your phone’s Jobs tab shows your hours. Leave through the front door on time – or accept when asked.",
+      "main": true,
       "trigger": {
-        "all": [
-          {
-            "var": "quests.apply_for_permanent_residence.state",
-            "gte": "done"
-          }
-        ]
+        "var": "quests.find_a_job.state",
+        "eq": "done"
       },
       "completion": {
-        "all": []
+        "var": "counters.shifts",
+        "gte": 1
       },
-      "rewards": [],
-      "onceOnly": true
-    },
-    {
-      "id": "apply_for_permanent_residence",
-      "name": "Apply for PR",
-      "description": "",
-      "trigger": {
-        "all": [
-          {
-            "var": "vars.income",
-            "gte": 350
-          },
-          {
-            "var": "funds",
-            "gte": 50000
-          }
-        ]
-      },
-      "completion": {
-        "all": []
-      },
-      "rewards": [],
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 30
+        },
+        {
+          "type": "event",
+          "event": "event_first_shift"
+        }
+      ],
       "onceOnly": true
     },
     {
       "id": "get_a_promotion",
       "name": "Get a promotion",
-      "description": "Get a promoted! This will give you a new Visa and may allow you to apply to a longer Visa!\nSee your job requirements on your smartphone!",
+      "description": "The LMIA permit lasts 10 days and belongs to your boss, spiritually.\nGet promoted. They will extend your permit so they do not have to learn a new name.",
       "trigger": {
         "all": [
           {
@@ -140,12 +141,14 @@
           "statusId": "lmia_extension"
         }
       ],
-      "onceOnly": true
+      "onceOnly": true,
+      "main": true,
+      "hint": "Every completed shift may promote you. Better skills open better levels: see your job’s requirements on the phone."
     },
     {
       "id": "get_a_better_visa",
       "name": "Get a better visa",
-      "description": "LMIA is fun and games until you get fired. Let's find another visa!",
+      "description": "A closed work permit is all fun and games until you get fired.\nFind status that does not depend on one man’s mood. There are several doors, and only some of them are legal poetry:\n• Temporary Worker or Bridging permit (skills + savings)\n• College → diploma → Post-Grad permit (money)\n• Marriage (love, allegedly)",
       "trigger": {
         "all": [
           {
@@ -166,21 +169,44 @@
           },
           {
             "var": "vars.visaStatus",
-            "eq": "citizen"
+            "eq": "study_permit"
+          },
+          {
+            "var": "vars.visaStatus",
+            "eq": "post_grad_permit"
+          },
+          {
+            "var": "vars.visaStatus",
+            "eq": "spousal_permit"
           },
           {
             "var": "vars.visaStatus",
             "eq": "permanent_resident"
+          },
+          {
+            "var": "vars.visaStatus",
+            "eq": "citizen"
           }
         ]
       },
-      "rewards": [],
-      "onceOnly": true
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 100
+        },
+        {
+          "type": "event",
+          "event": "event_better_visa"
+        }
+      ],
+      "onceOnly": true,
+      "main": true,
+      "hint": "Phone → Visa shows what each permit needs. The college is on the Transit tab."
     },
     {
-      "id": "move_out",
-      "name": "Move out!",
-      "description": "Let's move out! Enough of giving money to this slumlord!",
+      "id": "the_paperwork",
+      "name": "The paperwork",
+      "description": "Permanent Residence is a file, not a feeling. Time to build the file:\n• the IELTS, or 50 English\n• biometrics (C$85 to touch a glass square)\n• C$8,000 in the bank\n• a shift paying C$260+, or a Canadian spouse",
       "trigger": {
         "all": [
           {
@@ -192,17 +218,200 @@
       "completion": {
         "all": [
           {
-            "var": "vars.homeMap",
-            "neq": null
+            "any": [
+              {
+                "var": "vars.ielts",
+                "eq": true
+              },
+              {
+                "var": "skills.english",
+                "gte": 50
+              }
+            ]
           },
           {
-            "var": "vars.homeMap",
-            "neq": "condo"
+            "var": "vars.biometrics",
+            "eq": true
+          },
+          {
+            "var": "funds",
+            "gte": 8000
+          },
+          {
+            "any": [
+              {
+                "var": "vars.income",
+                "gte": 260
+              },
+              {
+                "var": "vars.married",
+                "eq": true
+              }
+            ]
           }
         ]
       },
-      "rewards": [],
+      "rewards": [
+        {
+          "type": "event",
+          "event": "event_the_paperwork"
+        }
+      ],
+      "onceOnly": true,
+      "main": true,
+      "hint": "Biometrics are at the Immigration Office (Transit tab). Then apply in phone → Visa."
+    },
+    {
+      "id": "permanent_roots",
+      "name": "Permanent roots",
+      "description": "No more countdown in the corner of your visa.\nBecome a Permanent Resident. Landlords with detached houses want tenants who are staying.",
+      "trigger": {
+        "all": [
+          {
+            "var": "quests.the_paperwork.state",
+            "eq": "done"
+          }
+        ]
+      },
+      "completion": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "vars.visaStatus",
+                "eq": "permanent_resident"
+              },
+              {
+                "var": "vars.visaStatus",
+                "eq": "citizen"
+              }
+            ]
+          }
+        ]
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 500
+        },
+        {
+          "type": "event",
+          "event": "event_permanent_roots"
+        }
+      ],
+      "onceOnly": true,
+      "main": true,
+      "hint": "Phone → Visa → Permanent Resident → Apply. Then wait. Refreshing the portal does not help. You will do it anyway."
+    },
+    {
+      "id": "great_lakes",
+      "name": "Name five Great Lakes",
+      "description": "You are a Permanent Resident. One exam stands between you and a passport: 20 questions about beavers, treaties and lakes.",
+      "hint": "Immigration Office → service desk → Take the citizenship test (C$100).",
+      "main": true,
+      "trigger": {
+        "all": [
+          {
+            "var": "quests.permanent_roots.state",
+            "eq": "done"
+          }
+        ]
+      },
+      "completion": {
+        "all": [
+          {
+            "var": "vars.citizenTest",
+            "eq": true
+          }
+        ]
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 100
+        }
+      ],
       "onceOnly": true
+    },
+    {
+      "id": "citizenship_ceremony",
+      "name": "The ceremony",
+      "description": "A small room, a flag, an oath, and a very long journey behind you.\nBecome a Canadian citizen.",
+      "trigger": {
+        "all": [
+          {
+            "var": "quests.great_lakes.state",
+            "eq": "done"
+          }
+        ]
+      },
+      "completion": {
+        "all": [
+          {
+            "var": "vars.visaStatus",
+            "eq": "citizen"
+          }
+        ]
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 1000
+        },
+        {
+          "type": "event",
+          "event": "event_citizenship"
+        }
+      ],
+      "onceOnly": true,
+      "main": true,
+      "hint": "Immigration Office → service desk → Swear the oath of citizenship. Wear the good shirt."
+    },
+    {
+      "id": "the_canadian_dream",
+      "name": "The Canadian dream",
+      "description": "The last rung: the Forest Hill house or the Yorkville penthouse, with a Canadian passport in the drawer.\nYou arrived on a three-day visitor visa with a mop and a leaking ceiling. Look where you sleep tonight.",
+      "trigger": {
+        "all": [
+          {
+            "var": "quests.citizenship_ceremony.state",
+            "eq": "done"
+          }
+        ]
+      },
+      "completion": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "vars.homeMap",
+                "eq": "forest_hill_house"
+              },
+              {
+                "var": "vars.homeMap",
+                "eq": "yorkville_penthouse"
+              }
+            ]
+          },
+          {
+            "var": "vars.visaStatus",
+            "eq": "citizen"
+          }
+        ]
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 2500
+        },
+        {
+          "type": "event",
+          "event": "event_canadian_dream"
+        }
+      ],
+      "onceOnly": true,
+      "main": true,
+      "hint": "Climb the Kijiji ladder: detached house first, then Forest Hill or Yorkville. Credit score matters."
     },
     {
       "id": "treat_yourself",
@@ -225,7 +434,348 @@
         ]
       },
       "rewards": [],
+      "onceOnly": true,
+      "hint": "Tap the fridge → Grab a beer, then drink it. One. ONE."
+    },
+    {
+      "id": "leave_the_basement",
+      "name": "Go outside",
+      "description": "You have been indoors so long the mushrooms have started greeting you.\nToronto has parks, a library, bars and a gym. Some of it is free.",
+      "hint": "Tap your front door → Go out, or open phone → Transit.",
+      "trigger": {
+        "var": "quests.first_shift.state",
+        "eq": "done"
+      },
+      "completion": {
+        "var": "counters.lotsVisited",
+        "gte": 1
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 25
+        }
+      ],
       "onceOnly": true
+    },
+    {
+      "id": "get_a_number",
+      "name": "Networking",
+      "description": "In Canada nobody says \"come over\". You must obtain a Number.\nTalk to people out there and ask for theirs.",
+      "hint": "Go somewhere with people (Jim Nortons, La Rumba), tap a person → Ask for their number.",
+      "trigger": {
+        "var": "quests.leave_the_basement.state",
+        "eq": "done"
+      },
+      "completion": {
+        "var": "counters.contacts",
+        "gte": 1
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 25
+        }
+      ],
+      "onceOnly": true
+    },
+    {
+      "id": "side_hustle",
+      "name": "Side hustle",
+      "description": "Everybody here has one job and three \"projects\".\nSolve CAPTCHAs, or collect empties, five times.",
+      "hint": "Buy a desk (Buy → Electronics) for CAPTCHAs, or raid the blue bins in Low Park.",
+      "trigger": {
+        "var": "quests.first_shift.state",
+        "eq": "done"
+      },
+      "completion": {
+        "any": [
+          {
+            "var": "counters.action.gig_work",
+            "gte": 5
+          },
+          {
+            "var": "counters.action.collect_empties",
+            "gte": 5
+          }
+        ]
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 80
+        }
+      ],
+      "onceOnly": true
+    },
+    {
+      "id": "know_the_city",
+      "name": "Six ways to be late",
+      "description": "Visit six different places in the city. Complain about the TTC in every one of them.",
+      "hint": "Phone → Transit lists every place, its fare and its hours.",
+      "trigger": {
+        "var": "quests.leave_the_basement.state",
+        "eq": "done"
+      },
+      "completion": {
+        "var": "counters.lotsVisited",
+        "gte": 6
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 150
+        },
+        {
+          "type": "event",
+          "event": "event_city_known"
+        }
+      ],
+      "onceOnly": true
+    },
+    {
+      "id": "make_a_friend",
+      "name": "An actual friend",
+      "description": "Somebody who would help you move. Not somebody who would \"love to, but\".\nReach friend level with anyone.",
+      "hint": "Chat, call, text, invite people home. Matching personalities get along faster.",
+      "trigger": {
+        "var": "quests.get_a_number.state",
+        "eq": "done"
+      },
+      "completion": {
+        "var": "counters.friends",
+        "gte": 1
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 50
+        },
+        {
+          "type": "event",
+          "event": "event_friend_made"
+        }
+      ],
+      "onceOnly": true
+    },
+    {
+      "id": "social_butterfly",
+      "name": "Una familia de extraños",
+      "description": "Three friends. In this economy.",
+      "hint": "Contacts tab: text and call regularly, friendships decay.",
+      "trigger": {
+        "var": "quests.make_a_friend.state",
+        "eq": "done"
+      },
+      "completion": {
+        "var": "counters.friends",
+        "gte": 3
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 200
+        }
+      ],
+      "onceOnly": true
+    },
+    {
+      "id": "love_and_papers",
+      "name": "Love in the time of IMM-1344",
+      "description": "Somebody out there makes your heart race almost as much as an email from IRCC.\nBecome beloved, then propose.",
+      "hint": "Beloved = 85 friendship. Then tap them → Propose.",
+      "trigger": {
+        "var": "quests.make_a_friend.state",
+        "eq": "done"
+      },
+      "completion": {
+        "var": "vars.married",
+        "eq": true
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 250
+        }
+      ],
+      "onceOnly": true
+    },
+    {
+      "id": "party_animal",
+      "name": "Viernes",
+      "description": "You have not danced in weeks. Your hips have started to assimilate.\nDance with strangers at La Rumba three times.",
+      "hint": "La Rumba opens at 18:00. Tap the dance floor.",
+      "trigger": {
+        "var": "quests.leave_the_basement.state",
+        "eq": "done"
+      },
+      "completion": {
+        "var": "counters.action.dance_with_strangers",
+        "gte": 3
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 60
+        },
+        {
+          "type": "event",
+          "event": "event_party_animal"
+        }
+      ],
+      "onceOnly": true
+    },
+    {
+      "id": "goose_diplomacy",
+      "name": "Goose diplomacy",
+      "description": "The geese of Low Park run this city. Earn the respect of two of them.",
+      "hint": "Low Park → tap a goose → Negotiate. Bring patience and long trousers.",
+      "trigger": {
+        "var": "quests.leave_the_basement.state",
+        "eq": "done"
+      },
+      "completion": {
+        "var": "counters.gooseRespect",
+        "gte": 2
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 80
+        }
+      ],
+      "onceOnly": true
+    },
+    {
+      "id": "not_soft",
+      "name": "Sveta says you are soft",
+      "description": "Coach Sveta looked at your arms and laughed in three languages.\nReach 15 Fitness.",
+      "hint": "Sweatshop Fitness (Transit), a treadmill at home, or dancing. Physical jobs pay better with fitness.",
+      "trigger": {
+        "any": [
+          {
+            "var": "counters.lot.sweatshop_gym",
+            "gte": 1
+          },
+          {
+            "var": "skills.fitness",
+            "gte": 3
+          }
+        ]
+      },
+      "completion": {
+        "var": "skills.fitness",
+        "gte": 15
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 100
+        }
+      ],
+      "onceOnly": true
+    },
+    {
+      "id": "pass_the_english_test",
+      "name": "Pass the IELTS",
+      "description": "You have spoken English every day for weeks. Now pay C$150 to prove it to a tape recorder.",
+      "trigger": {
+        "all": [
+          {
+            "var": "quests.get_a_promotion.state",
+            "eq": "done"
+          }
+        ]
+      },
+      "completion": {
+        "all": [
+          {
+            "var": "vars.ielts",
+            "eq": true
+          }
+        ]
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 150
+        },
+        {
+          "type": "event",
+          "event": "event_2b_ielts"
+        }
+      ],
+      "onceOnly": true,
+      "hint": "Study at the library (Transit → Toronto Public Library). Write the IELTS at the college’s machine. 30 English makes it a sure thing."
+    },
+    {
+      "id": "higher_education",
+      "name": "Higher education (ish)",
+      "description": "Maple Leaf College of Excellence sits above a vape shop. For C$900 you may study there. For C$200 more, you may stop.",
+      "hint": "Transit → Maple Leaf College: Enrol, attend 5 lectures, then print the diploma. Comes with a permit.",
+      "trigger": {
+        "any": [
+          {
+            "var": "vars.student",
+            "eq": true
+          },
+          {
+            "all": [
+              {
+                "var": "quests.first_shift.state",
+                "eq": "done"
+              },
+              {
+                "var": "funds",
+                "gte": 700
+              }
+            ]
+          }
+        ]
+      },
+      "completion": {
+        "all": [
+          {
+            "var": "vars.diploma",
+            "eq": true
+          }
+        ]
+      },
+      "rewards": [
+        {
+          "type": "funds",
+          "amount": 100
+        }
+      ],
+      "onceOnly": true
+    },
+    {
+      "id": "move_out",
+      "name": "Move out!",
+      "description": "Let's move out! Enough of giving money to this slumlord!",
+      "trigger": {
+        "all": [
+          {
+            "var": "quests.get_a_promotion.state",
+            "eq": "done"
+          }
+        ]
+      },
+      "completion": {
+        "all": [
+          {
+            "var": "vars.homeMap",
+            "neq": null
+          },
+          {
+            "var": "vars.homeMap",
+            "neq": "condo"
+          }
+        ]
+      },
+      "rewards": [],
+      "onceOnly": true,
+      "hint": "Phone → Kijiji. New listings unlock as your quests, credit and savings grow."
     },
     {
       "id": "save_for_moving",
@@ -234,7 +784,7 @@
       "trigger": {
         "all": [
           {
-            "var": "quests.get_a_better_visa.state",
+            "var": "quests.get_a_promotion.state",
             "eq": "done"
           }
         ]
@@ -253,7 +803,8 @@
           "event": "event_moving_fund"
         }
       ],
-      "onceOnly": true
+      "onceOnly": true,
+      "hint": "Work shifts, keep bills paid, and put the double-double down."
     },
     {
       "id": "home_sweet_home",
@@ -285,7 +836,8 @@
           "event": "event_home_sweet_home"
         }
       ],
-      "onceOnly": true
+      "onceOnly": true,
+      "hint": "Buy better seats and a bed in Buy mode, then use them."
     },
     {
       "id": "sober_up",
@@ -317,7 +869,8 @@
           "event": "event_sober_up"
         }
       ],
-      "onceOnly": false
+      "onceOnly": false,
+      "hint": "Tap a sink → Pour it down the drain."
     },
     {
       "id": "good_tenant",
@@ -345,7 +898,8 @@
           "event": "event_good_tenant"
         }
       ],
-      "onceOnly": true
+      "onceOnly": true,
+      "hint": "Phone → Bills. Pay before the due date, every time."
     },
     {
       "id": "a_real_bedroom",
@@ -413,7 +967,8 @@
           "event": "event_a_real_bedroom"
         }
       ],
-      "onceOnly": true
+      "onceOnly": true,
+      "hint": "Phone → Kijiji. If it says \"Not available yet\", work on credit, income or savings."
     },
     {
       "id": "career_climb",
@@ -449,7 +1004,8 @@
           "event": "event_career_climb"
         }
       ],
-      "onceOnly": true
+      "onceOnly": true,
+      "hint": "Skills first: library, college, gym, books. Then finish shifts for a promotion chance."
     },
     {
       "id": "room_with_a_view",
@@ -505,7 +1061,8 @@
           "event": "event_room_with_a_view"
         }
       ],
-      "onceOnly": true
+      "onceOnly": true,
+      "hint": "Phone → Kijiji. If it says \"Not available yet\", work on credit, income or savings."
     },
     {
       "id": "loft_life",
@@ -561,7 +1118,8 @@
           "event": "event_loft_life"
         }
       ],
-      "onceOnly": true
+      "onceOnly": true,
+      "hint": "Phone → Kijiji. If it says \"Not available yet\", work on credit, income or savings."
     },
     {
       "id": "own_front_door",
@@ -609,83 +1167,8 @@
           "event": "event_own_front_door"
         }
       ],
-      "onceOnly": true
-    },
-    {
-      "id": "the_paperwork",
-      "name": "The paperwork",
-      "description": "Permanent Residence is a file, not a feeling. Time to build the file.\nEnglish at 50, $20,000 in the bank and a shift paying $350 or more - then apply for PR from the visa tab on your smartphone.",
-      "trigger": {
-        "all": [
-          {
-            "var": "quests.own_front_door.state",
-            "eq": "done"
-          }
-        ]
-      },
-      "completion": {
-        "all": [
-          {
-            "var": "skills.english",
-            "gte": 50
-          },
-          {
-            "var": "funds",
-            "gte": 20000
-          },
-          {
-            "var": "vars.income",
-            "gte": 350
-          }
-        ]
-      },
-      "rewards": [
-        {
-          "type": "event",
-          "event": "event_the_paperwork"
-        }
-      ],
-      "onceOnly": true
-    },
-    {
-      "id": "permanent_roots",
-      "name": "Permanent roots",
-      "description": "No more countdown in the corner of your visa.\nBecome a Permanent Resident. Landlords with detached houses want tenants who are staying.",
-      "trigger": {
-        "all": [
-          {
-            "var": "quests.the_paperwork.state",
-            "eq": "done"
-          }
-        ]
-      },
-      "completion": {
-        "all": [
-          {
-            "any": [
-              {
-                "var": "vars.visaStatus",
-                "eq": "permanent_resident"
-              },
-              {
-                "var": "vars.visaStatus",
-                "eq": "citizen"
-              }
-            ]
-          }
-        ]
-      },
-      "rewards": [
-        {
-          "type": "funds",
-          "amount": 500
-        },
-        {
-          "type": "event",
-          "event": "event_permanent_roots"
-        }
-      ],
-      "onceOnly": true
+      "onceOnly": true,
+      "hint": "Phone → Kijiji. If it says \"Not available yet\", work on credit, income or savings."
     },
     {
       "id": "the_driveway",
@@ -725,83 +1208,8 @@
           "event": "event_the_driveway"
         }
       ],
-      "onceOnly": true
-    },
-    {
-      "id": "citizenship_ceremony",
-      "name": "The ceremony",
-      "description": "A small room, a flag, an oath, and a very long journey behind you.\nBecome a Canadian citizen.",
-      "trigger": {
-        "all": [
-          {
-            "var": "quests.permanent_roots.state",
-            "eq": "done"
-          }
-        ]
-      },
-      "completion": {
-        "all": [
-          {
-            "var": "vars.visaStatus",
-            "eq": "citizen"
-          }
-        ]
-      },
-      "rewards": [
-        {
-          "type": "funds",
-          "amount": 1000
-        },
-        {
-          "type": "event",
-          "event": "event_citizenship"
-        }
-      ],
-      "onceOnly": true
-    },
-    {
-      "id": "the_canadian_dream",
-      "name": "The Canadian dream",
-      "description": "The last rung: the Forest Hill house or the Yorkville penthouse, with a Canadian passport in the drawer.\nYou arrived on a three-day visitor visa with a mop and a leaking ceiling. Look where you sleep tonight.",
-      "trigger": {
-        "all": [
-          {
-            "var": "quests.the_driveway.state",
-            "eq": "done"
-          }
-        ]
-      },
-      "completion": {
-        "all": [
-          {
-            "any": [
-              {
-                "var": "vars.homeMap",
-                "eq": "forest_hill_house"
-              },
-              {
-                "var": "vars.homeMap",
-                "eq": "yorkville_penthouse"
-              }
-            ]
-          },
-          {
-            "var": "vars.visaStatus",
-            "eq": "citizen"
-          }
-        ]
-      },
-      "rewards": [
-        {
-          "type": "funds",
-          "amount": 2500
-        },
-        {
-          "type": "event",
-          "event": "event_canadian_dream"
-        }
-      ],
-      "onceOnly": true
+      "onceOnly": true,
+      "hint": "Phone → Kijiji. If it says \"Not available yet\", work on credit, income or savings."
     }
   ]
 }

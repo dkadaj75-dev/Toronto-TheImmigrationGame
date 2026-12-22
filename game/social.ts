@@ -79,6 +79,8 @@ export interface InteractionDef {
   /** engine-recognised side effect flag: "endVisit" (they leave) or "exchangeContact" (their number
    *  lands in the phone; hidden once you have it) */
   special?: string;
+  /** How far apart the two stand; absent = `conversationDistanceMeters`. Kisses want less. */
+  distanceMeters?: number;
   /** Extra gate in the shared quest-condition namespace; unmet = not offered. */
   conditions?: import('./data').Condition;
   /** Charged when the interaction completes (buying a round). Unaffordable = button disabled. */
@@ -109,6 +111,8 @@ export interface VisitTheirPlaceConfig {
 }
 
 export interface SocialData {
+  /** Default gap between two people talking. */
+  conversationDistanceMeters?: number;
   relationship: RelationshipConfig;
   /** Sparse relationship-level multipliers for an NPC's authored base visit duration. */
   visitDuration?: { byLevel?: Record<string, number> };

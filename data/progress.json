@@ -1,0 +1,372 @@
+{
+  "_comment": "Achievements and endings (game/progress.ts). Achievement conditions use the shared quest namespace, incl. counters.<id> from game/lifestats.ts. Endings deported/overstayed/starved/repossessed are triggered by the engine; the others by an \"ending\" event effect. Edit in tools/progress.html.",
+  "achievements": [
+    {
+      "id": "employed",
+      "name": "Hairnet included",
+      "description": "Get your first job.",
+      "icon": "icons/kit/cafe_counter.png",
+      "condition": {
+        "var": "vars.job",
+        "eq": true
+      }
+    },
+    {
+      "id": "ten_shifts",
+      "name": "Local experience",
+      "description": "Work 10 shifts. Employers now believe you exist.",
+      "icon": "icons/kit/now_serving.png",
+      "condition": {
+        "var": "counters.shifts",
+        "gte": 10
+      }
+    },
+    {
+      "id": "fifty_shifts",
+      "name": "Part of the furniture",
+      "description": "Work 50 shifts.",
+      "icon": "icons/kit/waiting_chairs.png",
+      "condition": {
+        "var": "counters.shifts",
+        "gte": 50
+      }
+    },
+    {
+      "id": "promoted",
+      "name": "Up one rung",
+      "description": "Get promoted.",
+      "icon": "icons/kit/desk.png",
+      "condition": {
+        "var": "counters.promotions",
+        "gte": 1
+      }
+    },
+    {
+      "id": "good_money",
+      "name": "C$1,000 dinner energy",
+      "description": "Have C$5,000 in the bank at once.",
+      "icon": "icons/trophy.svg",
+      "condition": {
+        "var": "funds",
+        "gte": 5000
+      }
+    },
+    {
+      "id": "rich",
+      "name": "Down payment on a closet",
+      "description": "Have C$25,000 in the bank at once.",
+      "icon": "icons/trophy.svg",
+      "condition": {
+        "var": "funds",
+        "gte": 25000
+      }
+    },
+    {
+      "id": "good_credit",
+      "name": "The number that owns you",
+      "description": "Reach a credit score of 700.",
+      "icon": "icons/bill.svg",
+      "condition": {
+        "var": "creditScore",
+        "gte": 700
+      }
+    },
+    {
+      "id": "upstairs",
+      "name": "Daylight",
+      "description": "Move out of the basement.",
+      "icon": "icons/kit/plant.png",
+      "condition": {
+        "var": "counters.moves",
+        "gte": 1
+      }
+    },
+    {
+      "id": "tourist",
+      "name": "Tourist in your own city",
+      "description": "Visit all seven public places.",
+      "icon": "icons/transit.svg",
+      "condition": {
+        "var": "counters.lotsVisited",
+        "gte": 7
+      }
+    },
+    {
+      "id": "friend",
+      "name": "Emergency contact",
+      "description": "Make a friend.",
+      "icon": "icons/kit/picnic_table.png",
+      "condition": {
+        "var": "counters.friends",
+        "gte": 1
+      }
+    },
+    {
+      "id": "five_friends",
+      "name": "Una familia",
+      "description": "Have five friends.",
+      "icon": "icons/kit/party_lights.png",
+      "condition": {
+        "var": "counters.friends",
+        "gte": 5
+      }
+    },
+    {
+      "id": "married",
+      "name": "Till deportation do us part",
+      "description": "Get married.",
+      "icon": "icons/kit/neon_rumba.png",
+      "condition": {
+        "var": "vars.married",
+        "eq": true
+      }
+    },
+    {
+      "id": "english",
+      "name": "\"Eh?\"",
+      "description": "Reach 50 English.",
+      "icon": "icons/kit/study_desk.png",
+      "condition": {
+        "var": "skills.english",
+        "gte": 50
+      }
+    },
+    {
+      "id": "french",
+      "name": "Bilingual bonus",
+      "description": "Reach 25 French. Ottawa is calling. Ottawa wants a word.",
+      "icon": "icons/kit/blackboard.png",
+      "condition": {
+        "var": "skills.french",
+        "gte": 25
+      }
+    },
+    {
+      "id": "chef",
+      "name": "Abuela would nod",
+      "description": "Reach 40 Cooking.",
+      "icon": "icons/kit/stove.png",
+      "condition": {
+        "var": "skills.cooking",
+        "gte": 40
+      }
+    },
+    {
+      "id": "strong",
+      "name": "Not soft",
+      "description": "Reach 40 Fitness.",
+      "icon": "icons/kit/bench_press.png",
+      "condition": {
+        "var": "skills.fitness",
+        "gte": 40
+      }
+    },
+    {
+      "id": "graduate",
+      "name": "Doctor of Vibes",
+      "description": "Print your diploma.",
+      "icon": "icons/kit/diploma_printer.png",
+      "condition": {
+        "var": "vars.diploma",
+        "eq": true
+      }
+    },
+    {
+      "id": "pr",
+      "name": "Permanent-ish",
+      "description": "Become a Permanent Resident.",
+      "icon": "icons/visa.svg",
+      "condition": {
+        "any": [
+          {
+            "var": "vars.visaStatus",
+            "eq": "permanent_resident"
+          },
+          {
+            "var": "vars.visaStatus",
+            "eq": "citizen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "citizen",
+      "name": "O Canadá",
+      "description": "Become a citizen.",
+      "icon": "icons/kit/flag_canada.png",
+      "condition": {
+        "any": [
+          {
+            "var": "vars.visaStatus",
+            "eq": "citizen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "penthouse",
+      "name": "From mould to marble",
+      "description": "Live in the Yorkville penthouse or the Forest Hill house.",
+      "icon": "icons/kit/bed.png",
+      "condition": {
+        "any": [
+          {
+            "var": "vars.homeMap",
+            "eq": "forest_hill_house"
+          },
+          {
+            "var": "vars.homeMap",
+            "eq": "yorkville_penthouse"
+          }
+        ]
+      }
+    },
+    {
+      "id": "goose",
+      "name": "Goose whisperer",
+      "description": "Earn the respect of five geese.",
+      "icon": "icons/kit/goose.png",
+      "condition": {
+        "var": "counters.gooseRespect",
+        "gte": 5
+      }
+    },
+    {
+      "id": "raccoon",
+      "name": "Raccoon whisperer",
+      "description": "Pet the raccoon 10 times.",
+      "icon": "icons/kit/raccoon.png",
+      "condition": {
+        "var": "counters.action.pet_raccoon",
+        "gte": 10
+      }
+    },
+    {
+      "id": "refresh",
+      "name": "F5",
+      "description": "Refresh the IRCC portal 25 times. It says \"in progress\".",
+      "icon": "icons/kit/desk.png",
+      "condition": {
+        "var": "counters.action.refresh_ircc",
+        "gte": 25
+      }
+    },
+    {
+      "id": "dancer",
+      "name": "Hips on a permit",
+      "description": "Dance with strangers 10 times.",
+      "icon": "icons/kit/dance_floor.png",
+      "condition": {
+        "var": "counters.action.dance_with_strangers",
+        "gte": 10
+      }
+    },
+    {
+      "id": "empties",
+      "name": "Circular economy",
+      "description": "Collect empties 20 times.",
+      "icon": "icons/kit/blue_bin.png",
+      "condition": {
+        "var": "counters.action.collect_empties",
+        "gte": 20
+      }
+    },
+    {
+      "id": "puddle",
+      "name": "Marked your territory",
+      "description": "Have an accident of the personal kind.",
+      "icon": "icons/kit/basement_toilet.png",
+      "hidden": true,
+      "condition": {
+        "var": "counters.bladderFailures",
+        "gte": 1
+      }
+    },
+    {
+      "id": "pyro",
+      "name": "Deposit not refunded",
+      "description": "Set fire to something you do not own.",
+      "icon": "icons/kit/oldstove.png",
+      "hidden": true,
+      "condition": {
+        "var": "counters.accidents",
+        "gte": 3
+      }
+    },
+    {
+      "id": "blackout",
+      "name": "Networking event",
+      "description": "Black out.",
+      "icon": "icons/kit/bar_counter.png",
+      "hidden": true,
+      "condition": {
+        "var": "counters.blackouts",
+        "gte": 1
+      }
+    },
+    {
+      "id": "fired",
+      "name": "Pursuing other opportunities",
+      "description": "Lose a job.",
+      "icon": "icons/kit/boxes.png",
+      "hidden": true,
+      "condition": {
+        "var": "counters.jobsLost",
+        "gte": 1
+      }
+    }
+  ],
+  "endings": [
+    {
+      "id": "citizen",
+      "kind": "win",
+      "title": "O Canada, ¡qué chimba!",
+      "text": "A small room. A flag. Forty-one people from twenty-six countries mumbling the same anthem, all of you a beat behind.\n\nYou arrived with three days on your visa and a mop. Now you are a Canadian citizen. The judge says \"congratulations\". You say \"sorry\" – and everybody claps.",
+      "image": "icons/kit/flag_canada.png",
+      "allowContinue": true
+    },
+    {
+      "id": "canadian_dream",
+      "kind": "win",
+      "title": "The Canadian Dream",
+      "text": "A marble kitchen. A passport in the drawer. A raccoon, still, but a better class of raccoon.\n\nMamá is visiting for the first time. She looks around, touches the counter, and says the thing you crossed a continent to hear:\n\n\"It is a little cold, no?\"",
+      "image": "icons/kit/bed.png",
+      "allowContinue": true
+    },
+    {
+      "id": "went_home",
+      "kind": "lose",
+      "title": "Home",
+      "text": "You got on the plane.\n\nYour room was exactly how you left it. The arepas were warm. So was everything else. On rainy nights you still say \"sorry\" to furniture.\n\nThere are worse endings. Most of them are in a basement.",
+      "image": "icons/kit/hammock.png"
+    },
+    {
+      "id": "deported",
+      "kind": "lose",
+      "title": "Removed (politely)",
+      "text": "Your visa expired. Two very courteous officers helped you pack, and one of them folded your shirts better than you ever have.\n\nAt the gate they said \"sorry\". You said \"sorry\". The plane was delayed four hours, so you all had a double-double.",
+      "image": "icons/visa.svg"
+    },
+    {
+      "id": "overstayed",
+      "kind": "lose",
+      "title": "Out of status",
+      "text": "No job, no permit, no grace days left. IRCC finally answered one of your emails. It was not the one you wanted.\n\nThey have spelled your name correctly for the first time.",
+      "image": "icons/visa.svg"
+    },
+    {
+      "id": "starved",
+      "kind": "lose",
+      "title": "Cause of death: rent",
+      "text": "You starved to death eleven metres from a Jim Nortons.\n\nThe coroner noted C$4 in your pocket and a very promising LinkedIn profile. Brad has already listed the basement: \"recently vacated, quiet previous tenant\".",
+      "image": "icons/kit/stinky_fridge.png"
+    },
+    {
+      "id": "repossessed",
+      "kind": "lose",
+      "title": "Collections",
+      "text": "They took the couch. They took the bed. They took the half-eaten arepa, tagged it, and put it in a bag.\n\nThe last thing you saw was a man in a tie carrying out your plant. It waved.",
+      "image": "icons/kit/boxes.png"
+    }
+  ]
+}

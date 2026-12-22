@@ -1,0 +1,452 @@
+{
+  "id": "la_rumba",
+  "name": "La Rumba",
+  "gridSize": 0.25,
+  "snapStep": 0.25,
+  "bounds": {
+    "w": 13,
+    "h": 10
+  },
+  "lot": {
+    "tagline": "Cumbia, aguardiente and somebody's cousin who \"knows a guy\" at immigration.",
+    "icon": "icons/kit/neon_rumba.png",
+    "travelMinutes": 35,
+    "fare": 3,
+    "openHours": {
+      "from": 18,
+      "to": 4
+    },
+    "crowd": {
+      "max": 6,
+      "minutesBetweenArrivals": 40,
+      "npcs": [
+        "amara",
+        "Mahmoud",
+        "camilo",
+        "jean_guy",
+        "sveta",
+        "priya",
+        "kevin"
+      ]
+    }
+  },
+  "floors": [
+    {
+      "id": "bar",
+      "polygon": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          6.5,
+          0.5
+        ],
+        [
+          6.5,
+          9.5
+        ],
+        [
+          0.5,
+          9.5
+        ]
+      ],
+      "material": "wood",
+      "texture": "textures/Wood_Old_Planks.jpg"
+    },
+    {
+      "id": "dance",
+      "polygon": [
+        [
+          6.5,
+          0.5
+        ],
+        [
+          12.5,
+          0.5
+        ],
+        [
+          12.5,
+          7
+        ],
+        [
+          6.5,
+          7
+        ]
+      ],
+      "material": "tile",
+      "texture": "textures/club_floor.jpg"
+    },
+    {
+      "id": "back",
+      "polygon": [
+        [
+          6.5,
+          7
+        ],
+        [
+          9.5,
+          7
+        ],
+        [
+          9.5,
+          9.5
+        ],
+        [
+          6.5,
+          9.5
+        ]
+      ],
+      "material": "tile",
+      "texture": "textures/club_floor.jpg"
+    },
+    {
+      "id": "washroom",
+      "polygon": [
+        [
+          9.5,
+          7
+        ],
+        [
+          12.5,
+          7
+        ],
+        [
+          12.5,
+          9.5
+        ],
+        [
+          9.5,
+          9.5
+        ]
+      ],
+      "material": "tile",
+      "texture": "textures/ShittyTiling2.jpg"
+    }
+  ],
+  "walls": [
+    {
+      "from": [
+        0.5,
+        0.5
+      ],
+      "to": [
+        0.5,
+        9.5
+      ],
+      "texture": "textures/wall_rumba.jpg",
+      "textureB": "textures/brick.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        0.5
+      ],
+      "to": [
+        12.5,
+        0.5
+      ],
+      "texture": "textures/wall_rumba.jpg",
+      "textureB": "textures/brick.jpg"
+    },
+    {
+      "from": [
+        12.5,
+        0.5
+      ],
+      "to": [
+        12.5,
+        9.5
+      ],
+      "texture": "textures/brick.jpg",
+      "textureB": "textures/wall_rumba.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        9.5
+      ],
+      "to": [
+        12.5,
+        9.5
+      ],
+      "texture": "textures/brick.jpg",
+      "textureB": "textures/wall_rumba.jpg"
+    },
+    {
+      "from": [
+        9.5,
+        7
+      ],
+      "to": [
+        12.5,
+        7
+      ],
+      "texture": "textures/ShittyTiling2.jpg",
+      "textureB": "textures/wall_rumba.jpg"
+    },
+    {
+      "from": [
+        9.5,
+        7
+      ],
+      "to": [
+        9.5,
+        9.5
+      ],
+      "texture": "textures/ShittyTiling2.jpg",
+      "textureB": "textures/wall_rumba.jpg"
+    }
+  ],
+  "doors": [
+    {
+      "at": [
+        0.5,
+        6
+      ],
+      "orientation": "vertical",
+      "assetId": "door_exterior"
+    },
+    {
+      "at": [
+        10.5,
+        7
+      ],
+      "orientation": "horizontal",
+      "assetId": "door_basic"
+    }
+  ],
+  "windows": [],
+  "spawn": {
+    "pos": [
+      1.25,
+      6
+    ],
+    "facingDeg": 90
+  },
+  "placedObjects": [
+    {
+      "asset": "bar_shelf",
+      "pos": [
+        2.25,
+        0.8
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "bar_shelf",
+      "pos": [
+        4.5,
+        0.8
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "bar_counter",
+      "pos": [
+        3.25,
+        2.5
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "stool",
+      "pos": [
+        2.25,
+        3.25
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "stool",
+      "pos": [
+        3.25,
+        3.25
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "stool",
+      "pos": [
+        4.25,
+        3.25
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "dj_booth",
+      "pos": [
+        9.5,
+        1.25
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "dance_floor",
+      "pos": [
+        9.5,
+        4.25
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "neon_rumba",
+      "pos": [
+        9.5,
+        0.61
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "party_lights",
+      "pos": [
+        0.61,
+        4
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "party_lights",
+      "pos": [
+        6.25,
+        0.61
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "flag_colombia",
+      "pos": [
+        0.61,
+        2.4
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "cafe_table",
+      "pos": [
+        3,
+        5.5
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "stool",
+      "pos": [
+        4,
+        5.5
+      ],
+      "rotDeg": 270
+    },
+    {
+      "asset": "stool",
+      "pos": [
+        3,
+        4.75
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "cafe_table",
+      "pos": [
+        2.5,
+        8
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        3.5,
+        8
+      ],
+      "rotDeg": 270
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        2.5,
+        8.9
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "sofa",
+      "pos": [
+        6.5,
+        8.9
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "potted_palm",
+      "pos": [
+        12,
+        1
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "potted_palm",
+      "pos": [
+        0.95,
+        9
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "potted_palm",
+      "pos": [
+        12,
+        6.4
+      ],
+      "rotDeg": 270
+    },
+    {
+      "asset": "stereo",
+      "pos": [
+        11.75,
+        2.2
+      ],
+      "rotDeg": 270
+    },
+    {
+      "asset": "toilet",
+      "pos": [
+        11.9,
+        8.75
+      ],
+      "rotDeg": 270
+    },
+    {
+      "asset": "sink",
+      "pos": [
+        10,
+        9.15
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "mirror",
+      "pos": [
+        10,
+        9.42
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "wall_lamp",
+      "pos": [
+        0.64,
+        7.75
+      ],
+      "rotDeg": 90
+    }
+  ],
+  "music": [
+    "sounds/fx/music_cumbia.mp3"
+  ],
+  "exterior": {
+    "skyColor": "#2a3245",
+    "groundColor": "#3a3d44"
+  }
+}

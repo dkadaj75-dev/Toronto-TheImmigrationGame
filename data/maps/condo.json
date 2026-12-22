@@ -410,6 +410,30 @@
         3.75
       ],
       "rotDeg": 270
+    },
+    {
+      "asset": "boxes",
+      "pos": [
+        2.5,
+        6.5
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "poster_raccoon",
+      "pos": [
+        0.1,
+        4.6
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "flag_colombia",
+      "pos": [
+        0.1,
+        5.75
+      ],
+      "rotDeg": 90
     }
   ],
   "music": [

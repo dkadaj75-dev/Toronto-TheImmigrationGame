@@ -5,7 +5,6 @@
       "name": "Amara",
       "portrait": "npcs/amara.png",
       "mesh": "/models/character.glb",
-      "tint": "#d9a066",
       "clipMap": null,
       "personality": {
         "cleanliness": 7,
@@ -20,14 +19,20 @@
       "visitorActions": [
         "sit",
         "watch_tv"
-      ]
+      ],
+      "bio": "Your first friend here. Two jobs, three side hustles, zero complaints until 2 a.m.",
+      "look": {
+        "colors": {
+          "top": "#e0a92e",
+          "skin": "#c98f63"
+        }
+      }
     },
     {
       "id": "Mahmoud",
       "name": "Mahmoud",
-      "portrait": "",
+      "portrait": "npcs/Mahmoud.png",
       "mesh": "/models/Momo.glb",
-      "tint": "#75481c",
       "clipMap": null,
       "personality": {
         "cleanliness": 1,
@@ -38,7 +43,275 @@
         "to": 23
       },
       "visitDurationHours": 6,
-      "arrivalDelayMinutes": 60
+      "arrivalDelayMinutes": 60,
+      "bio": "Was a surgeon back home. Drives for three apps. Will diagnose you at red lights.",
+      "look": {
+        "colors": {
+          "skin": "#a9713f",
+          "top": "#2f6b4f",
+          "bottom": "#2b2d33"
+        }
+      },
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "eat"
+      ]
+    },
+    {
+      "id": "dona_gloria",
+      "name": "Doña Gloria",
+      "bio": "From Pereira. Has been \"going back next year\" since 1998. Sells empanadas out of a cooler bag.",
+      "portrait": "npcs/dona_gloria.png",
+      "mesh": "/models/character.glb",
+      "look": {
+        "colors": {
+          "top": "#c8202f",
+          "bottom": "#5a2f4a",
+          "hair": "#c9c4bc",
+          "skin": "#d9a57c"
+        },
+        "heightScale": 0.92,
+        "hat": "models/kit/hat_vueltiao.glb"
+      },
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 9,
+        "intelligence": 6
+      },
+      "availableHours": {
+        "from": 7,
+        "to": 21
+      },
+      "visitDurationHours": 6,
+      "arrivalDelayMinutes": 40,
+      "visitorActions": [
+        "sit",
+        "watch_colombian_telenovelas",
+        "eat"
+      ]
+    },
+    {
+      "id": "camilo",
+      "name": "Camilo",
+      "bio": "DJ, barber, tax consultant, and your cousin, somehow. Knows a guy.",
+      "portrait": "npcs/camilo.png",
+      "mesh": "/models/Momo.glb",
+      "look": {
+        "colors": {
+          "top": "#f6c72b",
+          "bottom": "#1f4fa3",
+          "shoes": "#ff8a7a",
+          "skin": "#b97b4c"
+        },
+        "heightScale": 1.02
+      },
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 2,
+        "intelligence": 3
+      },
+      "availableHours": {
+        "from": 14,
+        "to": 5
+      },
+      "visitDurationHours": 5,
+      "arrivalDelayMinutes": 90,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "dance_salsa",
+        "grab_a_beer"
+      ]
+    },
+    {
+      "id": "priya",
+      "name": "Priya",
+      "bio": "PhD in astrophysics. Scans parcels in Scarborough. The parcels are, technically, in motion.",
+      "portrait": "npcs/priya.png",
+      "mesh": "/models/Natalia.glb",
+      "look": {
+        "colors": {
+          "top": "#7b4fa8",
+          "bottom": "#2b2d33",
+          "hair": "#3a2a2a",
+          "skin": "#b07a4c"
+        }
+      },
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 7,
+        "intelligence": 10
+      },
+      "availableHours": {
+        "from": 8,
+        "to": 24
+      },
+      "visitDurationHours": 4,
+      "arrivalDelayMinutes": 35,
+      "visitorActions": [
+        "sit",
+        "read_book",
+        "make_coffee"
+      ]
+    },
+    {
+      "id": "kevin",
+      "name": "Kevin from LinkedIn",
+      "bio": "\"Thrilled and humbled\" to announce everything. Third-generation Etobicoke. Says he is hustling.",
+      "portrait": "npcs/kevin.png",
+      "mesh": "/models/Momo.glb",
+      "look": {
+        "colors": {
+          "top": "#dfe6f2",
+          "bottom": "#6d7480",
+          "skin": "#ffe3d3",
+          "hair": "#c9a24a"
+        },
+        "heightScale": 1.05,
+        "hat": "models/kit/hat_cap.glb"
+      },
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 6,
+        "intelligence": 2
+      },
+      "availableHours": {
+        "from": 6,
+        "to": 22
+      },
+      "visitDurationHours": 2,
+      "arrivalDelayMinutes": 60,
+      "visitorActions": [
+        "sit",
+        "watch_tv"
+      ]
+    },
+    {
+      "id": "jean_guy",
+      "name": "Jean-Guy",
+      "bio": "Here from Québec for construction season. It has been eleven years of construction season.",
+      "portrait": "npcs/jean_guy.png",
+      "mesh": "/models/Momo.glb",
+      "look": {
+        "colors": {
+          "top": "#e07b2c",
+          "bottom": "#3f5a7a",
+          "skin": "#f0c8ae",
+          "hair": "#8a4b2a"
+        },
+        "heightScale": 1.08,
+        "hat": "models/kit/hat_hard.glb"
+      },
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 3,
+        "intelligence": 5
+      },
+      "availableHours": {
+        "from": 6,
+        "to": 24
+      },
+      "visitDurationHours": 5,
+      "arrivalDelayMinutes": 50,
+      "visitorActions": [
+        "sit",
+        "watch_tv_radio_canada",
+        "grab_a_beer"
+      ]
+    },
+    {
+      "id": "sveta",
+      "name": "Sveta",
+      "bio": "Coach. Survived Siberia, competitive gymnastics and Finch station. Considers you \"soft\".",
+      "portrait": "npcs/sveta.png",
+      "mesh": "/models/Natalia.glb",
+      "look": {
+        "colors": {
+          "top": "#17181c",
+          "bottom": "#c8202f",
+          "hair": "#f0d79a",
+          "skin": "#f6dccb"
+        },
+        "heightScale": 1.06
+      },
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 8,
+        "intelligence": 6
+      },
+      "availableHours": {
+        "from": 5,
+        "to": 24
+      },
+      "visitDurationHours": 3,
+      "arrivalDelayMinutes": 30,
+      "visitorActions": [
+        "sit",
+        "run_treadmill"
+      ]
+    },
+    {
+      "id": "officer_linda",
+      "name": "Officer Linda",
+      "bio": "IRCC, window 3. Has denied better than you before breakfast. Collects porcelain frogs.",
+      "portrait": "npcs/officer_linda.png",
+      "mesh": "/models/character.glb",
+      "look": {
+        "colors": {
+          "top": "#1f4fa3",
+          "bottom": "#20242e",
+          "hair": "#a5512e",
+          "skin": "#f3d3bf"
+        },
+        "heightScale": 0.97
+      },
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 10,
+        "intelligence": 8
+      },
+      "availableHours": {
+        "from": 8,
+        "to": 20
+      },
+      "visitDurationHours": 2,
+      "arrivalDelayMinutes": 120,
+      "visitorActions": [
+        "sit",
+        "watch_tv"
+      ]
+    },
+    {
+      "id": "brad",
+      "name": "Brad the Landlord",
+      "bio": "Owns eleven basements. Lives in none. Will text \"hey bud\" before every rent increase.",
+      "portrait": "npcs/brad.png",
+      "mesh": "/models/Momo.glb",
+      "look": {
+        "colors": {
+          "top": "#7f9ab5",
+          "bottom": "#cfc4a6",
+          "skin": "#f7cbb8",
+          "hair": "#d0b070"
+        },
+        "hat": "models/kit/hat_toque_blue.glb"
+      },
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 4,
+        "intelligence": 3
+      },
+      "availableHours": {
+        "from": 9,
+        "to": 22
+      },
+      "visitDurationHours": 2,
+      "arrivalDelayMinutes": 60,
+      "visitorActions": [
+        "sit",
+        "grab_a_beer"
+      ]
     }
   ]
 }

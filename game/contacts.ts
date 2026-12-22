@@ -67,6 +67,7 @@ export interface ContactView {
   npcId: string;
   name: string;
   portrait: string;
+  bio: string;
   levelId: string | null;
   levelLabel: string;
   score: number;
@@ -145,6 +146,7 @@ export function contactViews(npcs: readonly NpcDef[], ctx: ContactListContext): 
       npcId: npc.id,
       name: npc.name,
       portrait: npc.portrait ?? '',
+      bio: npc.bio ?? '',
       levelId,
       levelLabel: relationshipLevelLabel(levelId),
       score,

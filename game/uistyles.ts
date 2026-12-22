@@ -415,6 +415,7 @@ export const HUD_CSS = `
 .phone-contact-portrait { position: relative; flex: 0 0 48px; width: 48px; height: 48px;
   border-radius: var(--theme-button-radius, 999px); overflow: hidden; background: var(--theme-panel-accent, var(--theme-accent)); display: grid; place-items: center;
   color: var(--theme-panel-fg, #dfe6f2); font-weight: 800; }
+.phone-contact-bio { margin: 2px 0 8px; font-size: 12px; line-height: 1.4; opacity: .75; }
 .phone-contact-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .phone-contact-level { color: var(--theme-panel-fg, #dfe6f2); opacity: .72; font-size: 11px; margin-top: 3px; }
 .phone-contact-score { height: 7px; border-radius: var(--theme-button-radius, 999px); overflow: hidden; background: var(--theme-panel-bg, rgba(20,26,40,.82)); margin: 9px 0; }

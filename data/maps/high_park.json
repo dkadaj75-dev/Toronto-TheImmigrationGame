@@ -1,0 +1,367 @@
+{
+  "id": "high_park",
+  "name": "Low Park",
+  "gridSize": 0.25,
+  "snapStep": 0.25,
+  "bounds": {
+    "w": 17,
+    "h": 13
+  },
+  "lot": {
+    "tagline": "Trees, geese and people jogging voluntarily. Bring your own chorizo.",
+    "icon": "icons/kit/maple_tree.png",
+    "travelMinutes": 20,
+    "crowd": {
+      "max": 4,
+      "minutesBetweenArrivals": 60
+    }
+  },
+  "floors": [
+    {
+      "id": "lawn_n",
+      "polygon": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          16.5,
+          0.5
+        ],
+        [
+          16.5,
+          5
+        ],
+        [
+          0.5,
+          5
+        ]
+      ],
+      "material": "wood",
+      "texture": "textures/grass.jpg",
+      "outdoor": true
+    },
+    {
+      "id": "path",
+      "polygon": [
+        [
+          0.5,
+          5
+        ],
+        [
+          16.5,
+          5
+        ],
+        [
+          16.5,
+          7
+        ],
+        [
+          0.5,
+          7
+        ]
+      ],
+      "material": "tile",
+      "texture": "textures/path.jpg",
+      "outdoor": true
+    },
+    {
+      "id": "lawn_s",
+      "polygon": [
+        [
+          0.5,
+          7
+        ],
+        [
+          16.5,
+          7
+        ],
+        [
+          16.5,
+          12.5
+        ],
+        [
+          0.5,
+          12.5
+        ]
+      ],
+      "material": "wood",
+      "texture": "textures/grass.jpg",
+      "outdoor": true
+    }
+  ],
+  "walls": [
+    {
+      "from": [
+        0.5,
+        0.5
+      ],
+      "to": [
+        0.5,
+        12.5
+      ],
+      "texture": "textures/brick.jpg",
+      "textureB": "textures/brick.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        0.5
+      ],
+      "to": [
+        16.5,
+        0.5
+      ],
+      "texture": "textures/brick.jpg",
+      "textureB": "textures/brick.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        3
+      ],
+      "to": [
+        3.5,
+        3
+      ],
+      "texture": "textures/brick.jpg",
+      "textureB": "textures/Tiling.jpg"
+    },
+    {
+      "from": [
+        3.5,
+        0.5
+      ],
+      "to": [
+        3.5,
+        3
+      ],
+      "texture": "textures/brick.jpg",
+      "textureB": "textures/Tiling.jpg"
+    }
+  ],
+  "doors": [
+    {
+      "at": [
+        0.5,
+        6
+      ],
+      "orientation": "vertical",
+      "assetId": "door_exterior"
+    },
+    {
+      "at": [
+        2.5,
+        3
+      ],
+      "orientation": "horizontal",
+      "assetId": "door_basic"
+    }
+  ],
+  "windows": [],
+  "spawn": {
+    "pos": [
+      1.25,
+      6
+    ],
+    "facingDeg": 90
+  },
+  "placedObjects": [
+    {
+      "asset": "basement_toilet",
+      "pos": [
+        1.1,
+        1.75
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "sink",
+      "pos": [
+        2.75,
+        0.85
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "maple_tree",
+      "pos": [
+        5.25,
+        1.75
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "green_tree",
+      "pos": [
+        9,
+        1.75
+      ],
+      "rotDeg": 30
+    },
+    {
+      "asset": "maple_tree",
+      "pos": [
+        14.5,
+        1.75
+      ],
+      "rotDeg": 60
+    },
+    {
+      "asset": "green_tree",
+      "pos": [
+        2,
+        11
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "maple_tree",
+      "pos": [
+        7,
+        11.25
+      ],
+      "rotDeg": 20
+    },
+    {
+      "asset": "green_tree",
+      "pos": [
+        15.5,
+        10.75
+      ],
+      "rotDeg": 45
+    },
+    {
+      "asset": "park_bench",
+      "pos": [
+        7,
+        4.25
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "park_bench",
+      "pos": [
+        12,
+        4.25
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "hotdog_cart",
+      "pos": [
+        9.5,
+        3.9
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "streetlamp",
+      "pos": [
+        5,
+        4.5
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "streetlamp",
+      "pos": [
+        14,
+        4.5
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "pond",
+      "pos": [
+        11.5,
+        9.75
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "goose",
+      "pos": [
+        9.25,
+        9.25
+      ],
+      "rotDeg": 120
+    },
+    {
+      "asset": "goose",
+      "pos": [
+        13.75,
+        8.75
+      ],
+      "rotDeg": 240
+    },
+    {
+      "asset": "goose",
+      "pos": [
+        10.5,
+        11.5
+      ],
+      "rotDeg": 20
+    },
+    {
+      "asset": "bbq",
+      "pos": [
+        4,
+        8.25
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "picnic_table",
+      "pos": [
+        4.5,
+        10
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "blue_bin",
+      "pos": [
+        16,
+        4.5
+      ],
+      "rotDeg": 270
+    },
+    {
+      "asset": "blue_bin",
+      "pos": [
+        0.95,
+        8
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "blue_bin",
+      "pos": [
+        8,
+        7.5
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "raccoon",
+      "pos": [
+        14.9,
+        4.4
+      ],
+      "rotDeg": 200
+    }
+  ],
+  "music": [
+    "sounds/fx/music_park.mp3"
+  ],
+  "exterior": {
+    "skyColor": "#9cc4e8",
+    "groundColor": "#4f6a38",
+    "fog": {
+      "color": "#9cc4e8",
+      "near": 34,
+      "far": 110
+    }
+  }
+}

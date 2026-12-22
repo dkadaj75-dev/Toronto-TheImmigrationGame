@@ -1,0 +1,387 @@
+{
+  "id": "maple_leaf_college",
+  "name": "Maple Leaf College of Excellence",
+  "gridSize": 0.25,
+  "snapStep": 0.25,
+  "bounds": {
+    "w": 12,
+    "h": 9
+  },
+  "lot": {
+    "tagline": "Above a vape shop. Fully accredited by the vape shop.",
+    "icon": "icons/kit/diploma_printer.png",
+    "travelMinutes": 30,
+    "fare": 3,
+    "openHours": {
+      "from": 8,
+      "to": 22
+    },
+    "crowd": {
+      "max": 3,
+      "minutesBetweenArrivals": 70,
+      "npcs": [
+        "kevin",
+        "priya",
+        "camilo",
+        "Mahmoud"
+      ]
+    }
+  },
+  "floors": [
+    {
+      "id": "class",
+      "polygon": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          8,
+          0.5
+        ],
+        [
+          8,
+          8.5
+        ],
+        [
+          0.5,
+          8.5
+        ]
+      ],
+      "material": "tile",
+      "texture": "textures/Tiling.jpg"
+    },
+    {
+      "id": "office",
+      "polygon": [
+        [
+          8,
+          0.5
+        ],
+        [
+          11.5,
+          0.5
+        ],
+        [
+          11.5,
+          8.5
+        ],
+        [
+          8,
+          8.5
+        ]
+      ],
+      "material": "carpet",
+      "texture": "textures/Carpet1.jpg"
+    }
+  ],
+  "walls": [
+    {
+      "from": [
+        0.5,
+        0.5
+      ],
+      "to": [
+        0.5,
+        8.5
+      ],
+      "texture": "textures/wall_office.jpg",
+      "textureB": "textures/Concrete.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        0.5
+      ],
+      "to": [
+        11.5,
+        0.5
+      ],
+      "texture": "textures/wall_office.jpg",
+      "textureB": "textures/Concrete.jpg"
+    },
+    {
+      "from": [
+        11.5,
+        0.5
+      ],
+      "to": [
+        11.5,
+        8.5
+      ],
+      "texture": "textures/Concrete.jpg",
+      "textureB": "textures/wall_office.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        8.5
+      ],
+      "to": [
+        11.5,
+        8.5
+      ],
+      "texture": "textures/Concrete.jpg",
+      "textureB": "textures/wall_office.jpg"
+    },
+    {
+      "from": [
+        8,
+        0.5
+      ],
+      "to": [
+        8,
+        5.5
+      ],
+      "texture": "textures/wallpaper.jpg",
+      "textureB": "textures/wall_office.jpg"
+    }
+  ],
+  "doors": [
+    {
+      "at": [
+        0.5,
+        6.5
+      ],
+      "orientation": "vertical",
+      "assetId": "door_exterior"
+    }
+  ],
+  "windows": [
+    {
+      "at": [
+        3,
+        8.5
+      ],
+      "orientation": "horizontal",
+      "assetId": "window_basic",
+      "width": 1.0
+    },
+    {
+      "at": [
+        6,
+        8.5
+      ],
+      "orientation": "horizontal",
+      "assetId": "window_basic",
+      "width": 1.0
+    },
+    {
+      "at": [
+        11.5,
+        3
+      ],
+      "orientation": "vertical",
+      "assetId": "window_basic",
+      "width": 1.0
+    }
+  ],
+  "spawn": {
+    "pos": [
+      1.25,
+      6.5
+    ],
+    "facingDeg": 90
+  },
+  "placedObjects": [
+    {
+      "asset": "blackboard",
+      "pos": [
+        4.25,
+        0.61
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "flag_canada",
+      "pos": [
+        1.25,
+        0.9
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "school_desk",
+      "pos": [
+        2.25,
+        2.5
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        2.25,
+        3.25
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "school_desk",
+      "pos": [
+        2.25,
+        4.5
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        2.25,
+        5.25
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "school_desk",
+      "pos": [
+        4.25,
+        2.5
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        4.25,
+        3.25
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "school_desk",
+      "pos": [
+        4.25,
+        4.5
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        4.25,
+        5.25
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "school_desk",
+      "pos": [
+        6.25,
+        2.5
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        6.25,
+        3.25
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "school_desk",
+      "pos": [
+        6.25,
+        4.5
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        6.25,
+        5.25
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "diploma_printer",
+      "pos": [
+        9.75,
+        1
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "desk",
+      "pos": [
+        10.75,
+        4.5
+      ],
+      "rotDeg": 270
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        9.75,
+        4.5
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "filing_cabinet",
+      "pos": [
+        10.9,
+        7.9
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "potted_palm",
+      "pos": [
+        8.6,
+        0.95
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "poster_raccoon",
+      "pos": [
+        8.11,
+        3
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "water_cooler",
+      "pos": [
+        0.8,
+        3.5
+      ],
+      "rotDeg": 90
+    },
+    {
+      "asset": "waiting_chairs",
+      "pos": [
+        5.5,
+        8
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "garbage_can",
+      "pos": [
+        7.5,
+        8
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "toilet",
+      "pos": [
+        9.25,
+        7.9
+      ],
+      "rotDeg": 180
+    }
+  ],
+  "music": [
+    "sounds/fx/music_hold.mp3"
+  ],
+  "exterior": {
+    "skyColor": "#2a3245",
+    "groundColor": "#3a3d44"
+  }
+}

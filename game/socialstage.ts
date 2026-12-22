@@ -17,7 +17,7 @@ import { isNpcAvailable, NpcVisitorController, type NpcDef, type NpcVisitorContr
 import { availableSocialInteractions, matchesSocialTarget, pairedAssetPositions, SocialInteractionSession, socialActionDef, socialAnimationFor, socialNpcActionDef, socialRoutingDecision, socialScoringTarget, socialTargetList } from './social-interactions';
 import { mutualFacingDeg, usePoseFor } from './facing';
 import { isActionAvailable } from './quests';
-import { isWalkable, cellCenter } from './nav';
+import { isWalkable, cellCenter, worldToCell } from './nav';
 
 export interface SocialStageDeps {
   sim: THREE.Group;
@@ -35,6 +35,7 @@ export interface PresentPerson { npc: NpcDef; object: THREE.Group; controller: N
 export type SocialStage = ReturnType<typeof createSocialStage>;
 
 const DEFAULT_ARRIVAL_GAP_MINUTES = 45;
+const DEFAULT_CONVERSATION_METERS = 0.8;
 
 export function createSocialStage(rt: Runtime, deps: SocialStageDeps) {
   const { sim, agent, stats, social } = deps;
@@ -177,6 +178,19 @@ export function createSocialStage(rt: Runtime, deps: SocialStageDeps) {
     return true;
   };
 
+  /** Routing ends on the nearest free tile, which is nose-to-nose; step back to a polite distance. */
+  const standApart = (other: THREE.Object3D, meters: number): void => {
+    let dx = sim.position.x - other.position.x, dz = sim.position.z - other.position.z;
+    const gap = Math.hypot(dx, dz);
+    if (gap >= meters) return;
+    if (gap < 0.01) { dx = Math.sin(other.rotation.y); dz = Math.cos(other.rotation.y); } else { dx /= gap; dz /= gap; }
+    const free = (x: number, z: number) => isWalkable(rt.grid, worldToCell(rt.grid, x, z));
+    const mine: [number, number] = [other.position.x + dx * meters, other.position.z + dz * meters];
+    const theirs: [number, number] = [sim.position.x - dx * meters, sim.position.z - dz * meters];
+    if (free(...mine)) { sim.position.x = mine[0]; sim.position.z = mine[1]; }
+    else if (free(...theirs)) { other.position.x = theirs[0]; other.position.z = theirs[1]; }
+  };
+
   /** 'notSocial' = not ours; 'waiting' = both must reach the asset first; 'gone' = they left;
    *  'talking' = begins now, face to face. */
   const onArrival = (a: ActiveAction): 'notSocial' | 'waiting' | 'gone' | 'talking' => {
@@ -185,6 +199,7 @@ export function createSocialStage(rt: Runtime, deps: SocialStageDeps) {
     const other = partner?.visitorObject;
     if (!other) return 'gone';
     if (paired?.playerAction === a.action) return 'waiting';
+    standApart(other, active.interaction.distanceMeters ?? socialData().conversationDistanceMeters ?? DEFAULT_CONVERSATION_METERS);
     const [playerDeg, otherDeg] = mutualFacingDeg([sim.position.x, sim.position.z], [other.position.x, other.position.z]);
     sim.rotation.y = THREE.MathUtils.degToRad(playerDeg);
     other.rotation.y = THREE.MathUtils.degToRad(otherDeg);

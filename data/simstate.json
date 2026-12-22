@@ -30,6 +30,42 @@
       "name": "Had a drink",
       "type": "boolean",
       "default": false
+    },
+    {
+      "id": "biometrics",
+      "name": "Biometrics given",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "ielts",
+      "name": "IELTS passed",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "student",
+      "name": "College student",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "diploma",
+      "name": "Has a diploma",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "citizenTest",
+      "name": "Citizenship test passed",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "married",
+      "name": "Married",
+      "type": "boolean",
+      "default": false
     }
   ]
 }

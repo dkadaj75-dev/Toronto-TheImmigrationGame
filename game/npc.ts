@@ -10,6 +10,7 @@ import { SimAgent, type ActiveAction } from './sim';
 import { Autonomy, type AutonomyStats } from './autonomy';
 import { AnimController } from './anim';
 import { loadRiggedCharacter } from './world';
+import { applyLook, type NpcLook } from './npclook';
 import { effectiveNeedGain } from './stats';
 import { phoneGain, resolveVisitDurationHours, type PhoneGainResult, type SocialData } from './social';
 import type { EvalContext } from './quests';
@@ -18,9 +19,13 @@ import type { ExteriorDoorTransitHandle } from './doors';
 export interface NpcDef {
   id: string;
   name: string;
+  /** One or two lines on who they are; shown in Contacts and when you meet them. */
+  bio?: string;
   portrait?: string;
   mesh?: string;
   tint?: string;
+  /** Clothes, hair, height and hat (game/npclook.ts). */
+  look?: NpcLook;
   clipMap?: Record<string, string> | null;
   personality: Record<string, number>;
   availableHours: { from: number; to: number };
@@ -355,7 +360,7 @@ export class NpcVisitorController {
     this.live.agent.stopAction(false);
     this.live.agent.retune(data.tuning, this.options.getGrid(), assetMap(data));
     const nextTuning = characterTuningFor(this.live.npc, data);
-    const nextSignature = characterSignature(nextTuning, this.live.npc.tint);
+    const nextSignature = characterSignature(nextTuning, this.live.npc);
     if (this.live.rigSignature !== nextSignature) {
       this.live.rigSignature = nextSignature;
       this.live.loadToken = {};
@@ -488,7 +493,7 @@ export class NpcVisitorController {
     const token = live.loadToken;
     loadRiggedCharacter(tuning).then(({ model, clips }) => {
       if (this.live !== live || live.loadToken !== token) { disposeObject(model); return; }
-      tintObject(model, live.npc.tint);
+      dressUp(model, live.npc);
       disposeObject(live.root);
       live.root.clear();
       live.root.add(model);
@@ -502,7 +507,7 @@ export class NpcVisitorController {
   private preloadRig(npc: NpcDef): void {
     this.clearPreload();
     const tuning = characterTuningFor(npc, this.options.getData());
-    const signature = characterSignature(tuning, npc.tint);
+    const signature = characterSignature(tuning, npc);
     if (!tuning.meshPath) {
       this.preload = { status: 'failed', npcId: npc.id, signature };
       return;
@@ -514,7 +519,7 @@ export class NpcVisitorController {
         disposeObject(model);
         return;
       }
-      tintObject(model, npc.tint);
+      dressUp(model, npc);
       const anim = new AnimController(model, clips, tuning);
       anim.setWalkSpeed(this.options.getData().tuning.movement.walkSpeed);
       anim.play('idle');
@@ -527,7 +532,7 @@ export class NpcVisitorController {
   }
 
   private rigReadiness(npc: NpcDef): 'pending' | 'ready' | 'failed' {
-    const signature = characterSignature(characterTuningFor(npc, this.options.getData()), npc.tint);
+    const signature = characterSignature(characterTuningFor(npc, this.options.getData()), npc);
     if (this.preload.status === 'ready') {
       return this.preload.rig.npcId === npc.id && this.preload.rig.signature === signature ? 'ready' : 'failed';
     }
@@ -645,8 +650,8 @@ function characterTuningFor(npc: NpcDef, data: GameData): CharacterTuning {
   };
 }
 
-function characterSignature(tuning: CharacterTuning, tint?: string): string {
-  return JSON.stringify([tuning.meshPath, tuning.animationPaths ?? [], tuning.clipMap, tint ?? null]);
+function characterSignature(tuning: CharacterTuning, npc: NpcDef): string {
+  return JSON.stringify([tuning.meshPath, tuning.animationPaths ?? [], tuning.clipMap, npc.tint ?? null, npc.look ?? null]);
 }
 
 function visitorStats(npc: NpcDef, meter: () => number): AutonomyStats {
@@ -698,6 +703,11 @@ function doorPoints(grid: NavGrid, door: GameData['map']['doors'][number]): { in
     return { inside, outside };
   }
   return null;
+}
+
+function dressUp(model: THREE.Object3D, npc: NpcDef): void {
+  tintObject(model, npc.tint);
+  applyLook(model, npc.look);
 }
 
 function tintObject(root: THREE.Object3D, tint?: string): void {

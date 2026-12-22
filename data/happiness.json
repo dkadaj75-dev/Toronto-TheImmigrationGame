@@ -3,7 +3,12 @@
   "visaStatusRanks": {
     "visitor": 0,
     "lmia": 1,
+    "bridging_work_permit": 1.5,
+    "lmia_extension": 1.5,
+    "study_permit": 1.5,
     "temp_worker": 2,
+    "post_grad_permit": 2,
+    "spousal_permit": 2.5,
     "permanent_resident": 3,
     "citizen": 4
   },

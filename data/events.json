@@ -313,7 +313,7 @@
           "at": "sim",
           "event": "questReceived",
           "title": "The file is ready",
-          "body": "English, savings and income all clear the bar. Open the visa tab on your smartphone and apply for Permanent Residence."
+          "body": "English, biometrics, savings and income all clear the bar. Open the Visa tab on your smartphone and apply for Permanent Residence. Breathe."
         }
       ],
       "chancePercent": 100,
@@ -361,7 +361,7 @@
           "at": "sim",
           "event": "moneyUp",
           "title": "Canadian citizen",
-          "body": "A small room, a flag, an oath. Congratulations - the passport is yours."
+          "body": "The passport arrived in the mail. Your photo looks arrested. It is perfect."
         }
       ],
       "chancePercent": 100,
@@ -373,16 +373,2993 @@
       "name": "The Canadian dream",
       "effects": [
         {
-          "type": "notification",
-          "at": "sim",
-          "event": "questCompleted",
-          "title": "The Canadian dream",
-          "body": "A three-day visitor visa, a leaking basement and a mop. Now this address, and a passport in the drawer. That is the whole game - well played."
+          "type": "ending",
+          "ending": "canadian_dream"
         }
       ],
       "chancePercent": 100,
       "onceOnly": true,
       "_note": "Housing ladder arc: fired as a quest reward (PROJECT_CONTEXT §7.78)."
+    },
+    {
+      "id": "event_ircc_portal",
+      "name": "IRCC portal refresh",
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_ircc_same"
+        },
+        {
+          "type": "fireEvent",
+          "event": "event_ircc_error"
+        },
+        {
+          "type": "fireEvent",
+          "event": "event_ircc_ghost"
+        }
+      ]
+    },
+    {
+      "id": "event_ircc_same",
+      "name": "Portal: no change",
+      "chancePercent": 35,
+      "cooldownSeconds": 400,
+      "effects": [
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Application status",
+          "body": "\"In progress.\" It said that yesterday. It will say it at your funeral."
+        }
+      ]
+    },
+    {
+      "id": "event_ircc_error",
+      "name": "Portal: error",
+      "chancePercent": 15,
+      "cooldownSeconds": 600,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": -4
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Error 502: Hope not found",
+          "body": "The portal is down for maintenance until 2031. Your session, unlike you, has been removed."
+        }
+      ]
+    },
+    {
+      "id": "event_ircc_ghost",
+      "name": "Portal: ghost update",
+      "chancePercent": 8,
+      "cooldownSeconds": 900,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 14
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "1 new message!",
+          "body": "It is a survey about your experience. You gave it five stars, out of fear."
+        }
+      ]
+    },
+    {
+      "id": "event_gig_paid",
+      "name": "CAPTCHA pay",
+      "effects": [
+        {
+          "type": "funds",
+          "at": "sim",
+          "amount": 16
+        },
+        {
+          "type": "fireEvent",
+          "event": "event_gig_robot"
+        }
+      ]
+    },
+    {
+      "id": "event_gig_robot",
+      "name": "Accused of being a robot",
+      "chancePercent": 8,
+      "cooldownSeconds": 600,
+      "effects": [
+        {
+          "type": "funds",
+          "at": "sim",
+          "amount": -6
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Suspicious activity",
+          "body": "You failed three crosswalks in a row. The platform thinks you are a robot. A robot would earn more. Fee: C$6."
+        }
+      ]
+    },
+    {
+      "id": "event_prayer",
+      "name": "Prayer",
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": 5
+        },
+        {
+          "type": "fireEvent",
+          "event": "event_miracle"
+        }
+      ]
+    },
+    {
+      "id": "event_miracle",
+      "name": "A small miracle",
+      "chancePercent": 10,
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "funds",
+          "at": "sim",
+          "amount": 40
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "A miracle!",
+          "body": "The Divino Niño can’t do visas, but there is C$40 in your winter coat. He works in mysterious pockets."
+        }
+      ]
+    },
+    {
+      "id": "event_raccoon_pet",
+      "name": "Petting the raccoon",
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_raccoon_bite"
+        },
+        {
+          "type": "fireEvent",
+          "event": "event_raccoon_gift"
+        }
+      ]
+    },
+    {
+      "id": "event_raccoon_bite",
+      "name": "Raccoon bite",
+      "chancePercent": 15,
+      "cooldownSeconds": 600,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": -15
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "hygiene",
+          "amount": -10
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Nibbled",
+          "body": "A love bite. Telehealth says to \"monitor for hydrophobia\" and asks how you feel about your shower."
+        }
+      ]
+    },
+    {
+      "id": "event_raccoon_gift",
+      "name": "Raccoon gift",
+      "chancePercent": 12,
+      "cooldownSeconds": 900,
+      "effects": [
+        {
+          "type": "funds",
+          "at": "sim",
+          "amount": 12
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "A gift",
+          "body": "It brought you a wallet. You will not be asking questions. C$12."
+        }
+      ]
+    },
+    {
+      "id": "event_order_practice",
+      "name": "Practising orders",
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_order_name"
+        }
+      ]
+    },
+    {
+      "id": "event_order_name",
+      "name": "They wrote your name wrong",
+      "chancePercent": 20,
+      "cooldownSeconds": 900,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 8
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Order for \"Sebastard\"!",
+          "body": "They wrote it on the cup. You are keeping the cup."
+        }
+      ]
+    },
+    {
+      "id": "event_street_meat",
+      "name": "Street meat",
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "hunger",
+          "amount": 35
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 8
+        },
+        {
+          "type": "fireEvent",
+          "event": "event_street_meat_revenge"
+        }
+      ]
+    },
+    {
+      "id": "event_street_meat_revenge",
+      "name": "Street meat strikes back",
+      "chancePercent": 18,
+      "cooldownSeconds": 300,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "bladder",
+          "amount": -60
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": -10
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "actionRefusedUnhappy",
+          "title": "It has decided to leave",
+          "body": "The street meat did not want to be inside you either. Find a washroom. FIND A WASHROOM."
+        }
+      ]
+    },
+    {
+      "id": "event_goose",
+      "name": "Goose negotiation",
+      "effects": [
+        {
+          "type": "sound",
+          "sound": "/sounds/fx/goose.mp3"
+        },
+        {
+          "type": "fireEvent",
+          "event": "event_goose_attack"
+        },
+        {
+          "type": "fireEvent",
+          "event": "event_goose_respect"
+        }
+      ]
+    },
+    {
+      "id": "event_goose_attack",
+      "name": "Goose attack",
+      "chancePercent": 35,
+      "cooldownSeconds": 120,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": -12
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": -6
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Negotiations collapsed",
+          "body": "It bit you and hissed the national anthem. The goose is protected by federal law. You are not."
+        }
+      ]
+    },
+    {
+      "id": "event_goose_respect",
+      "name": "Goose respect",
+      "chancePercent": 25,
+      "cooldownSeconds": 120,
+      "effects": [
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "charisma",
+          "amount": 2
+        },
+        {
+          "type": "counter",
+          "at": "sim",
+          "counter": "gooseRespect",
+          "amount": 1
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "The goose nodded",
+          "body": "It let you pass. You have achieved what Parliament could not."
+        }
+      ]
+    },
+    {
+      "id": "event_empties",
+      "name": "Empties cashed in",
+      "effects": [
+        {
+          "type": "funds",
+          "at": "sim",
+          "amount": 9
+        },
+        {
+          "type": "sound",
+          "sound": "/sounds/fx/till.mp3"
+        }
+      ]
+    },
+    {
+      "id": "event_take_number",
+      "name": "Take a number",
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_number_far"
+        },
+        {
+          "type": "fireEvent",
+          "event": "event_number_called"
+        }
+      ]
+    },
+    {
+      "id": "event_number_far",
+      "name": "Number: 48,212",
+      "onceOnly": true,
+      "effects": [
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Your number: 48,212",
+          "body": "Now serving: 3. A man in the front row has a beard he did not arrive with."
+        }
+      ]
+    },
+    {
+      "id": "event_number_called",
+      "name": "Your number is called",
+      "chancePercent": 12,
+      "cooldownSeconds": 900,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 20
+        },
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "intelligence",
+          "amount": 1
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Window 3!",
+          "body": "They called your number! It was a wrong number. But for eleven seconds, you mattered."
+        }
+      ]
+    },
+    {
+      "id": "event_officer",
+      "name": "Talk to the officer",
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_officer_nice"
+        },
+        {
+          "type": "fireEvent",
+          "event": "event_officer_form"
+        }
+      ]
+    },
+    {
+      "id": "event_officer_nice",
+      "name": "Officer is almost nice",
+      "chancePercent": 25,
+      "cooldownSeconds": 300,
+      "effects": [
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "english",
+          "amount": 2
+        },
+        {
+          "type": "relationshipDelta",
+          "at": "sim",
+          "amount": 4,
+          "npc": "officer_linda"
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Almost a smile",
+          "body": "Officer Linda says your file is \"not the worst I have seen today\". You will treasure this."
+        }
+      ]
+    },
+    {
+      "id": "event_officer_form",
+      "name": "Wrong form",
+      "chancePercent": 30,
+      "cooldownSeconds": 300,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": -6
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Wrong form",
+          "body": "That is form IMM-5257. You need form IMM-5257, but the other one."
+        }
+      ]
+    },
+    {
+      "id": "event_biometrics",
+      "name": "Biometrics given",
+      "onceOnly": true,
+      "effects": [
+        {
+          "type": "setVar",
+          "at": "sim",
+          "var": "biometrics",
+          "value": true
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "questCompleted",
+          "title": "Biometrics: done",
+          "body": "They have your fingerprints, your face and C$85. You have a receipt. Seems fair. (Needed for Permanent Residence.)"
+        }
+      ]
+    },
+    {
+      "id": "event_citizenship_test",
+      "name": "Citizenship test",
+      "title": "Citizenship test: final question",
+      "body": "You have breezed through beavers, treaties and hockey. The invigilator leans in.\n\n\"What do you say when somebody steps on YOUR foot?\"",
+      "icon": "icons/kit/flag_canada.png",
+      "choices": [
+        {
+          "label": "\"Sorry.\"",
+          "effects": [
+            {
+              "type": "setVar",
+              "at": "sim",
+              "var": "citizenTest",
+              "value": true
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "intelligence",
+              "amount": 3
+            }
+          ],
+          "result": "Correct. You wept a little. That was also correct. Now swear the oath at the same window."
+        },
+        {
+          "label": "\"¡Oiga, fíjese!\"",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 10
+            }
+          ],
+          "result": "Honest, but no. You may retake the test for another C$100. Sorry."
+        },
+        {
+          "label": "Recite all ten provinces",
+          "effects": [
+            {
+              "type": "setVar",
+              "at": "sim",
+              "var": "citizenTest",
+              "value": true
+            }
+          ],
+          "conditions": {
+            "var": "skills.intelligence",
+            "gte": 15
+          },
+          "result": "You named eleven. The examiner let Labrador slide. Passed!"
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "event_citizenship_oath",
+      "name": "Oath of citizenship",
+      "effects": [
+        {
+          "type": "grantVisa",
+          "statusId": "citizen"
+        },
+        {
+          "type": "sound",
+          "sound": "/sounds/fx/ding.mp3"
+        },
+        {
+          "type": "ending",
+          "ending": "citizen"
+        }
+      ]
+    },
+    {
+      "id": "event_enrol",
+      "name": "Enrolled in college",
+      "onceOnly": true,
+      "effects": [
+        {
+          "type": "setVar",
+          "at": "sim",
+          "var": "student",
+          "value": true
+        },
+        {
+          "type": "grantVisa",
+          "statusId": "study_permit"
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "questReceived",
+          "title": "Welcome to Maple Leaf College!",
+          "body": "Student number 000004. Your study permit is \"basically automatic\" and so was the credit card charge. Attend 5 lectures, then print your diploma."
+        }
+      ]
+    },
+    {
+      "id": "event_diploma",
+      "name": "Diploma printed",
+      "onceOnly": true,
+      "effects": [
+        {
+          "type": "setVar",
+          "at": "sim",
+          "var": "diploma",
+          "value": true
+        },
+        {
+          "type": "grantVisa",
+          "statusId": "post_grad_permit"
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "questCompleted",
+          "title": "Bachelor of Business (Regular)",
+          "body": "The ink is still wet and so are your eyes. It comes with a Post-Grad Work Permit: 40 days, any job."
+        }
+      ]
+    },
+    {
+      "id": "event_ielts",
+      "name": "IELTS exam",
+      "title": "IELTS speaking test",
+      "body": "The recorder clicks on. \"Describe a time you waited in a line.\"\n\nYour entire life flashes before your eyes.",
+      "icon": "icons/kit/study_desk.png",
+      "choices": [
+        {
+          "label": "Speak from the heart",
+          "effects": [
+            {
+              "type": "setVar",
+              "at": "sim",
+              "var": "ielts",
+              "value": true
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 10
+            }
+          ],
+          "conditions": {
+            "var": "skills.english",
+            "gte": 30
+          },
+          "result": "Band 8. The examiner is crying. He is also on a work permit."
+        },
+        {
+          "label": "Speak very fast",
+          "effects": [
+            {
+              "type": "setVar",
+              "at": "sim",
+              "var": "ielts",
+              "value": true
+            }
+          ],
+          "chancePercent": 35,
+          "result": "She could not prove it was not English. Passed!",
+          "failEffects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": -8
+            }
+          ],
+          "failResult": "\"I am sorry, was that a language?\" Failed. Study at the library and try again."
+        },
+        {
+          "label": "Talk about the weather",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "english",
+              "amount": 3
+            }
+          ],
+          "result": "Not a pass, but she agreed: it IS colder with the wind. English +3."
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "event_ttc_story",
+      "name": "TTC story",
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_ttc_story_win"
+        }
+      ]
+    },
+    {
+      "id": "event_ttc_story_win",
+      "name": "TTC story lands",
+      "chancePercent": 20,
+      "cooldownSeconds": 600,
+      "effects": [
+        {
+          "type": "relationshipDelta",
+          "at": "sim",
+          "amount": 4
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 6
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "They have a worse one",
+          "body": "Theirs involves a live lobster and Line 2. You have never felt so understood."
+        }
+      ]
+    },
+    {
+      "id": "event_reference",
+      "name": "Job reference",
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_reference_yes"
+        }
+      ]
+    },
+    {
+      "id": "event_reference_yes",
+      "name": "Reference works",
+      "cooldownSeconds": 1200,
+      "effects": [
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "charisma",
+          "amount": 3
+        },
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "english",
+          "amount": 1
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Excellent references",
+          "body": "\"Hardest worker I know,\" they typed, about someone they met on a bus. Charisma up. Employers love it."
+        }
+      ]
+    },
+    {
+      "id": "event_borrow",
+      "name": "Borrowed money",
+      "cooldownSeconds": 1200,
+      "effects": [
+        {
+          "type": "funds",
+          "at": "sim",
+          "amount": 60
+        }
+      ]
+    },
+    {
+      "id": "event_proposal",
+      "name": "Marriage proposal",
+      "title": "¿Te casas conmigo?",
+      "body": "You are on one knee. It is wet. Everything in this city is wet.\n\nThey look at you with love. You look at them with love, and, in a small, shameful corner of your heart, at form IMM-1344.",
+      "icon": "icons/kit/neon_rumba.png",
+      "choices": [
+        {
+          "label": "\"I love you.\"",
+          "effects": [
+            {
+              "type": "setVar",
+              "at": "sim",
+              "var": "married",
+              "value": true
+            },
+            {
+              "type": "relationshipDelta",
+              "at": "sim",
+              "amount": 15
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 40
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 30
+            }
+          ],
+          "chancePercent": 85,
+          "result": "THEY SAID YES! City Hall, a borrowed blazer, chorizo for forty. (A spousal open work permit is now in your Visa tab.)",
+          "failEffects": [
+            {
+              "type": "relationshipDelta",
+              "at": "sim",
+              "amount": -15
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": -10
+            }
+          ],
+          "failResult": "\"Can I think about it?\" In Canadian, that is a no. Try again when it is less wet."
+        },
+        {
+          "label": "\"I love you. Also my visa expires Tuesday.\"",
+          "effects": [
+            {
+              "type": "setVar",
+              "at": "sim",
+              "var": "married",
+              "value": true
+            },
+            {
+              "type": "relationshipDelta",
+              "at": "sim",
+              "amount": 5
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 25
+            }
+          ],
+          "chancePercent": 45,
+          "result": "A long pause. \"...I respect the efficiency.\" Married! (See the Visa tab for a spousal permit.)",
+          "failEffects": [
+            {
+              "type": "relationshipDelta",
+              "at": "sim",
+              "amount": -35
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": -25
+            }
+          ],
+          "failResult": "They left. They took the umbrella."
+        },
+        {
+          "label": "Pretend to tie your shoe",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": -5
+            }
+          ],
+          "result": "Velcro. Your shoes are velcro."
+        }
+      ],
+      "effects": []
+    },
+    {
+      "id": "life_roommate_raccoon",
+      "name": "Raccoon in the kitchen",
+      "title": "You have a roommate",
+      "body": "There is a raccoon in your kitchen. It is wearing your oven mitt. It seems to pay more rent than you.",
+      "icon": "icons/kit/raccoon.png",
+      "choices": [
+        {
+          "label": "Negotiate",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "charisma",
+              "amount": 2
+            },
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 15
+            }
+          ],
+          "chancePercent": 55,
+          "result": "It left C$15 and a business card. Better terms than Brad ever gave you.",
+          "failEffects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "hygiene",
+              "amount": -15
+            },
+            {
+              "type": "spawnTransient",
+              "at": "sim",
+              "asset": "rotten_food"
+            }
+          ],
+          "failResult": "It opened the green bin in under four seconds. You are now living in the green bin."
+        },
+        {
+          "label": "Offer it an arepa",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 18
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 10
+            },
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -5
+            }
+          ],
+          "result": "You ate together in silence. It is the best dinner you have had here."
+        },
+        {
+          "label": "Scream in Spanish",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 5
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": -8
+            }
+          ],
+          "result": "It screamed back. In Portuguese."
+        }
+      ],
+      "random": {
+        "weight": 12,
+        "places": [
+          "home"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_landlord_text",
+      "name": "Brad raises the rent",
+      "title": "Brad the Landlord",
+      "body": "\"hey bud 👋 quick one, gonna need an extra C$80 this month for the *amenities*\"\n\nThe amenities are a window.",
+      "icon": "icons/kit/mirror.png",
+      "choices": [
+        {
+          "label": "Pay the C$80",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -80
+            }
+          ],
+          "conditions": {
+            "var": "funds",
+            "gte": 80
+          },
+          "result": "\"ur a legend bud\". You are not a legend. You are C$80 poorer."
+        },
+        {
+          "label": "Quote the Residential Tenancies Act",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "intelligence",
+              "amount": 2
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 12
+            }
+          ],
+          "conditions": {
+            "var": "skills.intelligence",
+            "gte": 8
+          },
+          "result": "You sent him section 116. He sent back a thumbs up and a crying face. Victory!"
+        },
+        {
+          "label": "\"new phone who dis\"",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 8
+            }
+          ],
+          "chancePercent": 50,
+          "result": "It worked. He has eleven basements; he will assume you are another one.",
+          "failEffects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -80
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": -10
+            }
+          ],
+          "failResult": "He is standing outside the window. The amenity. You paid."
+        }
+      ],
+      "random": {
+        "weight": 12,
+        "places": [
+          "home"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "conditions": {
+        "var": "vars.homeMap",
+        "neq": "nowhere"
+      },
+      "effects": []
+    },
+    {
+      "id": "life_mama_call",
+      "name": "Mamá calls",
+      "title": "Mamá is calling",
+      "body": "\"Mijo, mija, are you eating? You look thin. Are you wearing a scarf? The neighbour’s son is already a manager in Houston.\"",
+      "icon": "icons/kit/phone.png",
+      "choices": [
+        {
+          "label": "\"Everything is perfect, mamá.\"",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 20
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": -5
+            }
+          ],
+          "result": "She knows. She always knows. She is lighting a candle as we speak."
+        },
+        {
+          "label": "Tell her about the basement",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 30
+            },
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 50
+            }
+          ],
+          "result": "She cried, then you cried, then she sent C$50 through a cousin of a cousin."
+        },
+        {
+          "label": "\"There is a tunnel, I am losing y—\"",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": 5
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": -10
+            }
+          ],
+          "result": "You are in your bedroom. She can see your bedroom."
+        }
+      ],
+      "random": {
+        "weight": 12,
+        "places": [
+          "home",
+          "lot"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_marketplace",
+      "name": "Free couch",
+      "title": "FREE COUCH!!! no lowballs",
+      "body": "A couch on the curb on garbage day. \"Clean, no bugs\" is written on it in what appears to be a shaking hand.",
+      "icon": "icons/kit/sofa.png",
+      "choices": [
+        {
+          "label": "Carry it home alone",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "fitness",
+              "amount": 3
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": -20
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": 15
+            }
+          ],
+          "chancePercent": 60,
+          "result": "Four blocks. Three naps on it on the way. It is yours. So are they.",
+          "failEffects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "hygiene",
+              "amount": -30
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": -20
+            },
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -40
+            }
+          ],
+          "failResult": "There were bugs. There were so many bugs. C$40 for the spray."
+        },
+        {
+          "label": "Sell it on Kijiji from the sidewalk",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 65
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "finance",
+              "amount": 2
+            }
+          ],
+          "conditions": {
+            "var": "skills.charisma",
+            "gte": 8
+          },
+          "result": "Sold in nine minutes to a man named Kevin. You have never been more Canadian."
+        },
+        {
+          "label": "Walk away slowly",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": 5
+            }
+          ],
+          "result": "As you turned the corner, the couch coughed."
+        }
+      ],
+      "random": {
+        "weight": 9,
+        "places": [
+          "home",
+          "lot"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_ticket_inspector",
+      "name": "Fare inspector",
+      "title": "Fare inspection!",
+      "body": "Two officers in vests. \"Proof of payment?\" The streetcar goes quiet, as if you had suggested a podcast.",
+      "icon": "icons/kit/ticket_machine.png",
+      "choices": [
+        {
+          "label": "Show your Presto card",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -3
+            }
+          ],
+          "conditions": {
+            "var": "funds",
+            "gte": 3
+          },
+          "result": "Tapped. Green. Four strangers applauded with their eyes."
+        },
+        {
+          "label": "\"No English.\"",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 10
+            }
+          ],
+          "chancePercent": 55,
+          "result": "\"Buenas tardes,\" said the officer, warmly, \"yo soy de Cali.\" You had a lovely chat and no fine.",
+          "failEffects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -60
+            }
+          ],
+          "failResult": "\"Buenas tardes,\" said the officer, coldly, \"yo soy de Cali.\" C$60."
+        },
+        {
+          "label": "Jump off at the next stop",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "fitness",
+              "amount": 2
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": -10
+            }
+          ],
+          "result": "The next stop was in eleven minutes. You waited together. Then you jumped."
+        }
+      ],
+      "random": {
+        "weight": 10,
+        "places": [
+          "lot"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_polar_vortex",
+      "name": "Polar vortex",
+      "title": "Extreme cold warning",
+      "body": "−31 °C, −44 with the wind. The city advises residents to \"layer\". You own one layer.",
+      "icon": "icons/kit/heater.png",
+      "choices": [
+        {
+          "label": "Turn the heat to 26 °C",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -45
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": 25
+            }
+          ],
+          "conditions": {
+            "var": "funds",
+            "gte": 45
+          },
+          "result": "For one evening it was Cartagena. Hydro sent a thank-you card."
+        },
+        {
+          "label": "Wear everything you own",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": 8
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 5
+            }
+          ],
+          "result": "You cannot lower your arms. You are warm. You are a sphere."
+        },
+        {
+          "label": "Tough it out like a local",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "fitness",
+              "amount": 1
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": -25
+            }
+          ],
+          "result": "You went out in shorts. Three men named Doug nodded at you."
+        }
+      ],
+      "random": {
+        "weight": 10,
+        "places": [
+          "home"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_crypto_kevin",
+      "name": "Kevin has an opportunity",
+      "title": "Kevin has an opportunity",
+      "body": "\"It is NOT a pyramid. It is a reverse funnel. C$100 in, financial freedom out. I am literally humbled right now.\"",
+      "icon": "icons/kit/desk.png",
+      "choices": [
+        {
+          "label": "Give him C$100",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 260
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "finance",
+              "amount": 1
+            }
+          ],
+          "conditions": {
+            "var": "funds",
+            "gte": 100
+          },
+          "chancePercent": 22,
+          "result": "It… worked? You got out with C$260 an hour before everybody else went to prison.",
+          "failEffects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -100
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "finance",
+              "amount": 3
+            }
+          ],
+          "failResult": "It was a pyramid. It even had a little pyramid on the logo. Finance +3, though."
+        },
+        {
+          "label": "Pitch him YOUR pyramid",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "charisma",
+              "amount": 3
+            },
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 30
+            }
+          ],
+          "conditions": {
+            "var": "skills.charisma",
+            "gte": 15
+          },
+          "result": "He is in for C$30. He will be posting about it."
+        },
+        {
+          "label": "Endorse him for \"Excel\" and leave",
+          "effects": [
+            {
+              "type": "relationshipDelta",
+              "at": "sim",
+              "amount": 5,
+              "npc": "kevin"
+            }
+          ],
+          "result": "He cried a little. Nobody had ever endorsed Kevin."
+        }
+      ],
+      "random": {
+        "weight": 8,
+        "places": [
+          "home",
+          "lot"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_fire_alarm",
+      "name": "3 a.m. fire alarm",
+      "title": "Fire alarm. Again.",
+      "body": "The whole building stands on the sidewalk in pyjamas. Someone made toast. Someone always made toast.",
+      "icon": "icons/kit/oldstove.png",
+      "choices": [
+        {
+          "label": "Make friends in the cold",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 25
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": -12
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "english",
+              "amount": 1
+            }
+          ],
+          "result": "You now know everybody’s name, unit and robe."
+        },
+        {
+          "label": "Sleep through it",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": 10
+            }
+          ],
+          "chancePercent": 70,
+          "result": "A firefighter tucked you in.",
+          "failEffects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": -25
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": -10
+            }
+          ],
+          "failResult": "It was a real fire. A small one. You were rescued in your underwear. There is a video."
+        },
+        {
+          "label": "Sell tinto to the crowd (C$2 a cup)",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 34
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": -10
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "finance",
+              "amount": 1
+            }
+          ],
+          "result": "Seventeen cups. The fire marshal had three."
+        }
+      ],
+      "random": {
+        "weight": 9,
+        "places": [
+          "home"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_lost_wallet",
+      "name": "A lost wallet",
+      "title": "A wallet on the ground",
+      "body": "C$120, a health card, and a photo of a very disappointed-looking dog.",
+      "icon": "icons/kit/boxes.png",
+      "choices": [
+        {
+          "label": "Return it",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 15
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 10
+            },
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 20
+            }
+          ],
+          "result": "She gave you C$20 and called you \"very honest for a… for anybody\". You will think about that pause."
+        },
+        {
+          "label": "Keep the cash, mail the rest",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 120
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": -12
+            }
+          ],
+          "result": "The dog knows. In the photo, the dog knows."
+        },
+        {
+          "label": "Give it to a goose",
+          "effects": [
+            {
+              "type": "counter",
+              "at": "sim",
+              "counter": "gooseRespect",
+              "amount": 1
+            }
+          ],
+          "result": "The goose took it without a word. You feel you have entered into something."
+        }
+      ],
+      "random": {
+        "weight": 8,
+        "places": [
+          "lot"
+        ],
+        "lots": [
+          "high_park",
+          "jim_nortons"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_small_talk_exam",
+      "name": "Elevator small talk",
+      "title": "Trapped in an elevator",
+      "body": "Fourteen floors. One neighbour. He inhales. He is going to say something about the weather.",
+      "icon": "icons/kit/party_lights.png",
+      "choices": [
+        {
+          "label": "\"Cold enough for ya?\"",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "english",
+              "amount": 2
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 10
+            }
+          ],
+          "result": "He laughed so hard he pressed 15. You have passed."
+        },
+        {
+          "label": "Look at your phone. It is off.",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": -4
+            }
+          ],
+          "result": "He could see it was off. You both could."
+        },
+        {
+          "label": "Tell him everything",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 22
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "charisma",
+              "amount": 1
+            }
+          ],
+          "result": "He missed his floor. He invited you to Thanksgiving. He has started crying at commercials."
+        }
+      ],
+      "random": {
+        "weight": 8,
+        "places": [
+          "home"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_flu",
+      "name": "The Canadian flu",
+      "title": "You are dying (it is a cold)",
+      "body": "Your nose has seceded. The walk-in clinic has a six-hour wait and a fish tank with no fish.",
+      "icon": "icons/kit/sink.png",
+      "choices": [
+        {
+          "label": "Agua de panela and a blanket",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": 15
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": 10
+            },
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -4
+            }
+          ],
+          "result": "Cured in a night. Science remains silent."
+        },
+        {
+          "label": "Wait at the clinic",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": -20
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": 15
+            }
+          ],
+          "result": "The doctor said \"fluids\". The fluids were free. THE FLUIDS WERE FREE. You love it here."
+        },
+        {
+          "label": "Work through it",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": -25
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "hygiene",
+              "amount": -15
+            }
+          ],
+          "result": "You sneezed on the printer. The printer is now also off sick."
+        }
+      ],
+      "random": {
+        "weight": 8,
+        "places": [
+          "home"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_tax_scam",
+      "name": "The CRA is on the line",
+      "title": "\"THIS IS THE CRA\"",
+      "body": "A robot says you owe C$4,000 in gift cards or police will come \"with a horse\".",
+      "icon": "icons/kit/phone.png",
+      "choices": [
+        {
+          "label": "Panic",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": -15
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "finance",
+              "amount": 2
+            }
+          ],
+          "result": "You read the whole CRA website at 4 a.m. They do not take gift cards. Finance +2."
+        },
+        {
+          "label": "Buy ONE small gift card, to be safe",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -50
+            }
+          ],
+          "conditions": {
+            "var": "funds",
+            "gte": 50
+          },
+          "result": "The robot said thank you. It sounded surprised."
+        },
+        {
+          "label": "Keep the scammer talking for an hour",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 22
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "english",
+              "amount": 2
+            }
+          ],
+          "result": "His name is Dave. His mother is ill. You sent HIM a gift card. No you did not. English +2."
+        }
+      ],
+      "random": {
+        "weight": 9,
+        "places": [
+          "home"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_work_potluck",
+      "name": "Office potluck",
+      "title": "Multicultural Potluck Day",
+      "body": "A sign-up sheet appeared. You are expected to \"represent\". Someone wrote \"Columbia\" next to your name.",
+      "icon": "icons/kit/picnic_table.png",
+      "choices": [
+        {
+          "label": "Bring a full bandeja paisa",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -25
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 30
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 15
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "cooking",
+              "amount": 2
+            }
+          ],
+          "conditions": {
+            "var": "funds",
+            "gte": 25
+          },
+          "result": "Two people proposed. One was the regional manager."
+        },
+        {
+          "label": "Bring chips",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 5
+            }
+          ],
+          "result": "You have represented chips."
+        },
+        {
+          "label": "Correct the sign: \"ColOmbia\"",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "english",
+              "amount": 1
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 10
+            }
+          ],
+          "result": "You used a marker. The marker was permanent. So is your legend."
+        }
+      ],
+      "random": {
+        "weight": 10,
+        "places": [
+          "work"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "conditions": {
+        "var": "vars.job",
+        "eq": true
+      },
+      "effects": []
+    },
+    {
+      "id": "life_work_reply_all",
+      "name": "Reply-all",
+      "title": "Reply all",
+      "body": "You meant to send \"my boss is a potato with a lanyard\" to a friend. You sent it to 214 people. One of them is the potato.",
+      "icon": "icons/kit/desk.png",
+      "choices": [
+        {
+          "label": "Blame your English",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "charisma",
+              "amount": 2
+            }
+          ],
+          "chancePercent": 65,
+          "result": "\"In Colombia, potato is a compliment.\" HR has added it to the values poster.",
+          "failEffects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": -25
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": -15
+            }
+          ],
+          "failResult": "HR speaks Spanish. HR is from Medellín."
+        },
+        {
+          "label": "Reply all: \"Sorry.\"",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 10
+            }
+          ],
+          "result": "212 people replied \"no worries\". You are, legally, Canadian now."
+        },
+        {
+          "label": "Resign with dignity",
+          "effects": [
+            {
+              "type": "loseJob"
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 30
+            }
+          ],
+          "result": "You walked out to applause. Then you remembered the visa."
+        }
+      ],
+      "random": {
+        "weight": 7,
+        "places": [
+          "work"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "conditions": {
+        "var": "vars.job",
+        "eq": true
+      },
+      "effects": []
+    },
+    {
+      "id": "life_work_overtime",
+      "name": "Overtime",
+      "title": "\"Can you stay a bit?\"",
+      "body": "Your boss asks if you can stay \"a bit\". The clock behind them quietly packs its things.",
+      "icon": "icons/kit/now_serving.png",
+      "choices": [
+        {
+          "label": "Stay",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 75
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": -30
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": -10
+            }
+          ],
+          "result": "Six hours. C$75 and a pizza slice that remembered the nineties."
+        },
+        {
+          "label": "\"My grandmother is on fire.\"",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": 5
+            }
+          ],
+          "chancePercent": 75,
+          "result": "They let you go. They have asked about her every day since. She has a fake recovery timeline.",
+          "failEffects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": -12
+            }
+          ],
+          "failResult": "\"Again?\" said your boss."
+        },
+        {
+          "label": "Ask for a raise instead",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 50
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "charisma",
+              "amount": 2
+            }
+          ],
+          "conditions": {
+            "var": "skills.charisma",
+            "gte": 18
+          },
+          "result": "Everyone froze. Nobody had ever asked. C$50 appeared, purely out of fear."
+        }
+      ],
+      "random": {
+        "weight": 10,
+        "places": [
+          "work"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "conditions": {
+        "var": "vars.job",
+        "eq": true
+      },
+      "effects": []
+    },
+    {
+      "id": "life_rumba_brawl",
+      "name": "Whose song is it",
+      "title": "Diplomatic incident",
+      "body": "A man insists cumbia is Argentinian. The DJ has stopped the music. Everybody is looking at you.",
+      "icon": "icons/kit/dj_booth.png",
+      "choices": [
+        {
+          "label": "Educate him, historically",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "charisma",
+              "amount": 2
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 15
+            }
+          ],
+          "result": "You began with the Caribbean coast in the 1800s. He apologized around 1940."
+        },
+        {
+          "label": "Dance-off",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 30
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": -15
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "fitness",
+              "amount": 2
+            }
+          ],
+          "chancePercent": 70,
+          "result": "His hips filed for asylum. You drank for free.",
+          "failEffects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": -15
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 5
+            }
+          ],
+          "failResult": "You pulled something. Historic, but pulled."
+        },
+        {
+          "label": "\"Technically, it is from Mississauga\"",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 18
+            }
+          ],
+          "result": "United at last, they both turned on you."
+        }
+      ],
+      "random": {
+        "weight": 14,
+        "places": [
+          "lot"
+        ],
+        "lots": [
+          "la_rumba"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_cousin_guy",
+      "name": "Camilo knows a guy",
+      "title": "Camilo knows a guy",
+      "body": "\"Parce, I know a guy. Papers. Real papers. Almost real. For you: C$400.\"",
+      "icon": "icons/kit/filing_cabinet.png",
+      "choices": [
+        {
+          "label": "Pay the guy",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -400
+            },
+            {
+              "type": "grantVisa",
+              "statusId": "bridging_work_permit"
+            }
+          ],
+          "conditions": {
+            "var": "funds",
+            "gte": 400
+          },
+          "chancePercent": 35,
+          "result": "It is… real? The guy is an actual lawyer. He just has terrible branding.",
+          "failEffects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -400
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": -30
+            }
+          ],
+          "failResult": "The permit says \"Canadia\". The guy’s number is now a pizzeria."
+        },
+        {
+          "label": "\"No, gracias. Paso.\"",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "intelligence",
+              "amount": 1
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": 5
+            }
+          ],
+          "result": "He nodded with respect and offered you a haircut instead."
+        },
+        {
+          "label": "Report him to Officer Linda",
+          "effects": [
+            {
+              "type": "relationshipDelta",
+              "at": "sim",
+              "amount": 12,
+              "npc": "officer_linda"
+            },
+            {
+              "type": "relationshipDelta",
+              "at": "sim",
+              "amount": -30,
+              "npc": "camilo"
+            }
+          ],
+          "result": "Linda sighed. \"Camilo again.\" She has a drawer."
+        }
+      ],
+      "random": {
+        "weight": 8,
+        "places": [
+          "lot"
+        ],
+        "lots": [
+          "la_rumba",
+          "jim_nortons"
+        ]
+      },
+      "conditions": {
+        "any": [
+          {
+            "var": "vars.visaStatus",
+            "eq": "visitor"
+          },
+          {
+            "var": "vars.visaStatus",
+            "eq": "lmia"
+          },
+          {
+            "var": "vars.visaStatus",
+            "eq": "lmia_extension"
+          },
+          {
+            "var": "vars.visaStatus",
+            "eq": "bridging_work_permit"
+          }
+        ]
+      },
+      "onceOnly": true,
+      "effects": []
+    },
+    {
+      "id": "life_going_home",
+      "name": "The return ticket",
+      "title": "One-way: YYZ → BOG",
+      "body": "Your aunt found a flight. C$0, points. It leaves tonight. She says your room is exactly how you left it. So is the weather.",
+      "icon": "icons/kit/hammock.png",
+      "choices": [
+        {
+          "label": "Delete the message",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": -8
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "charisma",
+              "amount": 1
+            }
+          ],
+          "result": "You looked at it for an hour first. Then you put your boots on."
+        },
+        {
+          "label": "Send her a photo of the snow",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 20
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 10
+            }
+          ],
+          "result": "She sent it to everyone she knows. You are now famous in Itagüí."
+        },
+        {
+          "label": "Get on the plane",
+          "effects": [
+            {
+              "type": "ending",
+              "ending": "went_home"
+            }
+          ]
+        }
+      ],
+      "random": {
+        "weight": 5,
+        "places": [
+          "home"
+        ]
+      },
+      "cooldownSeconds": 8000,
+      "conditions": {
+        "all": [
+          {
+            "var": "time.day",
+            "gte": 8
+          },
+          {
+            "var": "happiness",
+            "lte": 45
+          }
+        ]
+      },
+      "effects": []
+    },
+    {
+      "id": "life_ice",
+      "name": "Black ice",
+      "title": "Black ice",
+      "body": "The sidewalk has been replaced by a mirror. You have become airborne. There is time to think.",
+      "icon": "icons/kit/punching_bag.png",
+      "choices": [
+        {
+          "label": "Commit to it",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 15
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "fitness",
+              "amount": 1
+            }
+          ],
+          "chancePercent": 60,
+          "result": "A triple. The judges at the bus stop gave you an 8.",
+          "failEffects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": -25
+            }
+          ],
+          "failResult": "You landed on your dignity. It broke in two places."
+        },
+        {
+          "label": "Apologize to the ice",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "english",
+              "amount": 1
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": -8
+            }
+          ],
+          "result": "\"Sorry.\" Automatic. Flawless accent. It is happening to you."
+        }
+      ],
+      "random": {
+        "weight": 8,
+        "places": [
+          "lot"
+        ],
+        "lots": [
+          "high_park",
+          "jim_nortons",
+          "immigration_office"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_line_cutter",
+      "name": "Someone cut the line",
+      "title": "He cut the line",
+      "body": "A man walked straight past forty people to window 3. Nobody spoke. Someone exhaled, violently.",
+      "icon": "icons/kit/waiting_chairs.png",
+      "choices": [
+        {
+          "label": "Exhale even louder",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 12
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 8
+            }
+          ],
+          "result": "The whole room joined in. He was physically moved by the breeze."
+        },
+        {
+          "label": "Say something",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "charisma",
+              "amount": 3
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 10
+            }
+          ],
+          "result": "A gasp. An elder saluted. You were given his number: 4."
+        },
+        {
+          "label": "Follow right behind him",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "intelligence",
+              "amount": 1
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "comfort",
+              "amount": 10
+            }
+          ],
+          "result": "Window 3 assumed you were together. You asked one question. It was answered. You have told no one."
+        }
+      ],
+      "random": {
+        "weight": 14,
+        "places": [
+          "lot"
+        ],
+        "lots": [
+          "immigration_office"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_group_project",
+      "name": "Group project",
+      "title": "Group project",
+      "body": "Four people. One slide each. Chad has contributed a \"vibe\". The deadline is in nine minutes.",
+      "icon": "icons/kit/blackboard.png",
+      "choices": [
+        {
+          "label": "Do all of it",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "intelligence",
+              "amount": 4
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": -20
+            }
+          ],
+          "result": "A-plus. Chad thanked \"the team\"."
+        },
+        {
+          "label": "Present the vibe",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 20
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "charisma",
+              "amount": 2
+            }
+          ],
+          "result": "The professor, who is also the receptionist, gave it a B."
+        },
+        {
+          "label": "Pay a first-year",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -30
+            }
+          ],
+          "conditions": {
+            "var": "funds",
+            "gte": 30
+          },
+          "result": "He outsourced it to you. You did it. You netted minus C$10 and some wisdom."
+        }
+      ],
+      "random": {
+        "weight": 14,
+        "places": [
+          "lot"
+        ],
+        "lots": [
+          "maple_leaf_college"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_gym_contract",
+      "name": "The gym contract",
+      "title": "\"Just sign here\"",
+      "body": "Your free visit has matured into a 36-month commitment. The pen is chained to the desk. So, on inspection, is the receptionist.",
+      "icon": "icons/kit/bench_press.png",
+      "choices": [
+        {
+          "label": "Sign it",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -60
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "fitness",
+              "amount": 4
+            }
+          ],
+          "conditions": {
+            "var": "funds",
+            "gte": 60
+          },
+          "result": "C$60, and a tote bag. You will use the tote bag."
+        },
+        {
+          "label": "Sign as \"Doug Ford\"",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 20
+            }
+          ],
+          "result": "They did not blink. He has never been in better shape."
+        },
+        {
+          "label": "Escape through the smoothie bar",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "fitness",
+              "amount": 2
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": -10
+            }
+          ],
+          "result": "It was the best cardio you have ever done."
+        }
+      ],
+      "random": {
+        "weight": 14,
+        "places": [
+          "lot"
+        ],
+        "lots": [
+          "sweatshop_gym"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_library_nap",
+      "name": "Asleep in the library",
+      "title": "Sir. Ma’am. Sleeper.",
+      "body": "A librarian taps your shoulder. You drooled on \"The Rent Is Too Damn High: 1890–Present\".",
+      "icon": "icons/kit/bookshelf.png",
+      "choices": [
+        {
+          "label": "Apologize and buy the book",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -15
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "finance",
+              "amount": 3
+            }
+          ],
+          "conditions": {
+            "var": "funds",
+            "gte": 15
+          },
+          "result": "It is excellent. It has no ending."
+        },
+        {
+          "label": "Pretend you work here",
+          "effects": [
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "charisma",
+              "amount": 2
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 12
+            }
+          ],
+          "result": "You helped three people find Medical. You may have a pension now."
+        },
+        {
+          "label": "Whisper: \"Do not wake the others\"",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 15
+            }
+          ],
+          "result": "She looked around. There were others. There have always been others."
+        }
+      ],
+      "random": {
+        "weight": 14,
+        "places": [
+          "lot"
+        ],
+        "lots": [
+          "public_library"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_arepa_popup",
+      "name": "Arepa pop-up",
+      "title": "A gap in the market",
+      "body": "A blogger calls your lunch \"an elevated corn disc\". Strangers want one. You have flour and no permit.",
+      "icon": "icons/kit/stove.png",
+      "choices": [
+        {
+          "label": "Sell arepas from the window",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 90
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "energy",
+              "amount": -20
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "cooking",
+              "amount": 3
+            }
+          ],
+          "conditions": {
+            "var": "skills.cooking",
+            "gte": 5
+          },
+          "chancePercent": 75,
+          "result": "Sold out. C$90. Somebody asked if they were \"gluten-aware\".",
+          "failEffects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -35
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "cooking",
+              "amount": 1
+            }
+          ],
+          "failResult": "Public Health bought one, ate it, praised it, and fined you C$35."
+        },
+        {
+          "label": "Sell the RECIPE to the blogger",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 40
+            }
+          ],
+          "result": "It says \"corn, water, patience\". He is writing a book."
+        },
+        {
+          "label": "Eat them all yourself",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "hunger",
+              "amount": 50
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 10
+            }
+          ],
+          "result": "The correct answer."
+        }
+      ],
+      "random": {
+        "weight": 9,
+        "places": [
+          "home"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "life_hockey",
+      "name": "Playoff night",
+      "title": "The Leafs are winning",
+      "body": "The Maple Leafs are up by three. The entire city is holding its breath. You do not know what icing is.",
+      "icon": "icons/kit/tv.png",
+      "choices": [
+        {
+          "label": "Cheer with the neighbours",
+          "effects": [
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": 25
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "fun",
+              "amount": 10
+            }
+          ],
+          "result": "They lost by four. A stranger wept into your shoulder for an hour. You belong now."
+        },
+        {
+          "label": "Bet C$40 on the Leafs",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": -40
+            },
+            {
+              "type": "skillDelta",
+              "at": "sim",
+              "skill": "intelligence",
+              "amount": 1
+            }
+          ],
+          "conditions": {
+            "var": "funds",
+            "gte": 40
+          },
+          "result": "You have learned the oldest lesson in Toronto."
+        },
+        {
+          "label": "Bet C$40 against the Leafs",
+          "effects": [
+            {
+              "type": "funds",
+              "at": "sim",
+              "amount": 70
+            },
+            {
+              "type": "needDelta",
+              "at": "sim",
+              "need": "social",
+              "amount": -10
+            }
+          ],
+          "conditions": {
+            "var": "funds",
+            "gte": 40
+          },
+          "result": "Easy money. Tell NO ONE."
+        }
+      ],
+      "random": {
+        "weight": 8,
+        "places": [
+          "home"
+        ]
+      },
+      "cooldownSeconds": 2400,
+      "effects": []
+    },
+    {
+      "id": "event_floor_dry",
+      "name": "The floor is a floor",
+      "onceOnly": true,
+      "effects": [
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "questCompleted",
+          "title": "The floor is a floor",
+          "body": "You can see it now. It was better as a lake."
+        }
+      ]
+    },
+    {
+      "id": "event_first_shift",
+      "name": "You survived a shift",
+      "onceOnly": true,
+      "effects": [
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "moneyUp",
+          "title": "You survived a shift",
+          "body": "Your feet are a different shape and your bank account has a comma in its future. Go again tomorrow."
+        }
+      ]
+    },
+    {
+      "id": "event_city_known",
+      "name": "You know the city",
+      "onceOnly": true,
+      "effects": [
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "moneyUp",
+          "title": "You know the city",
+          "body": "You gave a tourist directions. They were wrong, but you gave them with confidence, which is how it works here."
+        }
+      ]
+    },
+    {
+      "id": "event_better_visa",
+      "name": "Breathing room",
+      "onceOnly": true,
+      "effects": [
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "questCompleted",
+          "title": "Breathing room",
+          "body": "A visa with two digits of days on it. You bought a plant. Plants are for people who are staying."
+        }
+      ]
+    },
+    {
+      "id": "event_friend_made",
+      "name": "You have a friend",
+      "onceOnly": true,
+      "effects": [
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "questCompleted",
+          "title": "You have a friend",
+          "body": "A real one. They helped you move a mattress and asked for nothing. You are suspicious, but moved."
+        }
+      ]
+    },
+    {
+      "id": "event_party_animal",
+      "name": "Reina / Rey de la pista",
+      "onceOnly": true,
+      "effects": [
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "questCompleted",
+          "title": "Reina / Rey de la pista",
+          "body": "The dance floor opened like the Red Sea. Free entry for life (until the manager changes)."
+        }
+      ]
+    },
+    {
+      "id": "event_2b_ielts",
+      "name": "Certified English",
+      "onceOnly": true,
+      "effects": [
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "questCompleted",
+          "title": "Certified English",
+          "body": "Band 8. You may now officially say \"sorry\". Finance jobs and Permanent Residence just got closer."
+        }
+      ]
     }
-  ]
+  ],
+  "schedule": {
+    "minHours": 9,
+    "maxHours": 20,
+    "graceHours": 14
+  }
 }
