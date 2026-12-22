@@ -11,11 +11,13 @@
       "id": "job",
       "name": "Job",
       "type": "boolean",
-      "default": null
+      "default": null,
+      "requirementText": "Have a job",
+      "requirementNotText": "Have no job"
     },
     {
       "id": "income",
-      "name": "Income",
+      "name": "Pay per shift",
       "type": "number",
       "default": 0
     },
@@ -35,37 +37,49 @@
       "id": "biometrics",
       "name": "Biometrics given",
       "type": "boolean",
-      "default": false
+      "default": false,
+      "requirementText": "Give biometrics at the Immigration Office",
+      "requirementNotText": "Biometrics not given yet"
     },
     {
       "id": "ielts",
       "name": "IELTS passed",
       "type": "boolean",
-      "default": false
+      "default": false,
+      "requirementText": "Pass the IELTS at the Immigration Office",
+      "requirementNotText": "IELTS not passed yet"
     },
     {
       "id": "student",
       "name": "College student",
       "type": "boolean",
-      "default": false
+      "default": false,
+      "requirementText": "Be enrolled at the college",
+      "requirementNotText": "Not enrolled at the college"
     },
     {
       "id": "diploma",
       "name": "Has a diploma",
       "type": "boolean",
-      "default": false
+      "default": false,
+      "requirementText": "Have a diploma",
+      "requirementNotText": "No diploma yet"
     },
     {
       "id": "citizenTest",
       "name": "Citizenship test passed",
       "type": "boolean",
-      "default": false
+      "default": false,
+      "requirementText": "Pass the citizenship test",
+      "requirementNotText": "Citizenship test not passed yet"
     },
     {
       "id": "married",
       "name": "Married",
       "type": "boolean",
-      "default": false
+      "default": false,
+      "requirementText": "Be married",
+      "requirementNotText": "Be single, legally"
     }
   ]
 }

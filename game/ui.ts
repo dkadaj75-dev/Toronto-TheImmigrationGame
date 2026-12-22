@@ -196,6 +196,7 @@ export class Hud implements PhoneHost {
   private workChip: HTMLElement;
   private questPanel: HTMLElement;
   private questBody: HTMLElement;
+  private goalChip: HTMLButtonElement;
   private notificationStack: HTMLElement;
   private notificationModal: HTMLElement;
   /** Ids already shown in the stack — used to play the entrance animation only once per card. */
@@ -328,6 +329,7 @@ export class Hud implements PhoneHost {
       <div class="hud-panel" id="needs-panel"><h3>Needs</h3><div class="happiness-state" hidden><img alt="" hidden /><span hidden></span></div><div class="bars"></div></div>
       <div class="hud-panel" id="skills-panel"><h3>Skills</h3><div class="bars"></div></div>
       <div class="hud-panel" id="quest-panel"><h3>Quests</h3><div class="bars" id="quest-body"></div></div>
+      <button id="goal-chip" type="button" aria-expanded="false" hidden><strong></strong><span></span></button>
       <div id="time-bar">
         <button data-speed="0" title="Pause (space)">⏸</button>
         <span class="clock">--:--</span>
@@ -414,6 +416,8 @@ export class Hud implements PhoneHost {
     this.workChip = root.querySelector('#work-chip')!;
     this.questPanel = root.querySelector('#quest-panel')!;
     this.questBody = root.querySelector('#quest-body')!;
+    this.goalChip = root.querySelector('#goal-chip')!;
+    this.goalChip.addEventListener('click', () => this.goalChip.setAttribute('aria-expanded', String(this.goalChip.classList.toggle('open'))));
     this.notificationStack = root.querySelector('#notification-stack')!;
     this.notificationModal = root.querySelector('#notification-modal')!;
     this.systemMenuOverlay = root.querySelector('#system-menu-overlay')!;
@@ -766,6 +770,10 @@ export class Hud implements PhoneHost {
       for (const quest of recent) rows.push(textEl('quest-item qname done', `✓ ${quest.name}`));
     }
     this.questBody.replaceChildren(...rows);
+    const goal = active.find((quest) => quest.main) ?? active[0];
+    this.goalChip.hidden = !goal;
+    this.goalChip.querySelector('strong')!.textContent = goal?.name ?? '';
+    this.goalChip.querySelector('span')!.textContent = goal ? goal.hint || goal.description : '';
   }
 
   renderNotifications(stack: readonly ResolvedNotification[], modal: ResolvedNotification | null, nowRealMs = Date.now()): void {
@@ -941,6 +949,8 @@ export class Hud implements PhoneHost {
   setBuyModeActive(active: boolean) {
     this.needsPanel.classList.toggle('buy-mode-hidden', active);
     this.skillsPanel.classList.toggle('buy-mode-hidden', active);
+    document.getElementById('hud')?.classList.toggle('buy-mode', active);
+    this.goalChip.classList.toggle('buy-mode-hidden', active);
     this.fundsChip.classList.toggle('hidden', active);
     this.buyButton.classList.toggle('hidden', active);
     this.wallCutButton.classList.toggle('hidden', active);

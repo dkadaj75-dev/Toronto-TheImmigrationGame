@@ -5,8 +5,8 @@ import type { ThemeAnchor, ThemeComponentOverrides, ThemeData, ThemeLayoutItem }
 import { publicUrl } from './urls';
 
 export const KNOWN_THEME_ELEMENT_IDS = [
-  'needs-panel', 'skills-panel', 'quest-panel', 'time-bar', 'activity-chip', 'work-chip',
-  'notification-stack', 'visa-chip', 'funds-chip', 'buy-button', 'wall-cut-button', 'phone-button', 'system-menu-button',
+  'needs-panel', 'skills-panel', 'quest-panel', 'time-bar', 'activity-chip', 'work-chip', 'goal-chip',
+  'notification-stack', 'visa-chip', 'funds-chip', 'buy-button', 'wall-cut-button', 'phone-button', 'system-menu-button', 'fullscreen-button',
   'buy-ghost-controls', 'buy-selection-chips',
 ] as const;
 
@@ -36,6 +36,8 @@ export const DEFAULT_THEME: ThemeData = {
     'needs-panel': { anchor: 'tl', offsetX: 8, offsetY: 8 },
     'skills-panel': { anchor: 'tr', offsetX: 8, offsetY: 8 },
     'quest-panel': { anchor: 'bl', offsetX: 8, offsetY: 40 },
+    'goal-chip': { anchor: 'bl', offsetX: 8, offsetY: 8 },
+    'fullscreen-button': { anchor: 'tr', offsetX: 60, offsetY: 8 },
     'time-bar': { anchor: 'tc', offsetX: 0, offsetY: 8 },
     'activity-chip': { anchor: 'bc', offsetX: 0, offsetY: 14 },
     'work-chip': { anchor: 'bc', offsetX: 0, offsetY: 14 },
@@ -170,6 +172,8 @@ export interface AccordionResolution {
   icon?: string;
   showText: boolean;
   happinessHeader: boolean;
+  /** Starts open on screens at least this wide, whatever collapsedByDefault says. */
+  openAboveWidthPx?: number;
 }
 
 /** Pure accordion membership/order resolution; unknown group names and HUD ids are ignored. */
@@ -191,6 +195,7 @@ export function resolveAccordionGroups(theme?: ThemeData): AccordionResolution[]
       layout: source.layout[elementIds[0]], icon: accordion.icon?.trim() || undefined,
       showText: accordion.showText === true,
       happinessHeader: accordion.happinessHeader === true,
+      ...(Number.isFinite(accordion.openAboveWidthPx) ? { openAboveWidthPx: accordion.openAboveWidthPx } : {}),
     });
   }
   return groups;
@@ -247,6 +252,7 @@ export function applyTheme(theme?: ThemeData, doc: Document = document): void {
   const hud = doc.getElementById('hud');
   if (!hud) return;
   const previousAccordionState = unwrapAccordions(hud);
+  const viewportWidth = doc.defaultView?.innerWidth ?? 0;
   for (const id of KNOWN_THEME_ELEMENT_IDS) {
     const element = doc.getElementById(id);
     if (!element) continue;
@@ -257,7 +263,8 @@ export function applyTheme(theme?: ThemeData, doc: Document = document): void {
     const members = group.elementIds.map((id) => doc.getElementById(id)).filter((el): el is HTMLElement => !!el);
     if (!members.length) continue;
     const wrapper = doc.createElement('section');
-    const collapsed = previousAccordionState.get(group.name) ?? group.collapsedByDefault;
+    const collapsed = previousAccordionState.get(group.name) 
+      ?? (group.openAboveWidthPx !== undefined && viewportWidth >= group.openAboveWidthPx ? false : group.collapsedByDefault);
     wrapper.className = `theme-accordion${collapsed ? ' collapsed' : ''}`;
     wrapper.dataset.accordion = group.name;
     setPosition(wrapper, { ...group.layout, hidden: false });

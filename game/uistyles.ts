@@ -5,13 +5,24 @@ export const HUD_CSS = `
 #hud { position: fixed; inset: 0; pointer-events: none;
   font-family: var(--theme-font-family, system-ui, sans-serif); font-size: var(--theme-font-size, 16px); z-index: 10; }
 #hud * { box-sizing: border-box; }
+:where(#hud) :where(button, input, select) { font-family: inherit; }
 #hud, #hud * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .hud-panel { position: absolute; left: calc(8px + env(safe-area-inset-left, 0px));
   background: var(--theme-panel-bg, rgba(20,26,40,.82)); border-radius: var(--theme-panel-radius, 10px);
   box-shadow: var(--theme-panel-shadow, none); font-family: var(--theme-panel-font-family, system-ui, sans-serif);
-  padding: 8px 10px; width: 168px; pointer-events: auto; color: var(--theme-panel-fg, #dfe6f2); backdrop-filter: blur(4px); }
+  padding: 8px 10px; width: 206px; pointer-events: auto; color: var(--theme-panel-fg, #dfe6f2); backdrop-filter: blur(4px); }
 #needs-panel { top: calc(8px + env(safe-area-inset-top, 0px)); }
 #skills-panel { top: calc(8px + env(safe-area-inset-top, 0px)); left: auto; right: calc(8px + env(safe-area-inset-right, 0px)); }
+/* The one thing to do next: name always visible, tap for the how-to. */
+#goal-chip { position: absolute; max-width: min(300px, calc(100vw - 150px)); pointer-events: auto; cursor: pointer; text-align: left; border: 0;
+  background: var(--theme-panel-bg, rgba(20,26,40,.82)); color: var(--theme-panel-fg, #dfe6f2); border-radius: 14px; padding: 8px 12px;
+  font: inherit; font-size: 12px; line-height: 1.35; border-left: 4px solid #ffd76a; touch-action: manipulation; }
+#goal-chip[hidden], #goal-chip.buy-mode-hidden, #hud:has(.theme-accordion:not(.collapsed) #quest-panel) #goal-chip { display: none; }
+#goal-chip strong { display: block; font-size: 13px; }
+#goal-chip strong::after { content: ' ▸'; opacity: .6; }
+#goal-chip.open strong::after { content: ' ▾'; }
+#goal-chip span { display: none; margin-top: 4px; opacity: .85; }
+#goal-chip.open span { display: block; }
 .hud-panel h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
   color: #93a3c0; cursor: pointer; user-select: none; }
 .hud-panel h3::after { content: ' ▾'; }
@@ -21,8 +32,8 @@ export const HUD_CSS = `
   font-family:var(--theme-panel-font-family, system-ui, sans-serif); font-weight:650; font-size:11px; }
 .happiness-state[hidden], .happiness-state img[hidden], .happiness-state span[hidden] { display:none; }
 .happiness-state img { width:26px; height:26px; object-fit:contain; flex:0 0 auto; }
-.bar-row { display: grid; grid-template-columns: 58px 1fr; gap: 6px; align-items: center; margin: 3px 0; }
-.bar-row label { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-row { display: grid; grid-template-columns: 74px 1fr; gap: 6px; align-items: center; margin: 3px 0; }
+.bar-row label { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar-track { position: relative; height: var(--theme-bar-height, 14px); border-radius: var(--theme-bar-radius, 4px); background: var(--theme-bar-bg, rgba(255,255,255,.12)); overflow: hidden; }
 .bar-fill { height: 100%; border-radius: var(--theme-bar-radius, 4px); transition: width .3s; }
 .bar-fill.low { animation: hud-blink 1s infinite; }
@@ -42,7 +53,7 @@ export const HUD_CSS = `
 #time-bar.interruption-paused .clock { color: var(--theme-warn, #e0b05f); }
 #time-bar button { border: 0; border-radius: 999px; width: 30px; height: 30px; font-size: 12px;
   background: transparent; color: #93a3c0; cursor: pointer; touch-action: manipulation; }
-#time-bar button.active { background: var(--theme-button-accent, rgba(90,120,190,.4)); color: var(--theme-button-fg, #eaf0fb); }
+#time-bar button.active { background: var(--theme-button-accent, rgba(90,120,190,.4)); color: var(--theme-panel-fg, #eaf0fb); }
 #time-bar.work-override button { opacity: .45; cursor: default; }
 
 #action-menu { position: fixed; inset: 0; display: none; pointer-events: none; color: var(--theme-action-menu-fg, #dfe6f2); z-index: 14; }
@@ -79,9 +90,9 @@ export const HUD_CSS = `
   color: #93a3c0; margin: 8px 0 4px; }
 #quest-panel .quest-section-title:first-child { margin-top: 0; }
 .quest-item { margin: 4px 0; }
-.quest-item .qname { font-size: 12px; font-weight: 600; }
-.quest-item .qdesc { font-size: 10px; color: #b7c1d6; }
-.quest-item .qhint { font-size: 10px; margin-top: 2px; padding-left: 8px; border-left: 2px solid var(--theme-accent, #f0b9e7); opacity: .85; }
+.quest-item .qname { font-size: 13px; font-weight: 600; }
+.quest-item .qdesc { font-size: 11px; color: #b7c1d6; }
+.quest-item .qhint { font-size: 11px; margin-top: 2px; padding-left: 8px; border-left: 2px solid var(--theme-accent, #f0b9e7); opacity: .85; }
 .quest-item .qprogress { height: 4px; margin-top: 4px; border-radius: 2px; background: rgba(255,255,255,.14); overflow: hidden; }
 .quest-item .qprogress span { display: block; height: 100%; background: var(--theme-accent, #f0b9e7); }
 .quest-item.done { opacity: .6; font-size: 11px; }
@@ -155,10 +166,10 @@ export const HUD_CSS = `
    under the time bar, which is an accepted tradeoff of an explicit user action rather than
    the default collided-on-load state this fix targets. */
 @media (max-width: 500px) {
-  .hud-panel { width: 136px; padding: 6px 8px; }
+  .hud-panel { width: 156px; padding: 6px 8px; }
   .hud-panel h3 { font-size: 10px; }
-  .bar-row { grid-template-columns: 44px 1fr; gap: 4px; margin: 2px 0; }
-  .bar-row label { font-size: 9px; }
+  .bar-row { grid-template-columns: 62px 1fr; gap: 4px; margin: 2px 0; }
+  .bar-row label { font-size: 9.5px; }
   /* Positional overrides only apply while the element still has its default theme layout
      (.theme-positioned is added by applyTheme when the user customizes anchor/offset). */
   #time-bar:not(.theme-positioned) { top: calc(46px + env(safe-area-inset-top, 0px)) !important; }
@@ -176,7 +187,7 @@ export const HUD_CSS = `
    #action-menu/#activity-chip stay bottom-center so there's no conflict there either. */
 #funds-chip { position: absolute; right: calc(8px + env(safe-area-inset-right, 0px));
   bottom: calc(128px + env(safe-area-inset-bottom, 0px)); background: var(--theme-panel-bg, rgba(20,26,40,.82));
-  border-radius: 999px; padding: 6px 12px; font-size: 12px; font-variant-numeric: tabular-nums;
+  border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
   color: #e0c26f; pointer-events: none; }
 #buy-button { position: absolute; right: calc(8px + env(safe-area-inset-right, 0px));
   bottom: calc(84px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: var(--theme-button-radius, 999px);
@@ -185,7 +196,7 @@ export const HUD_CSS = `
   cursor: pointer; pointer-events: auto; touch-action: manipulation; }
 #wall-cut-button { position: absolute; right: calc(92px + env(safe-area-inset-right, 0px));
   bottom: calc(84px + env(safe-area-inset-bottom, 0px)); border: var(--theme-outline-width, 1px) solid var(--theme-outline, rgba(130,158,210,.45));
-  border-radius: var(--theme-button-radius, 999px); padding: 9px 12px; font-size: 13px; background: rgba(20,26,40,.88);
+  border-radius: var(--theme-button-radius, 999px); padding: 9px 12px; font-family: var(--theme-button-font-family, system-ui, sans-serif); font-size: 13px; background: rgba(20,26,40,.88);
   color: #b8c4da; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
 #wall-cut-button.active { background: rgba(90,120,190,.7); color: #fff; }
 #funds-chip.hidden, #buy-button.hidden, #buy-button.work-hidden, #wall-cut-button.hidden { display: none; }
@@ -232,7 +243,7 @@ export const HUD_CSS = `
   border-radius: 22px; background: var(--theme-notification-modal-bg, rgba(26,33,50,.98)); color: var(--theme-notification-modal-fg, #eaf0fb);
   border: 1px solid var(--theme-notification-modal-outline, rgba(130,158,210,.45)); box-shadow: 0 18px 60px rgba(0,0,0,.55); }
 .dilemma-card p, .ending-card p, .confirm-card p { color: inherit; opacity: .88; }
-.dilemma-icon { font-size: 46px; line-height: 1; }
+.dilemma-icon img { display: block; width: 84px; height: 84px; object-fit: contain; }
 .dilemma-choices { width: 100%; display: grid; gap: 9px; margin-top: 4px; }
 .dilemma-choices button { width: 100%; border-radius: 14px; }
 .dilemma-choices small { display: block; margin-top: 3px; font-weight: 500; opacity: .75; }
@@ -287,7 +298,7 @@ export const HUD_CSS = `
 .phone-tabs button { min-width: 0; min-height: var(--theme-phone-tab-height, 48px); border: 0; border-radius: var(--theme-phone-tab-radius, var(--theme-button-radius, 999px)); padding: var(--theme-phone-tab-padding-y, 7px) var(--theme-phone-tab-padding-x, 3px);
   overflow: hidden; text-overflow: ellipsis; background: var(--theme-phone-tab-bg, transparent); color: var(--theme-phone-tab-fg, var(--theme-panel-fg, #dfe6f2));
   opacity: .66; font: inherit; font-family: var(--theme-phone-tab-font-family, inherit); font-size: var(--theme-phone-tab-font-size, 10px); cursor: pointer; touch-action: manipulation; }
-.phone-tabs button.active { background: var(--theme-phone-tab-accent, var(--theme-button-bg, rgba(90,120,190,.55))); color: var(--theme-phone-tab-fg, var(--theme-button-fg, #eaf0fb)); opacity: 1; }
+.phone-tabs button.active { background: var(--theme-phone-tab-accent, var(--theme-button-bg, rgba(90,120,190,.55))); color: var(--theme-button-fg, #eaf0fb); opacity: 1; }
 .phone-tabs button::before { display: block; font-size: 17px; line-height: 1.15; }
 [data-phone-tab="jobs"]::before { content: '💼'; } [data-phone-tab="visas"]::before { content: '🛂'; }
 [data-phone-tab="travel"]::before { content: '🚇'; } [data-phone-tab="contacts"]::before { content: '👥'; }
@@ -298,7 +309,7 @@ export const HUD_CSS = `
 .phone-card.earned { border-color: #ffd76a; }
 .phone-home-indicator { order: 4; align-self: center; width: 34%; height: 5px; margin: 0 0 7px;
   border-radius: var(--theme-button-radius, 999px); background: var(--theme-panel-fg, #dfe6f2); opacity: .35; }
-#phone-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 16px; overscroll-behavior: contain; scrollbar-gutter: stable; }
+#phone-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 16px; overscroll-behavior: contain; }
 .phone-search { width: 100%; min-height: 46px; border: 0; border-radius: var(--theme-button-radius, 999px); padding: 12px 14px; margin-bottom: 10px;
   background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
 .phone-card { background: var(--theme-card-bg, color-mix(in srgb, var(--theme-panel-bg, rgba(20,26,40,.82)) 82%, var(--theme-panel-fg, #dfe6f2)));
@@ -306,11 +317,13 @@ export const HUD_CSS = `
   border-radius: var(--theme-card-radius, var(--theme-panel-radius, 10px)); box-shadow: var(--theme-card-shadow, none); color: var(--theme-card-fg, var(--theme-panel-fg)); font-family: var(--theme-card-font-family, inherit); padding: 12px;
   margin: 9px 0; }
 .phone-card-head { display: flex; align-items: flex-start; gap: 10px; }
+.phone-card-icon { width: 38px; height: 38px; margin: -4px 0; object-fit: contain; flex: none; }
+.phone-goals-total ~ .phone-card:not(.earned) .phone-card-icon { filter: grayscale(1) brightness(.6); }
 .phone-card-name { flex: 1; font-size: 14px; font-weight: 700; }
 .phone-card-pay { color: var(--theme-warn, #e0b05f); font-size: 13px; white-space: nowrap; }
 .phone-meta { color: var(--theme-panel-fg, #dfe6f2); opacity: .72; font-size: 11px; margin: 5px 0 8px; }
 .phone-requirement { font-size: 11px; line-height: 1.35; margin: 3px 0; color: var(--theme-error, #e57a7a); }
-.phone-requirement.met { color: var(--theme-toast-accent, var(--theme-accent)); }
+.phone-requirement.met { color: #9fd08c; }
 .phone-card button.apply { width: 100%; min-height: 44px; margin-top: 10px; border: 0; border-radius: var(--theme-button-radius, 999px); padding: 10px;
   background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb); font: inherit; font-size: 13px; cursor: pointer; touch-action: manipulation; }
 .phone-card button.apply:disabled { opacity: .4; cursor: default; }
@@ -391,7 +404,8 @@ export const HUD_CSS = `
 #buy-ghost-controls button.active { background: rgba(90,120,190,.7); color: #fff; }
 #buy-selection-chips .sel-name { font-size: 12px; color: #93a3c0; padding: 0 4px; white-space: nowrap; }
 
-.theme-accordion { pointer-events: auto; display: grid; gap: 6px; min-width: 136px; }
+.theme-accordion { pointer-events: auto; display: grid; gap: 6px; min-width: 136px; z-index: 1; }
+#hud.buy-mode .theme-accordion { display: none; }
 .theme-accordion-toggle { border: var(--theme-accordion-header-outline-width, var(--theme-button-outline-width, 0px)) solid var(--theme-accordion-header-outline, var(--theme-button-outline, transparent));
   border-radius: var(--theme-accordion-header-radius, var(--theme-button-radius, 999px)); padding: var(--theme-accordion-header-padding-y, 7px) var(--theme-accordion-header-padding-x, 11px);
   background: var(--theme-accordion-header-bg, var(--theme-button-bg, rgba(90,120,190,.55))); color: var(--theme-accordion-header-fg, var(--theme-button-fg, #eaf0fb)); box-shadow: var(--theme-accordion-header-shadow, none);

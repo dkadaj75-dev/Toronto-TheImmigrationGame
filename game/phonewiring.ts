@@ -166,6 +166,7 @@ export function wirePhone(rt: Runtime, deps: PhoneWiringDeps) {
   const openAt = (next: PhoneTab) => {
     if (deps.isBlocked()) return;
     tab = next;
+    if (tab === 'jobs' && jobs.lastRolledHour === null) jobs.search(rt.evalContext().time);
     if (tab === 'rentals' || tab === 'travel') reloadMaps();
     if (!hud.isPhoneOpen()) { deps.pause(); hud.openPhone(); }
     refresh();
@@ -289,13 +290,17 @@ export function wirePhone(rt: Runtime, deps: PhoneWiringDeps) {
   hud.onPhoneBillsPayAll = () => applyPayment(bills.payAll(quests.funds, rt.gameDay));
 
   // --- shell -------------------------------------------------------------------------------------
-  hud.onPhoneOpen = () => openAt(tab);
+  hud.onPhoneOpen = () => {
+    if (tab === 'jobs' && jobs.lastRolledHour === null) jobs.search(rt.evalContext().time);
+    openAt(tab);
+  };
   hud.onPhoneClose = () => {
     if (contactSession.active || agent.current?.action.id === 'use_phone') agent.stopAction();
     deps.resume();
   };
   hud.onPhoneTabPick = (next) => {
     tab = next;
+    if (tab === 'jobs' && jobs.lastRolledHour === null) jobs.search(rt.evalContext().time);
     if (tab === 'rentals' || tab === 'travel') reloadMaps();
     refresh();
   };

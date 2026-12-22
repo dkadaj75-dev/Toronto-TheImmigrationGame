@@ -68,8 +68,9 @@
         'font-size:12px;flex-shrink:0;}' +
         '#condo-toolnav a:hover{background:#1c2436;color:#dfe6f2;}' +
         '#condo-toolnav a.ctn-active{background:rgba(61,111,210,.30);color:#eaf0fb;font-weight:600;}' +
-        '#condo-toolnav-corner{position:fixed;right:8px;bottom:40px;z-index:10000;' +
+        '#condo-toolnav-corner{position:fixed;right:8px;bottom:104px;z-index:10000;' +
         'font:12px system-ui,-apple-system,sans-serif;}' +
+        'body:has(#phone-overlay.open) #condo-toolnav-corner,body:has(#buy-bar.open) #condo-toolnav-corner{display:none;}' +
         '#condo-toolnav-toggle{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.15);' +
         'background:rgba(20,26,38,.88);color:#e8ecf4;font-size:15px;cursor:pointer;display:flex;' +
         'align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0;}' +

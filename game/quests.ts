@@ -15,6 +15,7 @@
 //     to satisfy) — both are what Array.prototype.every/some already return, called out here as intent.
 
 import type { Condition, QuestDef, QuestsData, QuestState, Reward, SimStateData, VarDef } from './data';
+import type { RequirementNames } from './phone';
 import { actionCost, canAffordActionCost } from './actioncost';
 
 export type VarValue = string | number | boolean | null;
@@ -42,6 +43,8 @@ export interface EvalContext {
   place?: { id: string; isHome: boolean };
   vars: Record<string, VarValue>;
   quests: Record<string, QuestState>;
+  /** Display names for requirement text (game/phone.ts); never read by conditions. */
+  names?: RequirementNames;
 }
 
 /** Exported for reuse by game/accidents.ts (§7.3: accident risk modifiers read `needs.<id>`/

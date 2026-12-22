@@ -61,7 +61,7 @@ export interface ThemeData {
     [name: string]: ThemeComponentOverrides | undefined;
   };
   layout: Record<string, ThemeLayoutItem>;
-  accordions?: { name: string; collapsedByDefault?: boolean; icon?: string; showText?: boolean; happinessHeader?: boolean }[];
+  accordions?: { name: string; collapsedByDefault?: boolean; icon?: string; showText?: boolean; happinessHeader?: boolean; openAboveWidthPx?: number }[];
 }
 
 export interface TitleMenuDef { id: string; label: string; enabled?: boolean; }
@@ -488,7 +488,9 @@ export interface AccidentRisk {
 
 /** Designer-defined sim-state variable (PROJECT_CONTEXT.md §3.1). `funds` is a separate built-in
  *  namespace (seeded from tuning.economy.startingFunds) and is NOT one of these. */
-export interface VarDef { id: string; name: string; type: 'string' | 'number' | 'boolean'; default: string | number | boolean | null; }
+export interface VarDef { id: string; name: string; type: 'string' | 'number' | 'boolean'; default: string | number | boolean | null;
+  /** How a requirement on this variable reads to the player ('Have a job'), and its opposite. */
+  requirementText?: string; requirementNotText?: string; }
 export interface SimStateData { variables: VarDef[]; }
 
 /** Quest condition tree (§3.2). Operators are mutually exclusive per leaf; combinators nest. */

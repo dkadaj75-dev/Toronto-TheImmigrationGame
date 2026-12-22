@@ -1,6 +1,8 @@
 // overlays.ts — full-screen cards on top of the HUD: confirm dialog, dilemma card, transit screen,
 // repossession notice and the win/lose ending. DOM only; callers own pausing and consequences.
 
+import { publicUrl } from './urls';
+
 export interface DilemmaView {
   title: string;
   body: string;
@@ -73,8 +75,10 @@ export class Overlays {
   }
 
   dilemma(view: DilemmaView, onPick: (index: number) => void): void {
-    const icon = this.el('#dilemma-icon');
-    icon.textContent = view.icon ?? '❗';
+    const picture = document.createElement('img');
+    picture.src = publicUrl(view.icon ?? 'icons/dice.svg');
+    picture.alt = '';
+    this.el('#dilemma-icon').replaceChildren(picture);
     this.el('#dilemma-title').textContent = view.title;
     this.el('#dilemma-text').textContent = view.body;
     const list = this.el('.dilemma-choices');
@@ -114,7 +118,7 @@ export class Overlays {
     overlay.classList.toggle('lose', view.kind === 'lose');
     const image = this.el<HTMLImageElement>('#ending-image');
     image.hidden = !view.image;
-    if (view.image) image.src = view.image;
+    if (view.image) image.src = publicUrl(view.image);
     this.el('#ending-title').textContent = view.title;
     this.el('#ending-text').textContent = view.text;
     this.el('#ending-stats').replaceChildren(...view.stats.flatMap((stat) => {

@@ -130,9 +130,9 @@ export class PhoneView {
     search.addEventListener('click', () => this.host.onPhoneSearchJobs?.());
     this.body.appendChild(search);
     if (!args.searchedJobs) {
-      this.body.appendChild(phoneEmpty('Refresh to see jobs available this hour.'));
+      this.body.appendChild(phoneEmpty('Refresh to see jobs available this hour. The lies about “competitive pay” refresh too.'));
     } else if (args.jobs.length === 0) {
-      this.body.appendChild(phoneEmpty('No jobs are available.'));
+      this.body.appendChild(phoneEmpty('Nobody is hiring. Try again in an hour.'));
     } else {
       for (const listing of args.jobs) {
         const card = phoneCard(jobLevelTitle(listing.job, 0));
@@ -161,7 +161,9 @@ export class PhoneView {
       this.body.appendChild(phoneEmpty('No statuses accept applications.'));
       return;
     }
-    for (const listing of args.visas) {
+    // What can be sent today comes first; the rest is a to-do list.
+    const visas = [...args.visas].sort((a, b) => Number(b.requirementsMet) - Number(a.requirementsMet));
+    for (const listing of visas) {
       const card = phoneCard(listing.visa.name);
       if (args.pending?.statusId === listing.visa.id) {
         const pending = document.createElement('span');
@@ -171,9 +173,9 @@ export class PhoneView {
       }
       const meta = document.createElement('div');
       meta.className = 'phone-meta';
-      const duration = listing.visa.durationDays === null ? 'Permanent status' : `${listing.visa.durationDays} day status`;
+      const duration = listing.visa.durationDays === null ? 'Permanent status' : `Lasts ${listing.visa.durationDays} days`;
       const wait = listing.visa.applicationDays ?? 0;
-      meta.textContent = `${duration} · Decision in ${wait}d`;
+      meta.textContent = `${duration} · ${wait ? `Decision in ${wait} day${wait === 1 ? '' : 's'}` : 'Decision on the spot'}`;
       card.el.appendChild(meta);
       appendRequirements(card.el, listing.requirements);
       const apply = document.createElement('button');
@@ -188,7 +190,7 @@ export class PhoneView {
 
   private renderTravel(args: PhoneViewData): void {
     if (args.homeTrip) {
-      const card = phoneCard(`🏠 ${args.homeTrip.name}`);
+      const card = phoneCard(args.homeTrip.name, 'icons/home.svg');
       card.el.appendChild(textRow('phone-meta', 'Your own four walls. Mostly walls.'));
       card.el.appendChild(this.button('apply', 'Go home', args.homeTrip.enabled, () => this.host.onPhoneTravel?.(null)));
       this.body.appendChild(card.el);
@@ -196,7 +198,7 @@ export class PhoneView {
     const lots = args.lots ?? [];
     if (!lots.length) { this.body.appendChild(phoneEmpty('No places to go yet.')); return; }
     for (const lot of lots) {
-      const card = phoneCard(`${lot.icon ? `${lot.icon} ` : ''}${lot.name}`);
+      const card = phoneCard(lot.name, lot.icon);
       card.head.appendChild(textRow('phone-card-pay', lot.fareLabel, 'span'));
       card.el.appendChild(textRow('phone-meta', lot.tagline));
       card.el.appendChild(textRow('phone-meta', `${lot.hoursLabel} · ${lot.travelMinutes} min away`));
@@ -213,7 +215,7 @@ export class PhoneView {
     this.body.appendChild(textRow('phone-goals-total', `${goals.earned} / ${goals.total} achieved`));
     const ordered = [...goals.achievements].sort((a, b) => Number(b.earned) - Number(a.earned) || b.progress - a.progress);
     for (const goal of ordered) {
-      const card = phoneCard(`${goal.icon && goal.earned ? goal.icon : goal.earned ? '🏆' : '🔒'} ${goal.name}`);
+      const card = phoneCard(goal.name, goal.icon ?? 'icons/trophy.svg');
       card.el.classList.toggle('earned', goal.earned);
       card.el.appendChild(textRow('phone-meta', goal.description));
       if (!goal.earned && goal.progress > 0) card.el.appendChild(progressBar(goal.progress));
@@ -223,7 +225,7 @@ export class PhoneView {
 
   private renderContacts(args: PhoneViewData): void {
     if (args.contacts.length === 0) {
-      this.body.appendChild(phoneEmpty('No contacts yet.'));
+      this.body.appendChild(phoneEmpty('Nobody yet. Take the Transit tab to Jim Nortons or Low Park, talk to people, and exchange numbers.'));
       return;
     }
     for (const contact of args.contacts) {
@@ -310,7 +312,7 @@ export class PhoneView {
     const summary = document.createElement('div');
     summary.className = 'phone-bills-summary';
     const total = document.createElement('span');
-    total.textContent = `Total · ${args.currencyName}${args.billsTotal.toLocaleString()}`;
+    total.textContent = `Total · ${args.currencyName}${Math.ceil(args.billsTotal).toLocaleString()}`;
     const payAll = document.createElement('button');
     payAll.textContent = 'Pay all';
     payAll.addEventListener('click', () => this.host.onPhoneBillsPayAll?.());
@@ -320,7 +322,7 @@ export class PhoneView {
       const card = phoneCard(bill.name);
       const amount = document.createElement('span');
       amount.className = 'phone-card-pay';
-      amount.textContent = `${args.currencyName}${bill.amount.toLocaleString()}`;
+      amount.textContent = `${args.currencyName}${Math.ceil(bill.amount).toLocaleString()}`;
       card.head.appendChild(amount);
       const pay = document.createElement('button');
       pay.className = 'phone-bill-pay';
@@ -511,11 +513,18 @@ function phoneEmpty(text: string): HTMLElement {
   return el;
 }
 
-function phoneCard(name: string): { el: HTMLElement; head: HTMLElement } {
+function phoneCard(name: string, icon?: string): { el: HTMLElement; head: HTMLElement } {
   const el = document.createElement('div');
   el.className = 'phone-card';
   const head = document.createElement('div');
   head.className = 'phone-card-head';
+  if (icon) {
+    const image = document.createElement('img');
+    image.className = 'phone-card-icon';
+    image.src = publicUrl(icon);
+    image.alt = '';
+    head.appendChild(image);
+  }
   const title = document.createElement('span');
   title.className = 'phone-card-name';
   title.textContent = name;

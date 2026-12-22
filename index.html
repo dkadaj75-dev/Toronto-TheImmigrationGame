@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>Condo Life</title>
+  <title>Toronto: The Immigration Game</title>
   <script>if (new URLSearchParams(location.search).has('dev') || location.hash === '#dev') document.documentElement.classList.add('dev-boot');</script>
   <style>
     :root { --hud-bg: rgba(20, 26, 38, 0.82); --hud-fg: #e8ecf4; }
@@ -45,6 +45,7 @@
       border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible;
       display: grid; place-items: center; align-content: center; grid-auto-rows: min-content; gap: 4px; }
     .title-card.no-card > #title-panel { width: min(420px, calc(100vw - 40px)); max-height: 100dvh; overflow: auto; }
+    .title-card.no-card > #title-credits { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); margin: 0; }
     .title-anchored { margin: 0 !important; z-index: 1; }
     #title-menu.title-anchored { width: min(320px, calc(100vw - 32px)); }
     #title-logo-image { display: block; max-width: min(280px, 80vw); max-height: 24vh; margin: 0 auto 10px; object-fit: contain; }
@@ -84,12 +85,12 @@
     }
     #boot {
       --loading-fill: #9fd08c; --loading-track: #313b50; --loading-height: 14px;
-      position: fixed; inset: 0; display: grid; place-items: center;
+      position: fixed; inset: 0; display: grid; place-items: end center; padding-bottom: calc(9vh + env(safe-area-inset-bottom, 0px));
       color: var(--hud-fg); background: #1b2230 center / cover no-repeat; z-index: 100;
       transition: opacity .3s; font-size: 14px; letter-spacing: .04em;
     }
     #boot.done { opacity: 0; pointer-events: none; }
-    #boot::before { content: ''; position: absolute; inset: 0; background: rgba(9, 13, 22, .58); }
+    #boot::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(9, 13, 22, .15) 45%, rgba(9, 13, 22, .85)); }
     .loading-card { position: relative; width: min(520px, calc(100vw - 48px)); text-align: center; text-shadow: 0 2px 12px #000; }
     #loading-phrase { min-height: 1.5em; margin-bottom: 18px; font-size: clamp(16px, 4vw, 22px); font-weight: 650; }
     #loading-track { height: var(--loading-height); overflow: hidden; border-radius: 999px; background: var(--loading-track); box-shadow: 0 2px 12px rgba(0,0,0,.5); }
@@ -101,7 +102,7 @@
 </head>
 <body>
   <div id="app"></div>
-  <section id="title-screen" aria-label="Condo Life title screen">
+  <section id="title-screen" aria-label="Toronto: The Immigration Game, title screen">
     <div class="title-card">
       <div id="title-identity">
         <img id="title-logo-image" alt="" hidden />
@@ -119,7 +120,7 @@
   </section>
   <div id="boot">
     <div class="loading-card">
-      <div id="loading-phrase">Loading condo…</div>
+      <div id="loading-phrase">Boarding the flight from Bogotá…</div>
       <div id="loading-track" role="progressbar" aria-label="Loading assets" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loading-fill"></div></div>
       <div id="loading-count">Preparing paperwork…</div>
       <button id="loading-tap" type="button" hidden>Tap to start the music</button>

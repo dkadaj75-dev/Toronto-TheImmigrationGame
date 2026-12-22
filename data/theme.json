@@ -1,7 +1,7 @@
 {
   "fonts": {
     "family": "Loucos Lyne",
-    "sizePx": 12,
+    "sizePx": 13,
     "faces": [
       {
         "family": "Loucos Lyne",
@@ -24,7 +24,7 @@
     "warn": "#e0b05f",
     "error": "#e57a7a",
     "buttonBg": "#bbd0f2",
-    "buttonFg": "#eaf0fb",
+    "buttonFg": "#2b1c45",
     "outline": "#ffffff"
   },
   "shapes": {
@@ -39,11 +39,11 @@
       "radiusPx": 18,
       "shadow": "none",
       "fontFamily": "Loucos Lyne",
-      "fontSizePx": 9
+      "fontSizePx": 11
     },
     "button": {
       "background": "#c7a4f2",
-      "foreground": "#eaf0fb",
+      "foreground": "#2b1c45",
       "accent": "rgba(90,120,190,.4)",
       "outline": "rgba(90,120,190,.4)",
       "radiusPx": 999,
@@ -58,7 +58,7 @@
       "radiusPx": 16,
       "outlineWidthPx": -1,
       "shadow": "0 2px 10px rgba(0,0,0,.35)",
-      "fontSizePx": 9,
+      "fontSizePx": 11,
       "fontFamily": "Loucos Lyne"
     },
     "actionMenu": {
@@ -69,14 +69,14 @@
       "radiusPx": 13,
       "outlineWidthPx": 0,
       "shadow": "0 4px 16px rgba(0,0,0,.4)",
-      "fontSizePx": 10,
+      "fontSizePx": 12,
       "fontFamily": "Loucos Lyne",
       "marginPx": 0,
       "paddingXPx": 3,
       "paddingYPx": 2,
-      "widthPx": 102,
-      "heightPx": 26,
-      "centerRadiusPx": 120
+      "widthPx": 118,
+      "heightPx": 32,
+      "centerRadiusPx": 130
     },
     "card": {
       "radiusPx": 10
@@ -94,7 +94,8 @@
       "radiusPx": 999,
       "paddingXPx": 3,
       "paddingYPx": 7,
-      "heightPx": 48
+      "heightPx": 48,
+      "foreground": "#dfe6f2"
     },
     "accordionHeader": {
       "radiusPx": 999,
@@ -118,7 +119,7 @@
       "radiusPx": 10,
       "outlineWidthPx": 2,
       "shadow": "0 2px 10px rgba(0,0,0,.35)",
-      "fontSizePx": 9,
+      "fontSizePx": 12,
       "fontFamily": "Loucos Lyne"
     },
     "notificationModal": {
@@ -129,7 +130,7 @@
       "radiusPx": 18,
       "outlineWidthPx": 2,
       "shadow": "0 10px 40px rgba(0,0,0,.55)",
-      "fontSizePx": 11,
+      "fontSizePx": 14,
       "fontFamily": "Loucos Lyne"
     }
   },
@@ -170,7 +171,7 @@
     "notification-stack": {
       "anchor": "tc",
       "offsetX": 0,
-      "offsetY": 66
+      "offsetY": 58
     },
     "visa-chip": {
       "anchor": "bl",
@@ -199,7 +200,7 @@
     },
     "system-menu-button": {
       "anchor": "tc",
-      "offsetX": 5,
+      "offsetX": -25,
       "offsetY": 5
     },
     "buy-ghost-controls": {
@@ -211,6 +212,16 @@
       "anchor": "bc",
       "offsetX": 0,
       "offsetY": 14
+    },
+    "fullscreen-button": {
+      "anchor": "tc",
+      "offsetX": 25,
+      "offsetY": 5
+    },
+    "goal-chip": {
+      "anchor": "bl",
+      "offsetX": 5,
+      "offsetY": 98
     }
   },
   "accordions": [
@@ -219,13 +230,15 @@
       "collapsedByDefault": true,
       "icon": "/icons/needs.svg",
       "showText": false,
-      "happinessHeader": true
+      "happinessHeader": true,
+      "openAboveWidthPx": 900
     },
     {
       "name": "Skills",
       "collapsedByDefault": true,
       "icon": "/icons/skills.svg",
-      "showText": false
+      "showText": false,
+      "openAboveWidthPx": 900
     }
   ]
 }

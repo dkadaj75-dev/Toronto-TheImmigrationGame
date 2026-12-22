@@ -1,8 +1,8 @@
 // phone.ts — pure smartphone/job/application logic (PROJECT_CONTEXT.md §7.20 V2).
 // No DOM or three.js dependency: cadence, requirement gates, and state effects are headless-tested.
 
-import type { Condition, JobDef, JobsData, VisaDef, VisasData } from './data';
-import { evaluate, type EvalContext, type VarValue } from './quests';
+import type { Condition, GameData, JobDef, JobsData, VisaDef, VisasData } from './data';
+import { evaluate, resolveVar, type EvalContext, type VarValue } from './quests';
 import { pendingMoveLabel, type RentalListing } from './rental';
 
 export const DEFAULT_PHONE_JOB_LIST_SIZE = 3;
@@ -103,39 +103,82 @@ function titleCase(value: string): string {
   return value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function pathLabel(path: string): string {
-  if (path === 'funds') return 'Funds';
-  if (path === 'time.hour') return 'Current hour';
-  if (path === 'time.day') return 'Current day';
-  const dot = path.indexOf('.');
-  if (dot < 0) return titleCase(path);
-  const namespace = path.slice(0, dot);
-  const id = path.slice(dot + 1).replace(/\.state$/, '');
-  if (namespace === 'skills') return `${titleCase(id)} skill`;
-  if (namespace === 'needs') return `${titleCase(id)} need`;
-  if (namespace === 'vars') return titleCase(id);
-  if (namespace === 'quests') return `${titleCase(id)} quest`;
-  return titleCase(path);
+/** Display names for requirement text, from the data files (built by requirementNames). */
+export interface RequirementNames {
+  /** Condition path → name ("skills.english" → "English"). */
+  paths: Record<string, string>;
+  /** Variables with a full sentence for true/false ("vars.job" → ["Have a job", "Have no job"]). */
+  flags: Record<string, [string, string]>;
+  /** Visa status id → name. */
+  statuses: Record<string, string>;
+  currency: string;
 }
 
-function valueLabel(value: VarValue): string {
-  return typeof value === 'string' ? titleCase(value) : String(value);
+export function requirementNames(data: Pick<GameData, 'stats' | 'simstate' | 'quests' | 'visas' | 'tuning'>): RequirementNames {
+  const names: RequirementNames = { paths: {}, flags: {}, statuses: {}, currency: data.tuning.economy.currencyName };
+  for (const need of data.stats.needs) names.paths[`needs.${need.id}`] = need.name;
+  for (const skill of data.stats.skills) names.paths[`skills.${skill.id}`] = skill.name;
+  for (const quest of data.quests.quests) names.paths[`quests.${quest.id}.state`] = quest.name;
+  for (const status of data.visas.visas) names.statuses[status.id] = status.name;
+  for (const variable of data.simstate.variables) {
+    names.paths[`vars.${variable.id}`] = variable.name;
+    if (variable.requirementText) names.flags[`vars.${variable.id}`] = [variable.requirementText, variable.requirementNotText ?? `Not: ${variable.requirementText}`];
+  }
+  return names;
 }
 
-/** Compact human-readable rendering of the same condition tree evaluate() consumes. */
-export function describeCondition(condition: Condition): string {
-  if ('all' in condition) return condition.all.map((entry) => describeCondition(entry)).join(' and ') || 'No requirements';
-  if ('any' in condition) return `(${condition.any.map((entry) => describeCondition(entry)).join(' or ') || 'no alternatives'})`;
-  if (condition.gte !== undefined) return `${pathLabel(condition.var)} ≥ ${condition.gte}`;
-  if (condition.lte !== undefined) return `${pathLabel(condition.var)} ≤ ${condition.lte}`;
-  if (condition.eq !== undefined) return `${pathLabel(condition.var)} is ${valueLabel(condition.eq)}`;
-  if (condition.neq !== undefined) return `${pathLabel(condition.var)} is not ${valueLabel(condition.neq)}`;
-  return `${pathLabel(condition.var)} has an invalid requirement`;
+const FIXED_LABELS: Record<string, string> = {
+  funds: 'Savings', 'time.hour': 'Time of day', 'time.day': 'Days in Toronto', happiness: 'Happiness', creditScore: 'Credit score', 'job.level': 'Job level',
+};
+
+function pathLabel(path: string, names?: RequirementNames): string {
+  return names?.paths[path] ?? FIXED_LABELS[path] ?? titleCase(path.replace(/^(skills|needs|vars|quests|counters)\./, '').replace(/\.state$/, ''));
 }
 
+/** Player-facing wording of one condition tree — the same tree evaluate() consumes. */
+export function describeCondition(condition: Condition, names?: RequirementNames): string {
+  const inner = (entry: Condition) => describeCondition(entry, names);
+  if ('all' in condition) return condition.all.map(inner).join(' and ') || 'No requirements';
+  if ('any' in condition) return condition.any.map((entry) => ('all' in entry ? `(${inner(entry)})` : inner(entry))).join(' or ') || 'No alternatives';
+  const path = condition.var;
+  const label = pathLabel(path, names);
+  const amount = (value: number) => path === 'funds' || path === 'vars.income' ? `${names?.currency ?? '$'}${value.toLocaleString('en-CA')}` : String(value);
+  if (path === 'place.isHome') return (condition.eq ?? !condition.neq) ? 'Only at home' : 'Not at home';
+  if (condition.gte !== undefined) return `${label} ${amount(condition.gte)} or more`;
+  if (condition.lte !== undefined) return `${label} ${amount(condition.lte)} or less`;
+  const wanted = condition.eq !== undefined ? condition.eq : condition.neq;
+  if (wanted === undefined) return `${label} has an invalid requirement`;
+  const positive = condition.eq !== undefined;
+  if (wanted === true || wanted === false || wanted === null) {
+    const yes = (wanted === true) === positive;
+    return names?.flags[path]?.[yes ? 0 : 1] ?? (yes ? label : `No ${label.toLowerCase()}`);
+  }
+  if (path.startsWith('quests.')) {
+    return wanted === 'done' ? `${positive ? 'Finish' : 'Before finishing'} “${label}”` : `“${label}” ${positive ? 'is' : 'is not'} ${wanted}`;
+  }
+  const value = path === 'vars.visaStatus' ? names?.statuses[String(wanted)] ?? titleCase(String(wanted)) : titleCase(String(wanted));
+  return `${label}: ${positive ? '' : 'not '}${value}`;
+}
+
+/** Where the sim is now, for numeric requirements that are still short ("you: 5"). */
+function currentAmount(condition: Condition, ctx: EvalContext, names?: RequirementNames): string {
+  if (!('var' in condition) || (condition.gte === undefined && condition.lte === undefined)) return '';
+  const value = resolveVar(condition.var, ctx);
+  if (typeof value !== 'number') return '';
+  const rounded = Math.floor(value);
+  const money = condition.var === 'funds' || condition.var === 'vars.income';
+  return ` (you: ${money ? `${names?.currency ?? '$'}${rounded.toLocaleString('en-CA')}` : rounded})`;
+}
+
+/** One line per top-level requirement, so the player sees exactly which one is missing. */
 export function requirementViews(requirements: Condition | undefined, ctx: EvalContext): RequirementView[] {
   if (!requirements) return [{ text: 'No requirements', met: true }];
-  return [{ text: describeCondition(requirements), met: evaluate(requirements, ctx) }];
+  const parts = 'all' in requirements ? requirements.all : [requirements];
+  if (!parts.length) return [{ text: 'No requirements', met: true }];
+  return parts.map((part) => {
+    const met = evaluate(part, ctx);
+    return { text: describeCondition(part, ctx.names) + (met ? '' : currentAmount(part, ctx, ctx.names)), met };
+  });
 }
 
 export function jobListingViews(jobs: readonly JobDef[], ctx: EvalContext, creditScore?: number): JobListingView[] {
@@ -143,8 +186,8 @@ export function jobListingViews(jobs: readonly JobDef[], ctx: EvalContext, credi
     const conditionMet = requirementsMet(job.requirements, ctx);
     const creditMet = jobCreditRequirementMet(job, creditScore);
     const requirements = requirementViews(job.requirements, ctx);
-    if (job.minCreditScore !== undefined) requirements.push({
-      text: `Credit score ≥ ${job.minCreditScore}`,
+    if (job.minCreditScore) requirements.push({
+      text: `Credit score ${job.minCreditScore} or more${creditMet || !Number.isFinite(creditScore) ? '' : ` (you: ${Math.floor(creditScore!)})`}`,
       met: creditMet,
     });
     return { job, requirementsMet: conditionMet && creditMet, requirements };

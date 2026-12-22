@@ -16,7 +16,7 @@ import { AnimController } from './anim';
 import { bakeNavGrid } from './nav';
 import { TapInput } from './input';
 import { ClickCue, SimAgent } from './sim';
-import { requirementViews } from './phone';
+import { requirementNames, requirementViews } from './phone';
 import { OccupancyRegistry, pickClosestFreeLocation } from './occupancy';
 import { seatLocationCandidates } from './facing';
 import { computeEnvironmentScore, SimStats } from './stats';
@@ -195,6 +195,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
       place: { id: data.map.id, isHome: isHome() },
       vars: quests.vars,
       quests: quests.quests,
+      get names() { return requirementNames(data); },
     };
   }
 
@@ -515,7 +516,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     const lastSave = saveStore.readSlot(saveConfig, saveConfig.autosaveSlotId);
     hud.overlays.ending({
       kind: ending.kind, title: ending.title, text: ending.text,
-      image: ending.image ? publicUrl(ending.image) : undefined,
+      image: ending.image,
       stats: [
         { label: 'Days survived', value: String(gameDay) },
         { label: 'Shifts worked', value: String(life.get(LIFE_COUNTERS.shifts)) },
@@ -999,7 +1000,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
       placedObjects: keeper.home?.placedObjects ?? buyMode.effectivePlacedObjectsList(),
     }, { [HYDRO_BILL_ID]: hydro.accruedCharge });
     if (arrival) hydro.reset(); // this period's usage is on the bill now
-    if (arrival?.arrived.length) notify('billsArrived', `Bills arrived: ${currencyName()}${arrival.total.toLocaleString()}`);
+    if (arrival?.arrived.length) notify('billsArrived', `Bills arrived: ${currencyName()}${Math.ceil(arrival.total).toLocaleString()}`);
     bills.observeFunds(gameDay, quests.funds);
     if (isHome()) debt.collectIfDue(); // nobody can seize a sofa while its owner is at the bar
     refreshVisaChip();
