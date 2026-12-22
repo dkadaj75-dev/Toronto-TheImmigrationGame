@@ -445,7 +445,6 @@ function renderVisit(){
 function playerTraits(){ const t={}; for(const def of personalityDefs()) t[def.id]=Number(def.default??0); return t; }
 function renderPreviewNpcSelect(){
   const sel=$('previewNpc'); sel.innerHTML='';
-  if(!state.npcs) return; // the game module can finish loading before the data does
   const npcs=state.npcs.npcs;
   if(state.previewNpcId==null || !npcs.some((n)=>n.id===state.previewNpcId)) state.previewNpcId=npcs[0]?.id??null;
   for(const npc of npcs){ const o=document.createElement('option'); o.value=npc.id; o.textContent=npc.name||npc.id; sel.appendChild(o); }
@@ -453,6 +452,7 @@ function renderPreviewNpcSelect(){
   sel.onchange=()=>{ state.previewNpcId=sel.value; renderPreview(); };
 }
 function renderPreview(){
+  if(!state.npcs) return; // the game module can finish loading before the data does
   renderPreviewNpcSelect();
   const meta=$('previewMeta'), compatRoot=$('previewCompat'), levelsRoot=$('previewLevels');
   compatRoot.innerHTML=''; levelsRoot.innerHTML='';
