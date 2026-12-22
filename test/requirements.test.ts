@@ -29,7 +29,7 @@ equal('quests use their title', describeCondition({ var: 'quests.find_a_job.stat
 equal('visa statuses use their name', describeCondition({ var: 'vars.visaStatus', eq: 'permanent_resident' }, names), 'Visa Status: Permanent Resident');
 equal('alternatives group nested lists',
   describeCondition({ any: [{ var: 'vars.ielts', eq: true }, { all: [{ var: 'skills.english', gte: 50 }, { var: 'funds', gte: 1 }] }] }, names),
-  `Pass the IELTS at the Immigration Office or (English 50 or more and Savings ${names.currency}1 or more)`);
+  `Pass the IELTS at Maple Leaf College or (English 50 or more and Savings ${names.currency}1 or more)`);
 equal('home gate', describeCondition({ var: 'place.isHome', eq: false }, names), 'Not at home');
 equal('works without names', describeCondition({ var: 'skills.big_talk', lte: 3 }), 'Big Talk 3 or less');
 if (failures) { console.error(`${failures} FAILURE(S)`); process.exit(1); }

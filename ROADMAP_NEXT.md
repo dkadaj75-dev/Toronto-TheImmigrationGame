@@ -830,3 +830,22 @@ owns ad photos). New `test/housing-ladder.test.ts` (151 checks) validates every 
 (geometry, nav reachability, approachable furniture) and plays the whole arc through `QuestRunner` +
 `listRentals`. All affected pure and jsdom suites, strict tsc, production build, and a live
 headless-Chromium boot of all 12 maps plus the Kijiji tab are green.
+
+---
+
+## Full review: make it a real, playable game (requested 2026-12-22)
+
+> "This game was made with previous AI versions, I want you to review and refactor the code. Once
+> done, understand how the game works and make it playable by adding quests, success, lots of assets
+> (including maps), redo bad assets (including 3D) add animations (for example opening closing
+> fridge), add jobs, make sure the UIUX makes sense. Keep the same "dark and silly" humor. Keep in
+> mind that the reference is the Sims game. Remember: We are a Colombian immigrant, arriving in
+> Toronto, trying to make ends meet, get visas, grow the career, grow the social network, have fun,
+> without dying or having to go back."
+
+Design reading: a life sim needs somewhere to go, someone to know, something to go wrong and a way
+to win. So: a city (seven public places), ten people with looks and bios, dilemmas and random
+events, a complete visa path with two wins and five losses, and one consistent 3D set whose doors
+open.
+
+**DONE (2026-12-22):** shipped as PROJECT_CONTEXT §7.79–§7.82.

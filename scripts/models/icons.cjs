@@ -65,6 +65,18 @@ const people = JSON.parse(readFileSync(join(root, 'data/npcs.json'), 'utf8')).np
       const { model } = await loadRiggedCharacter({ ...tuning, meshPath: npc.mesh });
       applyLook(model, npc.look);
       await new Promise((done) => setTimeout(done, 400));
+      // Models rest in a T-pose: swing the upper arms down to the sides.
+      model.updateMatrixWorld(true);
+      const bones = []; model.traverse((node) => { if (node.isBone && /upper_?arm|(left|right)arm$/i.test(node.name) && !/twist/i.test(node.name) && !/upper_?arm|(left|right)arm$/i.test(node.parent?.name ?? '')) bones.push(node); });
+      for (const bone of bones) {
+        const from = bone.getWorldPosition(new THREE.Vector3()), side = Math.sign(from.x - model.position.x) || 1;
+        const next = bone.children.find((child) => child.isBone); if (!next) continue;
+        const along = next.getWorldPosition(new THREE.Vector3()).sub(from).normalize();
+        const swing = new THREE.Quaternion().setFromUnitVectors(along, new THREE.Vector3(side * 0.22, -1, 0.05).normalize());
+        const parent = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+        bone.quaternion.premultiply(parent.clone().invert().multiply(swing).multiply(parent));
+        bone.updateMatrixWorld(true);
+      }
       const scene = new THREE.Scene(); scene.background = new THREE.Color(npc.look?.colors?.top ?? '#33405c').lerp(new THREE.Color('#1c2436'), 0.55);
       const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(1.5, 3, 4);
       scene.add(model, new THREE.AmbientLight(0xffffff, 1.6), sun); scene.updateMatrixWorld(true);

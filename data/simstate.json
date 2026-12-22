@@ -46,7 +46,7 @@
       "name": "IELTS passed",
       "type": "boolean",
       "default": false,
-      "requirementText": "Pass the IELTS at the Immigration Office",
+      "requirementText": "Pass the IELTS at Maple Leaf College",
       "requirementNotText": "IELTS not passed yet"
     },
     {

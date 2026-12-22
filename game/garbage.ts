@@ -280,6 +280,7 @@ export class GarbageFillBarController {
       return;
     }
     const camPos = camera.position;
+    this.ray.camera = camera; // sprites among the occluders cannot be hit-tested without it
     for (const [key, entry] of this.bars) {
       const anchorDist = this.tmpDir.subVectors(entry.pivot.position, camPos).length();
       if (!(anchorDist > 1e-4)) { entry.pivot.visible = true; continue; }

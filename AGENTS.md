@@ -22,11 +22,13 @@ You (Codex) are taking over as the coding agent for this repo when the designer'
 - Dev server: if 5173 is up, USE it (never kill the designer's server); confirm the game boots with zero new console errors after game-side changes.
 - **Do not `git commit` unless the designer asks.** If asked: one commit per slice, imperative subject, body explaining behavior. IMPORTANT: the designer constantly playtests and edits data through the tools — if `git status` shows `data/*.json` changes you didn't make, commit them SEPARATELY as "Designer data edits via tools" before committing your code, never mixed in and NEVER reverted.
 
-## Current state (2026-07-15 night)
+## Current state (2026-12-22)
+The newest systems are PROJECT_CONTEXT §7.79–§7.82: `main.ts` split into flow modules (`game/game.ts` assembles them), moving furniture parts, community lots + transit, dilemmas and random events, achievements and endings. Saves have shipped too (`game/save*.ts`).
+
+### Earlier state (2026-07-15 night)
 Everything through ROADMAP_NEXT batch 3 is shipped: full needs/skills/personality sim, autonomy, quests, doors/windows/exterior door, accidents (fire spread/destruction) + transients, garbage/tidying, buy/sell mode, PWA/mobile, audio, camera rotate, sprite/GIF visuals, overhead marker, censor, progress bars, duration system with modifiers, interaction conditions, and the core loop: **visas (state machine, game over) + phone/jobs + going to work + Career Editor** (PROJECT_CONTEXT §7.20).
 
 ## Known next steps / open items
-- **Save system** — the natural next big slice. Every runtime system already exposes `serialize()`/`restore()` (QuestRunner, AccidentRegistry, BuyOverlay, VisaState, work/skips, garbage fill). Needs: a save/load surface (e.g. localStorage or `data/save/` via the API — data/save/*.json is gitignored), wiring all restores at boot.
 - Balance Dashboard (nice-to-have from PROJECT_CONTEXT §1 table).
 - Designer will delete the placed `phone` asset once the smartphone HUD icon fully replaces it.
 - The stove may still carry a testing `baseChancePercent: 100` fire risk — designer resets it when done testing.
