@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "node server.js",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "models": "node scripts/models/build.mjs",
+    "icons": "node scripts/models/icons.cjs"
   },
   "dependencies": {
     "three": "^0.166.0"

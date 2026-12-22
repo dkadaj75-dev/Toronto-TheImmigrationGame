@@ -1,5 +1,5 @@
 {
-  "_comment": "Single source of truth for needs & skills. Replaces Unreal's ENUM_Needs + ENUM_Skills. Values marked PLACEHOLDER must be verified against CLAUDE.md (the Unreal DT rows) before Phase 1 exit.",
+  "_comment": "Single source of truth for needs, skills and personality traits.",
   "needs": [
     {
       "id": "hunger",
@@ -7,8 +7,7 @@
       "color": "#e74c3c",
       "default": 75,
       "decayPerTick": 0.15,
-      "autonomy": true,
-      "_decaySource": "PLACEHOLDER — verify vs CLAUDE.md"
+      "autonomy": true
     },
     {
       "id": "comfort",
@@ -16,8 +15,7 @@
       "color": "#e67e22",
       "default": 70,
       "decayPerTick": 0.06,
-      "autonomy": true,
-      "_decaySource": "PLACEHOLDER — verify vs CLAUDE.md"
+      "autonomy": true
     },
     {
       "id": "bladder",
@@ -25,8 +23,7 @@
       "color": "#f1c40f",
       "default": 70,
       "decayPerTick": 0.12,
-      "autonomy": true,
-      "_decaySource": "PLACEHOLDER — verify vs CLAUDE.md"
+      "autonomy": true
     },
     {
       "id": "energy",
@@ -34,8 +31,7 @@
       "color": "#2ecc71",
       "default": 70,
       "decayPerTick": 0.08,
-      "autonomy": true,
-      "_decaySource": "PLACEHOLDER — verify vs CLAUDE.md"
+      "autonomy": true
     },
     {
       "id": "fun",
@@ -43,8 +39,7 @@
       "color": "#9b59b6",
       "default": 70,
       "decayPerTick": 0.07,
-      "autonomy": true,
-      "_decaySource": "PLACEHOLDER — verify vs CLAUDE.md"
+      "autonomy": true
     },
     {
       "id": "social",
@@ -52,8 +47,7 @@
       "color": "#3498db",
       "default": 70,
       "decayPerTick": 0.04,
-      "autonomy": true,
-      "_decaySource": "PLACEHOLDER — verify vs CLAUDE.md"
+      "autonomy": true
     },
     {
       "id": "hygiene",
@@ -61,8 +55,7 @@
       "color": "#1abc9c",
       "default": 70,
       "decayPerTick": 0.07,
-      "autonomy": true,
-      "_decaySource": "PLACEHOLDER — verify vs CLAUDE.md"
+      "autonomy": true
     },
     {
       "id": "environment",
@@ -137,6 +130,13 @@
       "default": 0,
       "max": 100,
       "_note": "ROADMAP_NEXT B2-5 — drives extinguish's duration modifier (smarter sims extinguish fires faster). No gain activity maps to it yet; designer edits later."
+    },
+    {
+      "id": "fitness",
+      "name": "Fitness",
+      "color": "#16a085",
+      "default": 5,
+      "max": 100
     },
     {
       "id": "alcoholism",

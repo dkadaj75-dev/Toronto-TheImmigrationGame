@@ -10,14 +10,15 @@
     "decor",
     "door",
     "window",
-    "transient"
+    "transient",
+    "outdoor"
   ],
   "assets": [
     {
       "id": "sofa",
       "name": "Sofa",
       "category": "seating",
-      "mesh": "models/sofa.glb",
+      "mesh": "models/kit/sofa.glb",
       "buyPrice": 450,
       "sellPrice": 340,
       "environmentScore": 3,
@@ -52,7 +53,7 @@
         "chancePercent": 45,
         "delaySeconds": 12
       },
-      "icon": "icons/sofa.png",
+      "icon": "icons/kit/sofa.png",
       "needMultipliers": {
         "comfort": 1.25
       },
@@ -82,7 +83,7 @@
       "id": "armchair",
       "name": "Armchair",
       "category": "seating",
-      "mesh": "models/armchair.glb",
+      "mesh": "models/kit/armchair.glb",
       "buyPrice": 180,
       "sellPrice": 135,
       "environmentScore": 2,
@@ -107,7 +108,8 @@
       },
       "needMultipliers": {
         "comfort": 1.1
-      }
+      },
+      "icon": "icons/kit/armchair.png"
     },
     {
       "id": "dining_chair",
@@ -137,13 +139,14 @@
       },
       "needMultipliers": {
         "comfort": 0.8
-      }
+      },
+      "icon": "icons/kit/dining_chair.png"
     },
     {
       "id": "bed",
       "name": "Bed",
       "category": "beds",
-      "mesh": "models/bed.glb",
+      "mesh": "models/kit/bed.glb",
       "buyPrice": 900,
       "sellPrice": 675,
       "environmentScore": 3,
@@ -155,14 +158,6 @@
       "interactions": [
         "sleep"
       ],
-      "meshFit": {
-        "yawOffsetDeg": -90,
-        "scale": [
-          1.45,
-          1.15,
-          1.15
-        ]
-      },
       "usePose": {
         "lie": {
           "offset": [
@@ -182,7 +177,7 @@
         "chancePercent": 35,
         "delaySeconds": 15
       },
-      "icon": "icons/bed.png",
+      "icon": "icons/kit/bed.png",
       "needMultipliers": {
         "comfort": 1.5
       }
@@ -191,7 +186,7 @@
       "id": "fridge",
       "name": "Fridge",
       "category": "appliances",
-      "mesh": "models/fridge.glb",
+      "mesh": "models/kit/fridge.glb",
       "buyPrice": 600,
       "sellPrice": 450,
       "environmentScore": 1,
@@ -205,21 +200,33 @@
         "grab_a_beer",
         "pour_a_glass_of_wine"
       ],
-      "meshFit": {
-        "yawOffsetDeg": -90,
-        "scale": [
-          1,
-          0.85,
-          1
-        ]
-      },
-      "icon": "icons/fridge.png"
+      "icon": "icons/kit/fridge.png",
+      "movingParts": [
+        {
+          "node": "fridge_door",
+          "axis": "y",
+          "angleDeg": -105,
+          "openSeconds": 0.4,
+          "closeSeconds": 0.55,
+          "holdSeconds": 2.4
+        },
+        {
+          "node": "freezer_door",
+          "axis": "y",
+          "angleDeg": -95,
+          "openSeconds": 0.35,
+          "holdSeconds": 1.6,
+          "actions": [
+            "microwave_dinner"
+          ]
+        }
+      ]
     },
     {
       "id": "stove",
       "name": "Stove",
       "category": "appliances",
-      "mesh": "models/stove.glb",
+      "mesh": "models/kit/stove.glb",
       "buyPrice": 400,
       "sellPrice": 300,
       "environmentScore": 1,
@@ -258,27 +265,32 @@
         "chancePercent": 25,
         "delaySeconds": 10
       },
-      "icon": "icons/stove.png",
-      "meshFit": {
-        "scale": [
-          1.15,
-          1.15,
-          1.15
-        ]
-      },
+      "icon": "icons/kit/stove.png",
       "needMultipliers": {
         "hunger": 1
       },
       "useFacingTarget": [
         0,
         0
+      ],
+      "movingParts": [
+        {
+          "node": "oven_door",
+          "axis": "x",
+          "angleDeg": 78,
+          "openSeconds": 0.6,
+          "holdSeconds": 2,
+          "actions": [
+            "cook_a_large_meal"
+          ]
+        }
       ]
     },
     {
       "id": "counter",
       "name": "Counter",
       "category": "surfaces",
-      "mesh": "models/counter.glb",
+      "mesh": "models/kit/counter.glb",
       "buyPrice": 150,
       "sellPrice": 110,
       "environmentScore": 1,
@@ -287,13 +299,6 @@
         0.75
       ],
       "interactions": [],
-      "meshFit": {
-        "scale": [
-          1.02,
-          1,
-          1.02
-        ]
-      },
       "combustibility": {
         "chancePercent": 10,
         "delaySeconds": 20
@@ -302,11 +307,12 @@
         {
           "offset": [
             0,
-            0.2
+            0
           ],
-          "y": 1.2
+          "y": 0.92
         }
-      ]
+      ],
+      "icon": "icons/kit/counter.png"
     },
     {
       "id": "dining_table",
@@ -343,13 +349,14 @@
           1.5,
           1
         ]
-      }
+      },
+      "icon": "icons/kit/dining_table.png"
     },
     {
       "id": "toilet",
       "name": "Toilet",
       "category": "plumbing",
-      "mesh": "models/toilet.glb",
+      "mesh": "models/kit/toilet.glb",
       "buyPrice": 300,
       "sellPrice": 225,
       "environmentScore": 0,
@@ -369,13 +376,21 @@
           ]
         }
       },
-      "icon": "icons/WC.png"
+      "icon": "icons/kit/toilet.png",
+      "movingParts": [
+        {
+          "node": "lid",
+          "axis": "x",
+          "angleDeg": -95,
+          "openSeconds": 0.4
+        }
+      ]
     },
     {
       "id": "shower",
       "name": "Shower",
       "category": "plumbing",
-      "mesh": "models/shower.glb",
+      "mesh": "models/kit/shower.glb",
       "buyPrice": 650,
       "sellPrice": 490,
       "environmentScore": 1,
@@ -411,9 +426,6 @@
           ]
         }
       ],
-      "meshFit": {
-        "yawOffsetDeg": 90
-      },
       "sound": "sounds/actions/shower.mp3",
       "usePose": {
         "use": {
@@ -424,16 +436,28 @@
         }
       },
       "_usePoseNote": "ROADMAP_NEXT B2-3: offset [0,0] = footprint center = inside the shower stall (the shower action's animation is 'stand_use', a standing pose — without this explicit usePose.use entry the sim would stay at its walk-up approach spot just outside the footprint, per usePoseFor's 'no default for use' rule).",
-      "icon": "icons/shower.png",
+      "icon": "icons/kit/shower.png",
       "needMultipliers": {
         "hygiene": 0.8
-      }
+      },
+      "movingParts": [
+        {
+          "node": "shower_door",
+          "slide": [
+            -0.44,
+            0,
+            0
+          ],
+          "openSeconds": 0.5,
+          "holdSeconds": 1.2
+        }
+      ]
     },
     {
       "id": "sink",
       "name": "Sink",
       "category": "plumbing",
-      "mesh": "models/sink.glb",
+      "mesh": "models/kit/sink.glb",
       "buyPrice": 200,
       "sellPrice": 150,
       "environmentScore": 0,
@@ -445,16 +469,7 @@
         "wash_hands",
         "quit_drinking"
       ],
-      "icon": "icons/sink.png",
-      "meshFit": {
-        "scale": [
-          1,
-          1,
-          1
-        ],
-        "xOffset": 0,
-        "zOffset": 0
-      },
+      "icon": "icons/kit/sink.png",
       "useFacingTarget": [
         0,
         0
@@ -486,7 +501,7 @@
       },
       "sound": "sounds/actions/TV.mp3",
       "_powerNote": "B6-12: sound and screen-glow light persist while this placed TV is ON. Watch TV auto-turns it on and leaves it on.",
-      "icon": "icons/tv.png",
+      "icon": "icons/kit/tv.png",
       "combustibility": {
         "chancePercent": 50,
         "delaySeconds": 5
@@ -539,7 +554,7 @@
         "chancePercent": 80,
         "delaySeconds": 3
       },
-      "icon": "icons/bookshelf.png",
+      "icon": "icons/kit/bookshelf.png",
       "needMultipliers": {
         "fun": 0.8
       }
@@ -548,7 +563,7 @@
       "id": "phone",
       "name": "Phone",
       "category": "electronics",
-      "mesh": "models/phone.glb",
+      "mesh": "models/kit/phone.glb",
       "buyPrice": 500,
       "sellPrice": 375,
       "environmentScore": 1,
@@ -560,7 +575,8 @@
         "use_phone",
         "talk_to",
         "play"
-      ]
+      ],
+      "icon": "icons/kit/phone.png"
     },
     {
       "id": "lamp",
@@ -586,7 +602,7 @@
         "defaultOn": false,
         "environmentBonus": 3
       },
-      "icon": "icons/lamp.png",
+      "icon": "icons/kit/lamp.png",
       "meshFit": {
         "scale": 0.8
       },
@@ -601,7 +617,7 @@
       "id": "wall_lamp",
       "name": "Wall lamp",
       "category": "decor",
-      "mesh": "/models/walllamp.glb",
+      "mesh": "models/kit/wall_lamp.glb",
       "buyPrice": 100,
       "sellPrice": 75,
       "environmentScore": 2,
@@ -624,7 +640,7 @@
         "defaultOn": false,
         "environmentBonus": 1.5
       },
-      "icon": "icons/walllight.png",
+      "icon": "icons/kit/wall_lamp.png",
       "power": {
         "ratePerHour": 0.05
       },
@@ -634,9 +650,9 @@
     },
     {
       "id": "canvas",
-      "name": "Canvas",
+      "name": "Painting of the finca",
       "category": "decor",
-      "mesh": "",
+      "mesh": "models/kit/canvas.glb",
       "buyPrice": 80,
       "sellPrice": 60,
       "environmentScore": 3,
@@ -644,13 +660,12 @@
         1.2,
         0.1
       ],
-      "interactions": [
-        "consume_food",
-        "throw_away_food"
-      ],
+      "interactions": [],
       "wallMounted": {
-        "heightY": 1.5
-      }
+        "heightY": 1.75
+      },
+      "icon": "icons/kit/canvas.png",
+      "blocksNav": false
     },
     {
       "id": "door_basic",
@@ -701,7 +716,9 @@
       ],
       "_note": "ROADMAP_NEXT item 9: does NOT open/close on path-crossing (game/doors.ts skips it in the tick, see door.exterior) — it's a tappable interactable instead. 'leave_for_work' remains a placeholder; 'empty_garbage' (ROADMAP_NEXT item 10) is wired — see game/garbage.ts.",
       "interactions": [
-        "leave_for_work"
+        "leave_for_work",
+        "go_out",
+        "go_home"
       ],
       "buyable": false,
       "door": {
@@ -820,7 +837,7 @@
       "id": "garbage_can",
       "name": "Garbage can",
       "category": "appliances",
-      "mesh": "models/trashcan.glb",
+      "mesh": "models/kit/garbage_can.glb",
       "buyPrice": 90,
       "sellPrice": 65,
       "environmentScore": -1,
@@ -839,21 +856,26 @@
         "chancePercent": 90,
         "delaySeconds": 5
       },
-      "meshFit": {
-        "yawOffsetDeg": 90,
-        "scale": 0.8
-      },
-      "icon": "icons/trash.png",
+      "icon": "icons/kit/garbage_can.png",
       "useFacingTarget": [
         0,
         0
+      ],
+      "movingParts": [
+        {
+          "node": "lid",
+          "axis": "x",
+          "angleDeg": -80,
+          "openSeconds": 0.25,
+          "holdSeconds": 1.5
+        }
       ]
     },
     {
       "id": "dirty_dishes",
       "name": "Dirty dishes",
       "category": "transient",
-      "mesh": "/models/plate.glb",
+      "mesh": "models/kit/dirty_dishes.glb",
       "buyPrice": 0,
       "sellPrice": 0,
       "environmentScore": -5,
@@ -862,6 +884,7 @@
         0.25
       ],
       "interactions": [
+        "clean_up",
         "put_in_the_trash"
       ],
       "clearedBy": [
@@ -878,9 +901,9 @@
     },
     {
       "id": "snack",
-      "name": "Snack",
+      "name": "Arepa con queso",
       "category": "transient",
-      "mesh": "/models/cup.glb",
+      "mesh": "models/kit/arepa.glb",
       "buyPrice": 0,
       "sellPrice": 0,
       "environmentScore": 0,
@@ -899,9 +922,6 @@
         "rottenAssetId": "rotten_food"
       },
       "_note": "ROADMAP_NEXT B4-2: spawned when Eat starts, hidden while carried/eaten, dropped at the sim on interruption, then perishes in game hours.",
-      "meshFit": {
-        "scale": 0.75
-      },
       "clearedBy": [
         "consume_food",
         "throw_away_food"
@@ -918,9 +938,9 @@
     },
     {
       "id": "meal",
-      "name": "Large Meal",
+      "name": "Bandeja paisa",
       "category": "transient",
-      "mesh": "models/plate.glb",
+      "mesh": "models/kit/bandeja.glb",
       "buyPrice": 0,
       "sellPrice": 0,
       "environmentScore": 0,
@@ -954,7 +974,7 @@
       "id": "rotten_food",
       "name": "Rotten food",
       "category": "transient",
-      "mesh": "models/plate.glb",
+      "mesh": "models/kit/rotten_food.glb",
       "buyPrice": 0,
       "sellPrice": 0,
       "environmentScore": -2,
@@ -1032,7 +1052,7 @@
       "id": "stinky_fridge",
       "name": "Stinky Fridge",
       "category": "appliances",
-      "mesh": "models/stinkyfridge.glb",
+      "mesh": "models/kit/stinky_fridge.glb",
       "buyPrice": 600,
       "sellPrice": 450,
       "environmentScore": 1,
@@ -1046,18 +1066,30 @@
         "grab_a_beer",
         "pour_a_glass_of_wine"
       ],
-      "meshFit": {
-        "yawOffsetDeg": 0,
-        "scale": [
-          1,
-          0.85,
-          1
-        ]
-      },
-      "icon": "icons/stinkyfridge.png",
+      "icon": "icons/kit/stinky_fridge.png",
       "useFacingTarget": [
         0,
         0
+      ],
+      "movingParts": [
+        {
+          "node": "fridge_door",
+          "axis": "y",
+          "angleDeg": -85,
+          "openSeconds": 0.8,
+          "closeSeconds": 0.55,
+          "holdSeconds": 2.4
+        },
+        {
+          "node": "freezer_door",
+          "axis": "y",
+          "angleDeg": -95,
+          "openSeconds": 0.35,
+          "holdSeconds": 1.6,
+          "actions": [
+            "microwave_dinner"
+          ]
+        }
       ]
     },
     {
@@ -1076,7 +1108,7 @@
         "wash_hands",
         "quit_drinking"
       ],
-      "icon": "icons/kitchensink.png",
+      "icon": "icons/kit/kitchen_sink.png",
       "meshFit": {
         "scale": [
           1,
@@ -1134,7 +1166,8 @@
             -0.1
           ]
         }
-      }
+      },
+      "icon": "icons/kit/rustic_bed.png"
     },
     {
       "id": "basement_toilet",
@@ -1160,7 +1193,7 @@
           ]
         }
       },
-      "icon": "icons/WC.png",
+      "icon": "icons/kit/basement_toilet.png",
       "needMultipliers": {
         "bladder": 0.8,
         "hygiene": 2
@@ -1182,7 +1215,7 @@
       "id": "oldstove",
       "name": "Old Stove",
       "category": "appliances",
-      "mesh": "models/oldstove.glb",
+      "mesh": "models/kit/oldstove.glb",
       "buyPrice": 400,
       "sellPrice": 300,
       "environmentScore": 1,
@@ -1221,22 +1254,25 @@
         "chancePercent": 25,
         "delaySeconds": 10
       },
-      "icon": "icons/stove.png",
-      "meshFit": {
-        "scale": [
-          1,
-          1,
-          1
-        ],
-        "yOffset": 0,
-        "zOffset": -0.05
-      },
+      "icon": "icons/kit/oldstove.png",
       "needMultipliers": {
         "hunger": 1
       },
       "useFacingTarget": [
         0,
         0
+      ],
+      "movingParts": [
+        {
+          "node": "oven_door",
+          "axis": "x",
+          "angleDeg": 82,
+          "openSeconds": 1,
+          "holdSeconds": 2,
+          "actions": [
+            "cook_a_large_meal"
+          ]
+        }
       ]
     },
     {
@@ -1275,13 +1311,14 @@
             "y": 0
           }
         ]
-      }
+      },
+      "icon": "icons/kit/oldarmchair.png"
     },
     {
       "id": "mirror",
       "name": "Old Mirror",
       "category": "decor",
-      "mesh": "models/oldmirror.glb",
+      "mesh": "models/kit/mirror.glb",
       "buyPrice": 100,
       "sellPrice": 25,
       "environmentScore": 3,
@@ -1299,32 +1336,27 @@
       ],
       "blocksNav": false,
       "wallMounted": {},
-      "meshFit": {
-        "scale": [
-          1,
-          1,
-          1
-        ],
-        "xOffset": 0,
-        "yOffset": 1,
-        "zOffset": -0.05
-      },
       "useFacingTarget": [
         0,
         0
-      ]
+      ],
+      "icon": "icons/kit/mirror.png",
+      "meshFit": {
+        "yOffset": 1.05,
+        "zOffset": -0.03
+      }
     },
     {
       "id": "coffee",
       "name": "Coffee",
       "category": "transient",
-      "mesh": "/models/cup.glb",
+      "mesh": "models/kit/coffee.glb",
       "buyPrice": 0,
       "sellPrice": 0,
       "environmentScore": 0,
       "footprint": [
-        0.25,
-        0.25
+        0.15,
+        0.1
       ],
       "interactions": [
         "drink_coffee",
@@ -1337,9 +1369,6 @@
         "rottenAssetId": "rotten_food"
       },
       "_note": "ROADMAP_NEXT B4-2: spawned when Eat starts, hidden while carried/eaten, dropped at the sim on interruption, then perishes in game hours.",
-      "meshFit": {
-        "scale": 0.75
-      },
       "usePose": {
         "use": {
           "offset": [
@@ -1363,7 +1392,7 @@
       "id": "coffee_machine",
       "name": "Coffee machine",
       "category": "electronics",
-      "mesh": "models/coffeemachine1.glb",
+      "mesh": "models/kit/coffee_machine.glb",
       "buyPrice": 35,
       "sellPrice": 15,
       "environmentScore": 1,
@@ -1385,19 +1414,20 @@
       },
       "power": {
         "ratePerHour": 0.01
-      }
+      },
+      "icon": "icons/kit/coffee_machine.png"
     },
     {
       "id": "book",
       "name": "Book",
       "category": "transient",
-      "mesh": "models/Book.glb",
+      "mesh": "models/kit/book.glb",
       "buyPrice": 0,
       "sellPrice": 0,
       "environmentScore": 0,
       "footprint": [
-        0.25,
-        0.25
+        0.17,
+        0.26
       ],
       "interactions": [
         "read",
@@ -1420,13 +1450,13 @@
       "id": "beer",
       "name": "Beer",
       "category": "transient",
-      "mesh": "/models/cup.glb",
+      "mesh": "models/kit/beer.glb",
       "buyPrice": 0,
       "sellPrice": 0,
       "environmentScore": 0,
       "footprint": [
-        0.25,
-        0.25
+        0.08,
+        0.08
       ],
       "interactions": [
         "drink_beer",
@@ -1438,10 +1468,7 @@
         "perishHours": 12,
         "rottenAssetId": "rotten_food"
       },
-      "_note": "Alcohol slice: spawned by the fridge Grab a beer action, consumed like food. [MODEL: beer_bottle] - reusing cup.glb until the designer drops a bottle model.",
-      "meshFit": {
-        "scale": 0.75
-      },
+      "_note": "Alcohol slice: spawned by the fridge Grab a beer action, consumed like food.",
       "clearedBy": [
         "drink_beer",
         "throw_away_food"
@@ -1457,13 +1484,13 @@
       "id": "wine",
       "name": "Glass of wine",
       "category": "transient",
-      "mesh": "/models/cup.glb",
+      "mesh": "models/kit/wine.glb",
       "buyPrice": 0,
       "sellPrice": 0,
       "environmentScore": 0,
       "footprint": [
-        0.25,
-        0.25
+        0.09,
+        0.09
       ],
       "interactions": [
         "drink_wine",
@@ -1476,9 +1503,6 @@
         "rottenAssetId": "rotten_food"
       },
       "_note": "Alcohol slice: spawned by the fridge Pour a glass of wine action. [MODEL: wine_glass] - reusing cup.glb until the designer drops a glass model.",
-      "meshFit": {
-        "scale": 0.75
-      },
       "clearedBy": [
         "drink_wine",
         "throw_away_food"
@@ -1494,7 +1518,7 @@
       "id": "empty_bottle",
       "name": "Empty bottle",
       "category": "transient",
-      "mesh": "/models/cup.glb",
+      "mesh": "models/kit/empty_bottle.glb",
       "buyPrice": 0,
       "sellPrice": 0,
       "environmentScore": -3,
@@ -1503,22 +1527,1656 @@
         0.25
       ],
       "interactions": [
+        "clean_up",
         "put_in_the_trash"
       ],
       "clearedBy": [
         "clean_up"
       ],
       "buyable": false,
-      "_note": "Alcohol slice: waste transient left after drinking, mirrors dirty_dishes. Its Clean up deposit action carries it to a compatible garbage can. [MODEL: empty_bottle] - reusing cup.glb until the designer drops a bottle model.",
-      "meshFit": {
-        "scale": 0.75
-      },
+      "_note": "Alcohol slice: waste transient left after drinking, mirrors dirty_dishes. Its Clean up deposit action carries it to a compatible garbage can.",
       "carryHandle": [
         0,
         0.08,
         -0.06
       ],
       "containerSpace": 1
+    },
+    {
+      "id": "washer",
+      "name": "Coin laundry (yours, sadly)",
+      "category": "appliances",
+      "mesh": "models/kit/washer.glb",
+      "buyPrice": 520,
+      "sellPrice": 364,
+      "environmentScore": 1,
+      "footprint": [
+        0.75,
+        0.75
+      ],
+      "interactions": [
+        "do_laundry"
+      ],
+      "icon": "icons/kit/washer.png",
+      "featureCategories": [
+        "kitchen"
+      ],
+      "movingParts": [
+        {
+          "node": "washer_door",
+          "axis": "y",
+          "angleDeg": -110,
+          "openSeconds": 0.4,
+          "holdSeconds": 1.6
+        },
+        {
+          "node": "drum",
+          "axis": "z",
+          "spin": 1.4
+        }
+      ],
+      "accidents": [
+        {
+          "accidentId": "water_puddle",
+          "trigger": "onUse",
+          "baseChancePercent": 8,
+          "placement": "adjacent",
+          "adjacentRange": [
+            1,
+            2
+          ]
+        }
+      ],
+      "power": {
+        "ratePerHour": 0.1
+      },
+      "surfaceSockets": [
+        {
+          "offset": [
+            0,
+            0
+          ],
+          "y": 0.88
+        }
+      ]
+    },
+    {
+      "id": "microwave",
+      "name": "Microwave of last resort",
+      "category": "electronics",
+      "mesh": "models/kit/microwave.glb",
+      "buyPrice": 90,
+      "sellPrice": 63,
+      "environmentScore": 1,
+      "footprint": [
+        0.5,
+        0.4
+      ],
+      "interactions": [
+        "microwave_dinner"
+      ],
+      "icon": "icons/kit/microwave.png",
+      "featureCategories": [
+        "electronics",
+        "kitchen"
+      ],
+      "movingParts": [
+        {
+          "node": "microwave_door",
+          "axis": "y",
+          "angleDeg": -105,
+          "openSeconds": 0.3,
+          "holdSeconds": 1
+        },
+        {
+          "node": "plate",
+          "axis": "y",
+          "spin": 0.4
+        }
+      ],
+      "placeableOnSurface": true,
+      "combustibility": {
+        "chancePercent": 25,
+        "delaySeconds": 5
+      }
+    },
+    {
+      "id": "greca",
+      "name": "La Greca (moka pot)",
+      "category": "electronics",
+      "mesh": "models/kit/greca.glb",
+      "buyPrice": 25,
+      "sellPrice": 18,
+      "environmentScore": 1,
+      "footprint": [
+        0.25,
+        0.25
+      ],
+      "interactions": [
+        "make_tinto"
+      ],
+      "icon": "icons/kit/greca.png",
+      "featureCategories": [
+        "electronics",
+        "kitchen"
+      ],
+      "movingParts": [
+        {
+          "node": "lid",
+          "axis": "y",
+          "angleDeg": 70,
+          "openSeconds": 0.3,
+          "holdSeconds": 0.8
+        }
+      ],
+      "placeableOnSurface": true
+    },
+    {
+      "id": "desk",
+      "name": "Desk with doomed laptop",
+      "category": "electronics",
+      "mesh": "models/kit/desk.glb",
+      "buyPrice": 420,
+      "sellPrice": 294,
+      "environmentScore": 2,
+      "footprint": [
+        1.25,
+        0.75
+      ],
+      "interactions": [
+        "refresh_ircc",
+        "gig_work",
+        "online_course",
+        "scroll_condos"
+      ],
+      "icon": "icons/kit/desk.png",
+      "featureCategories": [
+        "electronics"
+      ],
+      "movingParts": [
+        {
+          "node": "laptop_lid",
+          "axis": "x",
+          "angleDeg": -22,
+          "openSeconds": 0.5
+        },
+        {
+          "node": "drawer",
+          "slide": [
+            0,
+            0,
+            0.22
+          ],
+          "holdSeconds": 1
+        }
+      ],
+      "power": {
+        "ratePerHour": 0.1
+      }
+    },
+    {
+      "id": "hammock",
+      "name": "Hamaca",
+      "category": "seating",
+      "mesh": "models/kit/hammock.glb",
+      "buyPrice": 240,
+      "sellPrice": 168,
+      "environmentScore": 4,
+      "footprint": [
+        2.13,
+        0.96
+      ],
+      "interactions": [
+        "swing_hammock"
+      ],
+      "icon": "icons/kit/hammock.png",
+      "featureCategories": [
+        "comfort"
+      ],
+      "seats": 1,
+      "usePose": {
+        "lie": {
+          "offset": [
+            0,
+            0
+          ],
+          "y": 0.02,
+          "facingDeg": 90
+        }
+      },
+      "needMultipliers": {
+        "comfort": 1.3
+      }
+    },
+    {
+      "id": "rug",
+      "name": "Wayuu-ish rug",
+      "category": "decor",
+      "mesh": "models/kit/rug.glb",
+      "buyPrice": 140,
+      "sellPrice": 98,
+      "environmentScore": 4,
+      "footprint": [
+        2,
+        1.5
+      ],
+      "interactions": [],
+      "icon": "icons/kit/rug.png",
+      "blocksNav": false
+    },
+    {
+      "id": "plant",
+      "name": "Emotional support plant",
+      "category": "decor",
+      "mesh": "models/kit/plant.glb",
+      "buyPrice": 45,
+      "sellPrice": 31,
+      "environmentScore": 3,
+      "footprint": [
+        0.68,
+        0.6
+      ],
+      "interactions": [
+        "talk_to_plant"
+      ],
+      "icon": "icons/kit/plant.png"
+    },
+    {
+      "id": "stereo",
+      "name": "Salsa machine",
+      "category": "electronics",
+      "mesh": "models/kit/stereo.glb",
+      "buyPrice": 310,
+      "sellPrice": 217,
+      "environmentScore": 3,
+      "footprint": [
+        1,
+        0.42
+      ],
+      "interactions": [
+        "dance_salsa"
+      ],
+      "icon": "icons/kit/stereo.png",
+      "featureCategories": [
+        "electronics"
+      ],
+      "movingParts": [
+        {
+          "node": "vinyl",
+          "axis": "y",
+          "spin": 0.7
+        },
+        {
+          "node": "cone_left",
+          "slide": [
+            0,
+            0,
+            0.02
+          ],
+          "openSeconds": 0.15,
+          "actions": [
+            "dance_salsa"
+          ]
+        },
+        {
+          "node": "cone_right",
+          "slide": [
+            0,
+            0,
+            0.02
+          ],
+          "openSeconds": 0.15,
+          "actions": [
+            "dance_salsa"
+          ]
+        }
+      ],
+      "needMultipliers": {
+        "fun": 1.2
+      },
+      "power": {
+        "ratePerHour": 0.1
+      }
+    },
+    {
+      "id": "treadmill",
+      "name": "Treadmill (future coat rack)",
+      "category": "electronics",
+      "mesh": "models/kit/treadmill.glb",
+      "buyPrice": 600,
+      "sellPrice": 420,
+      "environmentScore": 0,
+      "footprint": [
+        0.75,
+        1.5
+      ],
+      "interactions": [
+        "run_treadmill"
+      ],
+      "icon": "icons/kit/treadmill.png",
+      "usePose": {
+        "use": {
+          "offset": [
+            0,
+            0.1
+          ],
+          "y": 0.17,
+          "facingDeg": 180
+        }
+      },
+      "power": {
+        "ratePerHour": 0.15
+      }
+    },
+    {
+      "id": "shrine",
+      "name": "Divino Niño corner",
+      "category": "decor",
+      "mesh": "models/kit/shrine.glb",
+      "buyPrice": 70,
+      "sellPrice": 49,
+      "environmentScore": 3,
+      "footprint": [
+        0.5,
+        0.42
+      ],
+      "interactions": [
+        "pray"
+      ],
+      "icon": "icons/kit/shrine.png",
+      "light": {
+        "color": "#ffcf87",
+        "intensity": 0.9,
+        "distance": 2.5,
+        "yOffset": 1.0,
+        "defaultOn": true,
+        "environmentBonus": 2
+      }
+    },
+    {
+      "id": "flag_colombia",
+      "name": "Tricolor flag",
+      "category": "decor",
+      "mesh": "models/kit/flag_colombia.glb",
+      "buyPrice": 30,
+      "sellPrice": 21,
+      "environmentScore": 3,
+      "footprint": [
+        1,
+        0.06
+      ],
+      "interactions": [],
+      "icon": "icons/kit/flag_colombia.png",
+      "wallMounted": {
+        "heightY": 2.0
+      },
+      "blocksNav": false
+    },
+    {
+      "id": "poster_canada",
+      "name": "Tourism poster (lies)",
+      "category": "decor",
+      "mesh": "models/kit/poster_canada.glb",
+      "buyPrice": 20,
+      "sellPrice": 14,
+      "environmentScore": 2,
+      "footprint": [
+        0.6,
+        0.03
+      ],
+      "interactions": [],
+      "icon": "icons/kit/poster_canada.png",
+      "wallMounted": {
+        "heightY": 1.6
+      },
+      "blocksNav": false
+    },
+    {
+      "id": "poster_raccoon",
+      "name": "Motivational raccoon",
+      "category": "decor",
+      "mesh": "models/kit/poster_raccoon.glb",
+      "buyPrice": 20,
+      "sellPrice": 14,
+      "environmentScore": 2,
+      "footprint": [
+        0.6,
+        0.03
+      ],
+      "interactions": [],
+      "icon": "icons/kit/poster_raccoon.png",
+      "wallMounted": {
+        "heightY": 1.6
+      },
+      "blocksNav": false
+    },
+    {
+      "id": "party_lights",
+      "name": "String lights",
+      "category": "decor",
+      "mesh": "models/kit/party_lights.glb",
+      "buyPrice": 35,
+      "sellPrice": 24,
+      "environmentScore": 4,
+      "footprint": [
+        1.5,
+        0.06
+      ],
+      "interactions": [],
+      "icon": "icons/kit/party_lights.png",
+      "wallMounted": {
+        "heightY": 2.25
+      },
+      "blocksNav": false,
+      "light": {
+        "color": "#ffc2a8",
+        "intensity": 1,
+        "distance": 3.5,
+        "yOffset": 0,
+        "defaultOn": true,
+        "environmentBonus": 2
+      }
+    },
+    {
+      "id": "heater",
+      "name": "Space heater (landlord forbids it)",
+      "category": "electronics",
+      "mesh": "models/kit/heater.glb",
+      "buyPrice": 60,
+      "sellPrice": 42,
+      "environmentScore": 1,
+      "footprint": [
+        0.5,
+        0.28
+      ],
+      "interactions": [
+        "warm_up"
+      ],
+      "icon": "icons/kit/heater.png",
+      "featureCategories": [
+        "comfort"
+      ],
+      "combustibility": {
+        "chancePercent": 80,
+        "delaySeconds": 4
+      },
+      "power": {
+        "ratePerHour": 0.35
+      },
+      "accidents": [
+        {
+          "accidentId": "fire",
+          "trigger": "onUse",
+          "baseChancePercent": 3,
+          "placement": "on"
+        }
+      ],
+      "light": {
+        "color": "#ff7a3d",
+        "intensity": 1,
+        "distance": 2.5,
+        "yOffset": 0.3,
+        "defaultOn": true,
+        "environmentBonus": 0
+      }
+    },
+    {
+      "id": "dresser",
+      "name": "Dresser",
+      "category": "decor",
+      "mesh": "models/kit/dresser.glb",
+      "buyPrice": 180,
+      "sellPrice": 126,
+      "environmentScore": 2,
+      "footprint": [
+        1,
+        0.5
+      ],
+      "interactions": [
+        "change_outfit"
+      ],
+      "icon": "icons/kit/dresser.png",
+      "featureCategories": [
+        "comfort"
+      ],
+      "movingParts": [
+        {
+          "node": "drawer_1",
+          "slide": [
+            0,
+            0,
+            0.2
+          ],
+          "holdSeconds": 2.5
+        },
+        {
+          "node": "drawer_2",
+          "slide": [
+            0,
+            0,
+            0.26
+          ],
+          "openSeconds": 0.6,
+          "holdSeconds": 2
+        },
+        {
+          "node": "drawer_3",
+          "slide": [
+            0,
+            0,
+            0.22
+          ],
+          "openSeconds": 0.8,
+          "holdSeconds": 1.6
+        }
+      ]
+    },
+    {
+      "id": "nightstand",
+      "name": "Nightstand",
+      "category": "decor",
+      "mesh": "models/kit/nightstand.glb",
+      "buyPrice": 60,
+      "sellPrice": 42,
+      "environmentScore": 1,
+      "footprint": [
+        0.5,
+        0.5
+      ],
+      "interactions": [],
+      "icon": "icons/kit/nightstand.png",
+      "movingParts": [
+        {
+          "node": "drawer",
+          "slide": [
+            0,
+            0,
+            0.18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boxes",
+      "name": "Boxes you will never unpack",
+      "category": "decor",
+      "mesh": "models/kit/boxes.glb",
+      "buyPrice": 5,
+      "sellPrice": 4,
+      "environmentScore": -1,
+      "footprint": [
+        1.04,
+        0.73
+      ],
+      "interactions": [],
+      "icon": "icons/kit/boxes.png"
+    },
+    {
+      "id": "raccoon",
+      "name": "Domesticated raccoon (allegedly)",
+      "category": "decor",
+      "mesh": "models/kit/raccoon.glb",
+      "buyPrice": 130,
+      "sellPrice": 91,
+      "environmentScore": 2,
+      "footprint": [
+        0.45,
+        0.82
+      ],
+      "interactions": [
+        "pet_raccoon"
+      ],
+      "icon": "icons/kit/raccoon.png",
+      "movingParts": [
+        {
+          "node": "head",
+          "axis": "y",
+          "angleDeg": 28,
+          "openSeconds": 0.5
+        }
+      ]
+    },
+    {
+      "id": "cafe_counter",
+      "name": "Jim Nortons counter",
+      "category": "surfaces",
+      "mesh": "models/kit/cafe_counter.glb",
+      "buyPrice": 1400,
+      "sellPrice": 980,
+      "environmentScore": 2,
+      "footprint": [
+        2,
+        0.75
+      ],
+      "interactions": [
+        "order_double_double",
+        "buy_donut",
+        "practise_ordering"
+      ],
+      "icon": "icons/kit/cafe_counter.png",
+      "buyable": false,
+      "useFacingTarget": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "espresso_machine",
+      "name": "Espresso spaceship",
+      "category": "electronics",
+      "mesh": "models/kit/espresso_machine.glb",
+      "buyPrice": 1200,
+      "sellPrice": 840,
+      "environmentScore": 3,
+      "footprint": [
+        0.75,
+        0.55
+      ],
+      "interactions": [
+        "make_coffee"
+      ],
+      "icon": "icons/kit/espresso_machine.png",
+      "featureCategories": [
+        "electronics",
+        "kitchen"
+      ],
+      "placeableOnSurface": true
+    },
+    {
+      "id": "cafe_table",
+      "name": "Bistro table",
+      "category": "surfaces",
+      "mesh": "models/kit/cafe_table.glb",
+      "buyPrice": 110,
+      "sellPrice": 77,
+      "environmentScore": 1,
+      "footprint": [
+        0.75,
+        0.75
+      ],
+      "interactions": [],
+      "icon": "icons/kit/cafe_table.png",
+      "surfaceSockets": [
+        {
+          "offset": [
+            0,
+            0.1
+          ],
+          "y": 0.74
+        }
+      ]
+    },
+    {
+      "id": "stool",
+      "name": "Diner stool",
+      "category": "seating",
+      "mesh": "models/kit/stool.glb",
+      "buyPrice": 45,
+      "sellPrice": 31,
+      "environmentScore": 1,
+      "footprint": [
+        0.4,
+        0.4
+      ],
+      "interactions": [
+        "sit"
+      ],
+      "icon": "icons/kit/stool.png",
+      "featureCategories": [
+        "comfort"
+      ],
+      "seats": 1,
+      "seatTarget": true,
+      "usePose": {
+        "sit": {
+          "y": 0.22
+        }
+      },
+      "needMultipliers": {
+        "comfort": 0.6
+      }
+    },
+    {
+      "id": "menu_board",
+      "name": "Menu of regrets",
+      "category": "decor",
+      "mesh": "models/kit/menu_board.glb",
+      "buyPrice": 80,
+      "sellPrice": 56,
+      "environmentScore": 1,
+      "footprint": [
+        1.5,
+        0.06
+      ],
+      "interactions": [],
+      "icon": "icons/kit/menu_board.png",
+      "wallMounted": {
+        "heightY": 1.9
+      },
+      "blocksNav": false
+    },
+    {
+      "id": "bar_counter",
+      "name": "Bar counter",
+      "category": "surfaces",
+      "mesh": "models/kit/bar_counter.glb",
+      "buyPrice": 2200,
+      "sellPrice": 1540,
+      "environmentScore": 3,
+      "footprint": [
+        3,
+        0.75
+      ],
+      "interactions": [
+        "order_aguardiente",
+        "order_beer",
+        "tell_bartender"
+      ],
+      "icon": "icons/kit/bar_counter.png",
+      "buyable": false
+    },
+    {
+      "id": "bar_shelf",
+      "name": "Wall of bottles",
+      "category": "decor",
+      "mesh": "models/kit/bar_shelf.glb",
+      "buyPrice": 650,
+      "sellPrice": 455,
+      "environmentScore": 3,
+      "footprint": [
+        2,
+        0.4
+      ],
+      "interactions": [],
+      "icon": "icons/kit/bar_shelf.png"
+    },
+    {
+      "id": "dance_floor",
+      "name": "Dance floor",
+      "category": "decor",
+      "mesh": "models/kit/dance_floor.glb",
+      "buyPrice": 1500,
+      "sellPrice": 1050,
+      "environmentScore": 6,
+      "footprint": [
+        3,
+        3
+      ],
+      "interactions": [
+        "dance_with_strangers"
+      ],
+      "icon": "icons/kit/dance_floor.png",
+      "blocksNav": false,
+      "usePose": {
+        "use": {
+          "offset": [
+            0,
+            0
+          ]
+        }
+      },
+      "light": {
+        "color": "#c77bff",
+        "intensity": 1.4,
+        "distance": 5,
+        "yOffset": 1.6,
+        "defaultOn": true,
+        "environmentBonus": 2
+      }
+    },
+    {
+      "id": "dj_booth",
+      "name": "DJ booth",
+      "category": "electronics",
+      "mesh": "models/kit/dj_booth.glb",
+      "buyPrice": 1300,
+      "sellPrice": 910,
+      "environmentScore": 4,
+      "footprint": [
+        1.5,
+        0.75
+      ],
+      "interactions": [
+        "request_song"
+      ],
+      "icon": "icons/kit/dj_booth.png",
+      "featureCategories": [
+        "electronics"
+      ],
+      "movingParts": [
+        {
+          "node": "deck_left",
+          "axis": "y",
+          "spin": 0.7,
+          "actions": [
+            "request_song"
+          ]
+        },
+        {
+          "node": "deck_right",
+          "axis": "y",
+          "spin": -0.7,
+          "actions": [
+            "request_song"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neon_rumba",
+      "name": "\"La Rumba\" neon",
+      "category": "decor",
+      "mesh": "models/kit/neon_rumba.glb",
+      "buyPrice": 260,
+      "sellPrice": 182,
+      "environmentScore": 5,
+      "footprint": [
+        1.6,
+        0.06
+      ],
+      "interactions": [],
+      "icon": "icons/kit/neon_rumba.png",
+      "wallMounted": {
+        "heightY": 2.0
+      },
+      "blocksNav": false,
+      "light": {
+        "color": "#ff5fae",
+        "intensity": 1.6,
+        "distance": 5,
+        "yOffset": 0,
+        "defaultOn": true,
+        "environmentBonus": 2
+      }
+    },
+    {
+      "id": "maple_tree",
+      "name": "Maple tree",
+      "category": "outdoor",
+      "mesh": "models/kit/maple_tree.glb",
+      "buyPrice": 300,
+      "sellPrice": 210,
+      "environmentScore": 5,
+      "footprint": [
+        1.5,
+        1.5
+      ],
+      "interactions": [],
+      "icon": "icons/kit/maple_tree.png"
+    },
+    {
+      "id": "green_tree",
+      "name": "Tree (regular)",
+      "category": "outdoor",
+      "mesh": "models/kit/green_tree.glb",
+      "buyPrice": 220,
+      "sellPrice": 154,
+      "environmentScore": 4,
+      "footprint": [
+        1.5,
+        1.5
+      ],
+      "interactions": [],
+      "icon": "icons/kit/green_tree.png"
+    },
+    {
+      "id": "park_bench",
+      "name": "Memorial bench",
+      "category": "seating",
+      "mesh": "models/kit/park_bench.glb",
+      "buyPrice": 160,
+      "sellPrice": 112,
+      "environmentScore": 2,
+      "footprint": [
+        1.5,
+        0.75
+      ],
+      "interactions": [
+        "sit",
+        "nap_bench"
+      ],
+      "icon": "icons/kit/park_bench.png",
+      "featureCategories": [
+        "comfort"
+      ],
+      "seats": 2,
+      "seatTarget": true,
+      "usePose": {
+        "sit": {
+          "y": 0.16
+        },
+        "lie": {
+          "offset": [
+            0,
+            0
+          ],
+          "y": -0.05,
+          "facingDeg": 90
+        }
+      },
+      "useLocations": {
+        "sit": [
+          {
+            "y": 0.16,
+            "offset": [
+              -0.38,
+              0
+            ]
+          },
+          {
+            "y": 0.16,
+            "offset": [
+              0.38,
+              0
+            ]
+          }
+        ]
+      },
+      "needMultipliers": {
+        "comfort": 0.8
+      }
+    },
+    {
+      "id": "hotdog_cart",
+      "name": "Street meat cart",
+      "category": "outdoor",
+      "mesh": "models/kit/hotdog_cart.glb",
+      "buyPrice": 900,
+      "sellPrice": 630,
+      "environmentScore": 1,
+      "footprint": [
+        1.5,
+        1.5
+      ],
+      "interactions": [
+        "buy_street_meat"
+      ],
+      "icon": "icons/kit/hotdog_cart.png",
+      "movingParts": [
+        {
+          "node": "lid",
+          "axis": "x",
+          "angleDeg": -70,
+          "openSeconds": 0.35,
+          "holdSeconds": 1.5
+        }
+      ],
+      "buyable": false
+    },
+    {
+      "id": "streetlamp",
+      "name": "Street lamp",
+      "category": "outdoor",
+      "mesh": "models/kit/streetlamp.glb",
+      "buyPrice": 190,
+      "sellPrice": 133,
+      "environmentScore": 2,
+      "footprint": [
+        0.4,
+        0.4
+      ],
+      "interactions": [],
+      "icon": "icons/kit/streetlamp.png",
+      "light": {
+        "color": "#ffe2a0",
+        "intensity": 2.2,
+        "distance": 6,
+        "yOffset": 2.4,
+        "defaultOn": true,
+        "environmentBonus": 2
+      }
+    },
+    {
+      "id": "pond",
+      "name": "Pond (do not drink)",
+      "category": "outdoor",
+      "mesh": "models/kit/pond.glb",
+      "buyPrice": 700,
+      "sellPrice": 490,
+      "environmentScore": 6,
+      "footprint": [
+        3,
+        2.1
+      ],
+      "interactions": [],
+      "icon": "icons/kit/pond.png"
+    },
+    {
+      "id": "goose",
+      "name": "Canada goose (armed)",
+      "category": "outdoor",
+      "mesh": "models/kit/goose.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.4,
+        0.78
+      ],
+      "interactions": [
+        "negotiate_goose"
+      ],
+      "icon": "icons/kit/goose.png",
+      "movingParts": [
+        {
+          "node": "head",
+          "axis": "y",
+          "angleDeg": -35,
+          "openSeconds": 0.2,
+          "holdSeconds": 1
+        }
+      ],
+      "buyable": false
+    },
+    {
+      "id": "bbq",
+      "name": "Charcoal BBQ",
+      "category": "outdoor",
+      "mesh": "models/kit/bbq.glb",
+      "buyPrice": 150,
+      "sellPrice": 105,
+      "environmentScore": 2,
+      "footprint": [
+        0.8,
+        0.55
+      ],
+      "interactions": [
+        "grill_chorizo"
+      ],
+      "icon": "icons/kit/bbq.png",
+      "featureCategories": [
+        "kitchen"
+      ],
+      "movingParts": [
+        {
+          "node": "lid",
+          "axis": "x",
+          "angleDeg": -85,
+          "openSeconds": 0.4,
+          "holdSeconds": 6
+        }
+      ],
+      "accidents": [
+        {
+          "accidentId": "fire",
+          "trigger": "onUse",
+          "baseChancePercent": 5,
+          "placement": "on",
+          "modifiers": [
+            {
+              "var": "skills.cooking",
+              "pctAt0": 5,
+              "pctAtMax": -4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "picnic_table",
+      "name": "Picnic table",
+      "category": "surfaces",
+      "mesh": "models/kit/picnic_table.glb",
+      "buyPrice": 190,
+      "sellPrice": 133,
+      "environmentScore": 2,
+      "footprint": [
+        1.75,
+        1.5
+      ],
+      "interactions": [
+        "sit"
+      ],
+      "icon": "icons/kit/picnic_table.png",
+      "seats": 2,
+      "seatTarget": true,
+      "useLocations": {
+        "sit": [
+          {
+            "y": 0.17,
+            "offset": [
+              -0.4,
+              -0.6
+            ]
+          },
+          {
+            "y": 0.17,
+            "offset": [
+              0.4,
+              0.6
+            ],
+            "facingDeg": 180
+          }
+        ]
+      },
+      "needMultipliers": {
+        "comfort": 0.6
+      }
+    },
+    {
+      "id": "blue_bin",
+      "name": "Bin of empties",
+      "category": "outdoor",
+      "mesh": "models/kit/blue_bin.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": -1,
+      "footprint": [
+        0.55,
+        0.42
+      ],
+      "interactions": [
+        "collect_empties"
+      ],
+      "icon": "icons/kit/blue_bin.png",
+      "buyable": false
+    },
+    {
+      "id": "study_desk",
+      "name": "Study carrel",
+      "category": "surfaces",
+      "mesh": "models/kit/study_desk.glb",
+      "buyPrice": 260,
+      "sellPrice": 182,
+      "environmentScore": 2,
+      "footprint": [
+        1.25,
+        0.7
+      ],
+      "interactions": [
+        "study_english",
+        "study_french",
+        "study_finance",
+        "study_lease"
+      ],
+      "icon": "icons/kit/study_desk.png",
+      "usePose": {
+        "use": {
+          "offset": [
+            0,
+            0.62
+          ]
+        }
+      }
+    },
+    {
+      "id": "bench_press",
+      "name": "Bench press",
+      "category": "electronics",
+      "mesh": "models/kit/bench_press.glb",
+      "buyPrice": 480,
+      "sellPrice": 336,
+      "environmentScore": 0,
+      "footprint": [
+        1.5,
+        1.35
+      ],
+      "interactions": [
+        "bench_press"
+      ],
+      "icon": "icons/kit/bench_press.png",
+      "movingParts": [
+        {
+          "node": "barbell",
+          "slide": [
+            0,
+            0.25,
+            0.1
+          ],
+          "openSeconds": 0.9
+        }
+      ],
+      "usePose": {
+        "lie": {
+          "offset": [
+            0,
+            0.05
+          ],
+          "y": -0.08
+        }
+      }
+    },
+    {
+      "id": "punching_bag",
+      "name": "Punching bag",
+      "category": "electronics",
+      "mesh": "models/kit/punching_bag.glb",
+      "buyPrice": 220,
+      "sellPrice": 154,
+      "environmentScore": 1,
+      "footprint": [
+        0.75,
+        0.75
+      ],
+      "interactions": [
+        "punch_landlord"
+      ],
+      "icon": "icons/kit/punching_bag.png",
+      "movingParts": [
+        {
+          "node": "bag",
+          "axis": "x",
+          "angleDeg": -9,
+          "openSeconds": 0.25,
+          "holdSeconds": 0
+        }
+      ]
+    },
+    {
+      "id": "weight_rack",
+      "name": "Dumbbells",
+      "category": "decor",
+      "mesh": "models/kit/weight_rack.glb",
+      "buyPrice": 260,
+      "sellPrice": 182,
+      "environmentScore": 0,
+      "footprint": [
+        1.45,
+        0.4
+      ],
+      "interactions": [
+        "lift_dumbbells"
+      ],
+      "icon": "icons/kit/weight_rack.png"
+    },
+    {
+      "id": "service_desk",
+      "name": "Immigration window",
+      "category": "surfaces",
+      "mesh": "models/kit/service_desk.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": -2,
+      "footprint": [
+        2,
+        0.75
+      ],
+      "interactions": [
+        "ask_officer",
+        "give_biometrics",
+        "citizenship_test",
+        "citizenship_oath"
+      ],
+      "icon": "icons/kit/service_desk.png",
+      "buyable": false
+    },
+    {
+      "id": "ticket_machine",
+      "name": "Take-a-number machine",
+      "category": "decor",
+      "mesh": "models/kit/ticket_machine.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": -1,
+      "footprint": [
+        0.4,
+        0.4
+      ],
+      "interactions": [
+        "take_a_number"
+      ],
+      "icon": "icons/kit/ticket_machine.png",
+      "buyable": false
+    },
+    {
+      "id": "waiting_chairs",
+      "name": "Waiting room chairs",
+      "category": "seating",
+      "mesh": "models/kit/waiting_chairs.glb",
+      "buyPrice": 120,
+      "sellPrice": 84,
+      "environmentScore": -1,
+      "footprint": [
+        1.9,
+        0.56
+      ],
+      "interactions": [
+        "sit"
+      ],
+      "icon": "icons/kit/waiting_chairs.png",
+      "featureCategories": [
+        "comfort"
+      ],
+      "seats": 3,
+      "seatTarget": true,
+      "useLocations": {
+        "sit": [
+          {
+            "y": 0.16,
+            "offset": [
+              -0.66,
+              0.03
+            ]
+          },
+          {
+            "y": 0.16,
+            "offset": [
+              0,
+              0.03
+            ]
+          },
+          {
+            "y": 0.16,
+            "offset": [
+              0.66,
+              0.03
+            ]
+          }
+        ]
+      },
+      "needMultipliers": {
+        "comfort": 0.5
+      }
+    },
+    {
+      "id": "now_serving",
+      "name": "\"Now serving\" screen",
+      "category": "decor",
+      "mesh": "models/kit/now_serving.glb",
+      "buyPrice": 150,
+      "sellPrice": 105,
+      "environmentScore": 0,
+      "footprint": [
+        1.4,
+        0.07
+      ],
+      "interactions": [],
+      "icon": "icons/kit/now_serving.png",
+      "wallMounted": {
+        "heightY": 2.0
+      },
+      "blocksNav": false,
+      "light": {
+        "color": "#ff8a70",
+        "intensity": 0.6,
+        "distance": 3,
+        "yOffset": 0,
+        "defaultOn": true,
+        "environmentBonus": 2
+      }
+    },
+    {
+      "id": "flag_canada",
+      "name": "Maple flag on a stick",
+      "category": "decor",
+      "mesh": "models/kit/flag_canada.glb",
+      "buyPrice": 60,
+      "sellPrice": 42,
+      "environmentScore": 2,
+      "footprint": [
+        0.72,
+        0.32
+      ],
+      "interactions": [],
+      "icon": "icons/kit/flag_canada.png"
+    },
+    {
+      "id": "water_cooler",
+      "name": "Water cooler",
+      "category": "decor",
+      "mesh": "models/kit/water_cooler.glb",
+      "buyPrice": 130,
+      "sellPrice": 91,
+      "environmentScore": 1,
+      "footprint": [
+        0.36,
+        0.36
+      ],
+      "interactions": [
+        "water_cooler_gossip"
+      ],
+      "icon": "icons/kit/water_cooler.png"
+    },
+    {
+      "id": "filing_cabinet",
+      "name": "Filing cabinet (your file is not here)",
+      "category": "decor",
+      "mesh": "models/kit/filing_cabinet.glb",
+      "buyPrice": 170,
+      "sellPrice": 119,
+      "environmentScore": 0,
+      "footprint": [
+        1,
+        0.5
+      ],
+      "interactions": [],
+      "icon": "icons/kit/filing_cabinet.png",
+      "movingParts": [
+        {
+          "node": "drawer",
+          "slide": [
+            0,
+            0,
+            0.25
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blackboard",
+      "name": "Blackboard",
+      "category": "decor",
+      "mesh": "models/kit/blackboard.glb",
+      "buyPrice": 90,
+      "sellPrice": 63,
+      "environmentScore": 1,
+      "footprint": [
+        2,
+        0.06
+      ],
+      "interactions": [],
+      "icon": "icons/kit/blackboard.png",
+      "wallMounted": {
+        "heightY": 1.55
+      },
+      "blocksNav": false
+    },
+    {
+      "id": "school_desk",
+      "name": "School desk",
+      "category": "surfaces",
+      "mesh": "models/kit/school_desk.glb",
+      "buyPrice": 70,
+      "sellPrice": 49,
+      "environmentScore": 0,
+      "footprint": [
+        0.7,
+        0.55
+      ],
+      "interactions": [
+        "attend_lecture"
+      ],
+      "icon": "icons/kit/school_desk.png",
+      "buyable": false,
+      "usePose": {
+        "use": {
+          "offset": [
+            0,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "id": "diploma_printer",
+      "name": "Diplomatic 3000",
+      "category": "electronics",
+      "mesh": "models/kit/diploma_printer.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        1,
+        0.62
+      ],
+      "interactions": [
+        "enrol",
+        "print_diploma",
+        "write_ielts"
+      ],
+      "icon": "icons/kit/diploma_printer.png",
+      "movingParts": [
+        {
+          "node": "diploma",
+          "slide": [
+            0,
+            0,
+            0.32
+          ],
+          "openSeconds": 1.2,
+          "actions": [
+            "print_diploma"
+          ]
+        }
+      ],
+      "buyable": false
+    },
+    {
+      "id": "potted_palm",
+      "name": "Palm that also misses home",
+      "category": "decor",
+      "mesh": "models/kit/potted_palm.glb",
+      "buyPrice": 55,
+      "sellPrice": 38,
+      "environmentScore": 3,
+      "footprint": [
+        0.7,
+        0.7
+      ],
+      "interactions": [],
+      "icon": "icons/kit/potted_palm.png"
+    },
+    {
+      "id": "double_double",
+      "name": "Double-double",
+      "category": "transient",
+      "mesh": "models/kit/double_double.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.1,
+        0.1
+      ],
+      "interactions": [
+        "drink_double_double",
+        "throw_away_food"
+      ],
+      "buyable": false,
+      "clearedBy": [
+        "drink_double_double",
+        "throw_away_food"
+      ],
+      "carryHandle": [
+        0,
+        0.05,
+        -0.06
+      ],
+      "containerSpace": 1,
+      "food": {
+        "hungerGain": 3,
+        "perishHours": 4,
+        "rottenAssetId": "rotten_food"
+      }
+    },
+    {
+      "id": "donut",
+      "name": "Donut",
+      "category": "transient",
+      "mesh": "models/kit/donut.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.25,
+        0.25
+      ],
+      "interactions": [
+        "consume_food",
+        "throw_away_food"
+      ],
+      "buyable": false,
+      "clearedBy": [
+        "consume_food",
+        "throw_away_food"
+      ],
+      "carryHandle": [
+        0,
+        0.05,
+        -0.06
+      ],
+      "containerSpace": 1,
+      "food": {
+        "hungerGain": 14,
+        "perishHours": 8,
+        "rottenAssetId": "rotten_food"
+      }
+    },
+    {
+      "id": "hotdog",
+      "name": "Street meat",
+      "category": "transient",
+      "mesh": "models/kit/hotdog.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.22,
+        0.1
+      ],
+      "interactions": [
+        "eat_street_meat",
+        "throw_away_food"
+      ],
+      "buyable": false,
+      "clearedBy": [
+        "eat_street_meat",
+        "throw_away_food"
+      ],
+      "carryHandle": [
+        0,
+        0.05,
+        -0.06
+      ],
+      "containerSpace": 1,
+      "food": {
+        "hungerGain": 34,
+        "perishHours": 2,
+        "rottenAssetId": "rotten_food"
+      }
+    },
+    {
+      "id": "shot",
+      "name": "Aguardiente",
+      "category": "transient",
+      "mesh": "models/kit/shot.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.12,
+        0.07
+      ],
+      "interactions": [
+        "drink_aguardiente",
+        "throw_away_food"
+      ],
+      "buyable": false,
+      "clearedBy": [
+        "drink_aguardiente",
+        "throw_away_food"
+      ],
+      "carryHandle": [
+        0,
+        0.05,
+        -0.06
+      ],
+      "containerSpace": 1,
+      "food": {
+        "hungerGain": 1,
+        "perishHours": 12,
+        "rottenAssetId": "rotten_food"
+      }
     }
   ]
 }
