@@ -73,7 +73,7 @@ export function resolveEvent(
   const effects = (def.effects ?? [])
     .filter((effect): effect is EventEffect => !!effect && typeof effect.type === 'string')
     .map((effect) => ({ effect, scope: (effect.at?.trim() || 'target') as EventTargetScope }));
-  if (!effects.length) return NOT_FIRED('empty');
+  if (!effects.length && !def.choices?.length) return NOT_FIRED('empty'); // a dilemma may be all choices
   return { effects, fired: true };
 }
 

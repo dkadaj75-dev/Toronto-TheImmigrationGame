@@ -76,8 +76,15 @@ export interface InteractionDef {
   requiresLevelAtMost?: string | null;
   autonomyEligible?: boolean;
   censor?: boolean;
-  /** engine-recognised side effect flag, e.g. "endVisit" for ask_to_leave */
+  /** engine-recognised side effect flag: "endVisit" (they leave) or "exchangeContact" (their number
+   *  lands in the phone; hidden once you have it) */
   special?: string;
+  /** Extra gate in the shared quest-condition namespace; unmet = not offered. */
+  conditions?: import('./data').Condition;
+  /** Charged when the interaction completes (buying a round). Unaffordable = button disabled. */
+  cost?: number;
+  /** Event fired on completion, with this NPC as `relationshipDelta`'s default target. */
+  emitsEvent?: string;
 }
 
 export interface PhoneActionDef {

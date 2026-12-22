@@ -21,6 +21,9 @@ export const SAVE_SYSTEM_IDS = {
   visitAway: 'visitAway',
   pendingMove: 'pendingMove',
   eventFiring: 'eventFiring',
+  lifeStats: 'lifeStats',
+  randomEvents: 'randomEvents',
+  progress: 'progress',
   homeMap: 'homeMap',
 } as const;
 
@@ -54,6 +57,9 @@ export interface RuntimeSaveSystems {
   visitAway: Saveable;
   pendingMove: Saveable;
   eventFiring: Saveable;
+  lifeStats: Saveable;
+  randomEvents: Saveable;
+  progress: Saveable;
   homeMap: HomeMapAccess;
 }
 
@@ -159,6 +165,9 @@ export function registerRuntimeSaveSystems(registry: SaveRegistry, systems: Runt
     [SAVE_SYSTEM_IDS.visitAway, systems.visitAway, true],
     [SAVE_SYSTEM_IDS.pendingMove, systems.pendingMove, true],
     [SAVE_SYSTEM_IDS.eventFiring, systems.eventFiring, true], // E4: persist onceOnly/cooldown state
+    [SAVE_SYSTEM_IDS.lifeStats, systems.lifeStats, true],
+    [SAVE_SYSTEM_IDS.randomEvents, systems.randomEvents, true],
+    [SAVE_SYSTEM_IDS.progress, systems.progress, true],
     // The envelope map remains the fallback if this payload is missing/corrupt.
     [SAVE_SYSTEM_IDS.homeMap, homeMap, false],
   ];

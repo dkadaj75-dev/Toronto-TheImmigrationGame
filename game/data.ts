@@ -249,7 +249,30 @@ export interface ActionDef {
 }
 export interface InteractionsData { actions: ActionDef[]; }
 
+/** One named node of the asset's model that moves while the asset is used (game/movingparts.ts). */
+export interface MovingPart {
+  /** Node name inside the GLB, exactly as exported. */
+  node: string;
+  /** Hinge / spin axis in the node's own space. Default y (a door). */
+  axis?: 'x' | 'y' | 'z';
+  angleDeg?: number;
+  /** Drawers and lids that lift: metres moved when fully open. */
+  slide?: [number, number, number];
+  openSeconds?: number;
+  closeSeconds?: number;
+  /** Close again this long into a longer action; absent = stay open until it ends. */
+  holdSeconds?: number;
+  /** Only these actions move it; absent = any use of the asset. */
+  actions?: string[];
+  /** Also held open while the asset is in one of these states. */
+  states?: string[];
+  /** Turns per second while in use (washer drum, fan). */
+  spin?: number;
+}
+
 export interface AssetDef {
+  /** Sparse: doors, drawers, lids and drums that move in use. */
+  movingParts?: MovingPart[];
   id: string; name: string; category: string; mesh: string;
   /** Asset Editor decluttering metadata only; the runtime IGNORES this field. */
   featureCategories?: string[];
@@ -519,11 +542,39 @@ export interface EventEffectSpawnTransient extends EventEffectBase { type: 'spaw
 export interface EventEffectAssetState extends EventEffectBase { type: 'assetState'; state: string; }
 export interface EventEffectSound extends EventEffectBase { type: 'sound'; sound: string; }
 export interface EventEffectFireEvent extends EventEffectBase { type: 'fireEvent'; event: string; }
+export interface EventEffectGrantContact extends EventEffectBase { type: 'grantContact'; npc: string; }
+/** Bumps a designer counter readable as `counters.<id>` (see game/lifestats.ts). */
+export interface EventEffectCounter extends EventEffectBase { type: 'counter'; counter: string; amount: number; }
+/** Shows an authored ending from data/progress.json — the ONLY way a game is won. */
+export interface EventEffectEnding extends EventEffectBase { type: 'ending'; ending: string; }
+/** Loses the current job through the normal job-loss path (visa grace included). */
+export interface EventEffectLoseJob extends EventEffectBase { type: 'loseJob'; }
 export type EventEffect =
   | EventEffectNotification | EventEffectFunds | EventEffectSetVar | EventEffectGrantVisa
   | EventEffectUnlockAsset | EventEffectNeedDelta | EventEffectSkillDelta | EventEffectRelationshipDelta
-  | EventEffectSpawnTransient | EventEffectAssetState | EventEffectSound | EventEffectFireEvent;
+  | EventEffectSpawnTransient | EventEffectAssetState | EventEffectSound | EventEffectFireEvent
+  | EventEffectGrantContact | EventEffectCounter | EventEffectEnding | EventEffectLoseJob;
 
+/** One answer on a dilemma card. Unmet `conditions` show the button disabled with its requirement. */
+export interface EventChoice {
+  label: string;
+  conditions?: Condition;
+  /** Sparse 0..100 success roll; on a miss `failEffects`/`failResult` apply instead. */
+  chancePercent?: number;
+  effects: EventEffect[];
+  result?: string;
+  failEffects?: EventEffect[];
+  failResult?: string;
+}
+/** Where a random event may strike. 'home' = own place, 'lot' = community lot, 'work' = on shift. */
+export type EventPlace = 'home' | 'lot' | 'work';
+export interface EventRandomConfig {
+  weight: number;
+  places: EventPlace[];
+  /** Restricts a 'lot' event to these community-lot map ids; absent = any lot. */
+  lots?: string[];
+}
+export interface EventScheduleConfig { minHours: number; maxHours: number; graceHours: number; }
 export interface EventDef {
   id: string;
   name?: string;
@@ -538,8 +589,15 @@ export interface EventDef {
    *  Absent = may fire repeatedly (subject to cooldown). */
   onceOnly?: boolean;
   effects: EventEffect[];
+  /** Dilemma card: heading/text/picture + 1..4 answers. `effects` above still apply on fire. */
+  title?: string;
+  body?: string;
+  icon?: string;
+  choices?: EventChoice[];
+  /** Opts the event into the random-life scheduler (game/randomevents.ts). */
+  random?: EventRandomConfig;
 }
-export interface EventsData { events: EventDef[]; }
+export interface EventsData { events: EventDef[]; schedule?: EventScheduleConfig; }
 
 export interface RewardFunds { type: 'funds'; amount: number; }
 export interface RewardSetVar { type: 'setVar'; var: string; value: string | number | boolean; }
@@ -558,6 +616,10 @@ export type Reward = RewardFunds | RewardSetVar | RewardUnlockAsset | RewardGran
 
 export interface QuestDef {
   id: string; name: string; description: string;
+  /** Plain "do this" line shown under the title — where to go, what to tap. */
+  hint?: string;
+  /** Main-story quests are pinned first in the log and drive the on-screen goal chip. */
+  main?: boolean;
   trigger: Condition;
   completion: Condition;
   rewards: Reward[];
@@ -575,11 +637,15 @@ export interface QuestsData { quests: QuestDef[]; }
 export interface VisaDef {
   id: string; name: string;
   durationDays: number | null;
+  /** Higher = better status. Side-grants never replace a higher rank (absent = 0). */
+  rank?: number;
   losable?: boolean;
   graceDays?: number;
   obtainedVia?: 'quest' | 'application';
   requirements?: Condition;
   applicationDays?: number;
+  /** Non-refundable processing fee, charged when the application is submitted. */
+  fee?: number;
 }
 export interface VisasData { visas: VisaDef[]; }
 
@@ -728,8 +794,25 @@ export interface ExteriorConfig {
   fog?: { color?: string; near?: number; far?: number };
 }
 
+/** Marks a map as a community lot: a public place reached from the phone's travel tab instead of a
+ *  home that can be rented. Edited in the Map Editor's "Community lot" card. */
+export interface LotConfig {
+  tagline: string;
+  icon?: string;
+  /** One-way trip in in-game minutes; the clock jumps by this much. */
+  travelMinutes: number;
+  fare?: number;
+  /** Absent = always open. Cross-midnight windows (22 → 4) are fine. */
+  openHours?: { from: number; to: number };
+  /** Unmet = listed but locked, with the requirement shown. */
+  conditions?: Condition;
+  /** People who hang out here. `npcs` absent = anybody available. */
+  crowd?: { max: number; npcs?: string[]; minutesBetweenArrivals?: number };
+}
+
 export interface MapData {
   id: string; name: string; gridSize: number;
+  lot?: LotConfig;
   /** Designer placement increment in meters. Independent from nav/tile cell size; absent maps
    *  default to 0.25m so changing gridSize never silently changes object placement precision. */
   snapStep?: number;
@@ -841,7 +924,18 @@ export interface MarkerTuning {
   bobHz?: number;
 }
 
+/** Community-lot travel presentation (game/travel.ts). */
+export interface TravelTuning {
+  /** Real seconds the transit card stays up at minimum, so the jokes can be read. */
+  overlaySeconds: number;
+  phrases: string[];
+  homeLabel?: string;
+  /** Energy spent per one-way trip. Toronto transit is not restful. */
+  energyCost?: number;
+}
+
 export interface TuningData {
+  travel?: TravelTuning;
   simulation: { needsDecayTickSeconds: number; activityGainTickSeconds: number };
   /** B5-1 global positive skill-gain taper. 0 preserves linear gains; larger values make gains
    *  progressively harder near each skill's max. Optional for old fixtures; stats.ts defaults 1.5. */
@@ -926,7 +1020,7 @@ export interface TuningData {
    *  Kijiji rental tab — kept in DATA (phone config), not hardcoded, so the designer can rename the
    *  tab. Sparse; R3 (the phone tab UI) consumes it and falls back to "Kijiji" when absent. R1 only
    *  adds the field + typing + the data/tuning.json default. */
-  phone?: { jobListSize?: number; icon?: string; rentalTabName?: string; contactsTabName?: string; saveTabName?: string };
+  phone?: { jobListSize?: number; icon?: string; rentalTabName?: string; contactsTabName?: string; saveTabName?: string; travelTabName?: string; goalsTabName?: string };
   /** B13-11 calendar display/order. startDayIndex selects the weekday of game day 1. */
   calendar?: { dayNames?: string[]; startDayIndex?: number };
   /** B3-8/B7-5/B7-6 work tuning. Optional for old fixtures. `departureWindowHours` limits how
@@ -1059,6 +1153,8 @@ export interface GameData {
   save?: SaveConfig;
   /** T1: optional so an older deployment resolves to the built-in title defaults. */
   title?: TitleConfig;
+  /** Achievements + endings (game/progress.ts). Optional: without it nothing can be earned. */
+  progress?: import('./progress').ProgressData;
 }
 
 /** Runtime-save policy only; authored data remains outside save envelopes. */
@@ -1100,6 +1196,7 @@ const FILES = {
   social: '/data/social.json',
   save: '/data/save.json',
   title: '/data/title.json',
+  progress: '/data/progress.json',
 } as const;
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -1161,7 +1258,7 @@ export async function loadAll(): Promise<GameData> {
     if (fallbackId === homeId) throw err;
     map = await fetchJson<MapData>(`/data/maps/${fallbackId}.json`);
   }
-  const [stats, interactions, assets, quests, visas, jobs, bills, finance, happiness, loading, notifications, behavior, theme, npcs, social, save, title, events] = await Promise.all([
+  const [stats, interactions, assets, quests, visas, jobs, bills, finance, happiness, loading, notifications, behavior, theme, npcs, social, save, title, events, progress] = await Promise.all([
     fetchJson<StatsData>(FILES.stats),
     fetchJson<InteractionsData>(FILES.interactions),
     fetchJson<AssetsData>(FILES.assets),
@@ -1180,13 +1277,15 @@ export async function loadAll(): Promise<GameData> {
     fetchOptionalJson<SaveConfig>(FILES.save),
     fetchOptionalJson<TitleConfig>(FILES.title),
     fetchOptionalJson<EventsData>(FILES.events),
+    fetchOptionalJson<import('./progress').ProgressData>(FILES.progress),
   ]);
-  return { stats, interactions, assets, map, tuning, simstate, quests, visas, jobs, bills, finance, happiness, loading, notifications, behavior, theme, npcs, social, save, title, events };
+  return { stats, interactions, assets, map, tuning, simstate, quests, visas, jobs, bills, finance, happiness, loading, notifications, behavior, theme, npcs, social, save, title, events, progress };
 }
 
 async function fetchOptionalJson<T>(url: string): Promise<T | undefined> {
   const res = await fetch(publicUrl(url), { cache: 'no-cache' });
-  if (res.status === 404) return undefined;
+  // Vite's dev server answers unknown paths with index.html and status 200.
+  if (res.status === 404 || res.headers?.get('content-type')?.includes('text/html')) return undefined;
   if (!res.ok) throw new Error(`Failed to load ${url}: ${res.status}`);
   return res.json() as Promise<T>;
 }
@@ -1218,6 +1317,7 @@ export async function loadAllMaps(): Promise<MapData[]> {
 export function watchData(onChange: (data: GameData) => void, intervalMs = 2000): () => void {
   if (!shouldWatchData(STATIC_PRODUCTION)) return () => {};
   let last = '';
+  let lastRuntimeMap = runtimeHomeMap;
   const tick = async () => {
     try {
       const data = await loadAll();
@@ -1225,7 +1325,11 @@ export function watchData(onChange: (data: GameData) => void, intervalMs = 2000)
       // world just because a phrase/color changed.
       const { loading: _bootOnlyLoading, title: _bootOnlyTitle, ...hotReloadable } = data;
       const sig = JSON.stringify(hotReloadable);
-      if (last && sig !== last) onChange(data);
+      // The game switching maps itself (moving, travelling) is not a designer edit: main.ts has
+      // already rebuilt the world for it, so just adopt the new baseline.
+      const switchedByGame = lastRuntimeMap !== runtimeHomeMap;
+      lastRuntimeMap = runtimeHomeMap;
+      if (last && sig !== last && !switchedByGame) onChange(data);
       last = sig;
     } catch { /* server briefly unavailable — ignore */ }
   };

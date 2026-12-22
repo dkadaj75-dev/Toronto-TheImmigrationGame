@@ -36,6 +36,7 @@ export function socialActionDef(interaction: InteractionDef): ActionDef {
     autonomyEligible: interaction.autonomyEligible === true,
     primaryNeed: null,
     censor: interaction.censor === true,
+    cost: interaction.cost,
     duration: { baseSeconds: Math.max(0, finite(interaction.durationSeconds)) },
   };
 }

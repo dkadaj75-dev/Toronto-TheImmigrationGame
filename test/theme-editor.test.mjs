@@ -3,13 +3,13 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { transformSync } from 'esbuild';
+import { buildSync } from 'esbuild';
 
 const here=dirname(fileURLToPath(import.meta.url));
 const html=readFileSync(join(here,'../tools/theme.html'),'utf8');
 const theme=JSON.parse(readFileSync(join(here,'../data/theme.json'),'utf8'));
-const themeEngineSource=readFileSync(join(here,'../game/theme.ts'),'utf8');
-const themeEngineJs=transformSync(themeEngineSource,{loader:'ts',format:'esm',target:'es2020'}).code;
+// Bundled: theme.ts imports ./urls, which a data: URL module cannot resolve.
+const themeEngineJs=buildSync({entryPoints:[join(here,'../game/theme.ts')],bundle:true,write:false,format:'esm',target:'es2020'}).outputFiles[0].text;
 const {applyTheme}=await import(`data:text/javascript;base64,${Buffer.from(themeEngineJs).toString('base64')}`);
 const knownIds=['needs-panel','skills-panel','quest-panel','time-bar','activity-chip','work-chip','quest-toasts','visa-chip','funds-chip','buy-button','wall-cut-button','phone-button','buy-ghost-controls','buy-selection-chips'];
 let rawPut='';

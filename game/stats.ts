@@ -141,6 +141,20 @@ export class SimStats {
     if (this.needs.has(id)) this.needs.set(id, clamp(value, 0, 100));
   }
 
+  /** One-off relative change (social gains, event effects), clamped to the 0..100 need scale. */
+  addNeed(id: string, delta: number) {
+    const current = this.needs.get(id);
+    if (current !== undefined && Number.isFinite(delta)) this.needs.set(id, clamp(current + delta, 0, 100));
+  }
+
+  /** One-off skill change (events), clamped to the skill's own maximum. False = unknown skill. */
+  addSkill(id: string, delta: number): boolean {
+    const current = this.skills.get(id);
+    if (current === undefined || !Number.isFinite(delta)) return false;
+    this.skills.set(id, clamp(current + delta, 0, this.defs.skills.find((s) => s.id === id)?.max ?? 100));
+    return true;
+  }
+
   /** Environment = Σ environment scores of everything placed in the home (Sims "Room" score). */
   setComputed(id: string, value: number) {
     if (this.defs.needs.find((n) => n.id === id)?.computed !== undefined || this.needs.has(id)) {

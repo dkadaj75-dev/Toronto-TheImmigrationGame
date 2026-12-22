@@ -232,6 +232,8 @@ export interface NpcVisitorControllerOptions {
   /** New.txt #5: install shared seat/lie occupancy hooks on this visitor's agent, keyed by npc id,
    *  so NPCs and the player never take the same authored location. */
   wireSeatOccupancy?: (agent: SimAgent, npcId: string) => void;
+  /** Overrides the map spawn for people who are already there (community-lot crowds). */
+  getArrivalSpot?: () => { pos: [number, number]; facingDeg: number } | null;
 }
 
 interface LiveVisitor {
@@ -314,6 +316,16 @@ export class NpcVisitorController {
     if (accepted) { this.restoringVisit = false; this.preloadRig(npc); }
     return accepted;
   }
+
+  /** Skips the travel delay: the NPC appears as soon as their model is ready. */
+  inviteNow(npcId: string): boolean {
+    if (!this.invite(npcId)) return false;
+    const npc = this.options.getData().npcs?.npcs.find((entry) => entry.id === npcId);
+    this.lifecycle.restore({ ...this.lifecycle.serialize(), pendingElapsedMinutes: npc?.arrivalDelayMinutes ?? 0 });
+    return true;
+  }
+  /** Removes the NPC and forgets the visit at once (map switches). */
+  clear(): void { this.restore(idleState()); }
 
   endVisit(completed = true): boolean { return this.lifecycle.endVisit(completed); }
 
@@ -423,7 +435,7 @@ export class NpcVisitorController {
     const data = this.options.getData();
     const prepared = this.takePreparedRig(npc);
     if (!prepared) return false;
-    const spawn = mapSpawnTransform(data.map);
+    const spawn = this.options.getArrivalSpot?.() ?? mapSpawnTransform(data.map);
 
     const root = new THREE.Group();
     root.add(prepared.model);

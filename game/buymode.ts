@@ -957,7 +957,6 @@ export class BuyModeController {
     let o: THREE.Object3D | null = obj;
     while (o && o.userData?.assetId === undefined) o = o.parent;
     if (!o) return null;
-    const byId = this.byId();
     const placedIndex = o.userData.placedIndex as number | undefined;
     const buyKey = o.userData.buyKey as string | undefined;
     for (const inst of this.instances()) {

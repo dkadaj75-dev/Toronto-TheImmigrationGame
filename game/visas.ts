@@ -77,6 +77,16 @@ export class VisaMachine {
   tick(day: number) {
     if (this.gameOver) return;
 
+    if (this.pending && day >= this.pending.resolvesAtDay) {
+      const resolvedId = this.pending.statusId;
+      this.pending = null;
+      this.grantVisa(resolvedId, day);
+      return;
+    }
+    // Maintained status: whoever applied before the deadline may stay until the decision. Without
+    // it, a 15-day application would only be possible for people who don't need one.
+    if (this.pending) return;
+
     if (this.graceUntilDay !== null && day >= this.graceUntilDay) {
       this.triggerGameOver('grace_expired');
       return;
@@ -89,14 +99,7 @@ export class VisaMachine {
         this.expiresAtDay = null; // grace clock now governs, not the normal expiry
       } else {
         this.triggerGameOver('expired');
-        return;
       }
-    }
-
-    if (this.pending && day >= this.pending.resolvesAtDay) {
-      const resolvedId = this.pending.statusId;
-      this.pending = null;
-      this.grantVisa(resolvedId, day);
     }
   }
 
@@ -122,6 +125,28 @@ export class VisaMachine {
     this.expiresAtDay = this.computeExpiry(statusId, day);
     this.graceUntilDay = null;
     this.onStatusChanged?.(d);
+  }
+
+  /**
+   * Side-grants (a job that sponsors an LMIA, a promotion's extension) must never make things worse:
+   * a permanent resident who takes a sponsoring job stays permanent, and a longer permit is not cut
+   * short by a new shorter one. During a grace window anything valid is better. True = applied.
+   */
+  grantVisaIfBetter(statusId: string, day: number): boolean {
+    const next = this.def(statusId);
+    if (this.gameOver || !next) return false;
+    if (!this.inGrace() && this.currentDef()) {
+      const nextRank = next.rank ?? 0;
+      const currentRank = this.currentDef()?.rank ?? 0;
+      if (nextRank < currentRank) return false;
+      if (nextRank === currentRank) {
+        const nextExpiry = this.computeExpiry(statusId, day);
+        if (this.expiresAtDay === null && nextExpiry !== null) return false;
+        if (this.expiresAtDay !== null && nextExpiry !== null && nextExpiry <= this.expiresAtDay) return false;
+      }
+    }
+    this.grantVisa(statusId, day);
+    return true;
   }
 
   /**
@@ -157,6 +182,20 @@ export class VisaMachine {
     if (!d || d.obtainedVia !== 'application') return false;
     this.pending = { statusId, resolvesAtDay: day + (d.applicationDays ?? 0) };
     return true;
+  }
+
+  /** True while past the deadline and only the pending application keeps the sim in the country. */
+  isMaintained(day: number): boolean {
+    const deadline = this.graceUntilDay ?? this.expiresAtDay;
+    return !!this.pending && deadline !== null && day >= deadline;
+  }
+
+  /** `applicationDays: 0` means "decided at the counter": do not make the player wait for midnight. */
+  resolveInstantApplication(day: number): void {
+    if (this.gameOver || !this.pending || this.pending.resolvesAtDay > day) return;
+    const { statusId } = this.pending;
+    this.pending = null;
+    this.grantVisa(statusId, day);
   }
 
   /** null = permanent status (never expires). Negative once past due (grace/game-over handles that). */

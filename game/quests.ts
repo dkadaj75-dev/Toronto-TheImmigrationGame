@@ -34,6 +34,12 @@ export interface EvalContext {
   happiness?: number;
   /** Current designer-authored career level. Optional while jobless and for older callers. */
   job?: { level: number };
+  /** Relationship score per NPC id (`relationships.<npc>`); NPCs never met read 0. */
+  relationships?: Record<string, number>;
+  /** Life-stat tallies (`counters.<id>`, game/lifestats.ts); untouched counters read 0. */
+  counters?: Record<string, number>;
+  /** Where the sim is standing: the active map id, and whether that map is their home. */
+  place?: { id: string; isHome: boolean };
   vars: Record<string, VarValue>;
   quests: Record<string, QuestState>;
 }
@@ -49,6 +55,11 @@ export function resolveVar(path: string, ctx: EvalContext): number | VarValue | 
   if (path === 'job.level') return ctx.job?.level;
   if (path === 'time.hour') return ctx.time.hour;
   if (path === 'time.day') return ctx.time.day;
+  if (path === 'place.id') return ctx.place?.id;
+  if (path === 'place.isHome') return ctx.place ? ctx.place.isHome : undefined;
+  if (path.startsWith('relationships.')) return ctx.relationships?.[path.slice('relationships.'.length)] ?? (ctx.relationships ? 0 : undefined);
+  // A counter nobody bumped yet reads 0, so "never did X" is expressible.
+  if (path.startsWith('counters.')) return ctx.counters?.[path.slice('counters.'.length)] ?? (ctx.counters ? 0 : undefined);
   if (path.startsWith('needs.')) return ctx.needs[path.slice('needs.'.length)];
   if (path.startsWith('skills.')) return ctx.skills[path.slice('skills.'.length)];
   if (path.startsWith('personality.')) return ctx.personality?.[path.slice('personality.'.length)];
@@ -108,12 +119,7 @@ export interface QuestSaveState {
 /**
  * Runtime quest/variable state + the runner that steps it forward.
  *
- * Persistence: there is no save system in this repo yet (`data/save/` is empty, gitignored, and no
- * save.ts module exists) — the quest slice therefore keeps all runtime state in memory only. This
- * class's shape is deliberately flat and JSON-serializable (see `serialize()`/`restore()`) so wiring
- * it into a future save system is a `JSON.stringify(runner.serialize())` / `runner.restore(parsed)`
- * away, with no further refactor. Until that lands, quest progress and variable values reset on page
- * reload — same as every other piece of sim state (needs/skills aren't persisted either today).
+ * Persistence: `serialize()`/`restore()` are registered with the save system in savewiring.ts.
  *
  * Hot-reload: `retune()` is called when quests.json/simstate.json change on disk. It must NOT wipe
  * runtime STATE — only adopt new/edited quest DEFINITIONS and variable DEFINITIONS. Concretely:
@@ -184,7 +190,7 @@ export class QuestRunner {
    */
   tick(
     needs: Record<string, number>, skills: Record<string, number>, time: { hour: number; day: number },
-    live: Partial<Pick<EvalContext, 'personality' | 'creditScore' | 'happiness' | 'job'>> = {},
+    live: Partial<Pick<EvalContext, 'personality' | 'creditScore' | 'happiness' | 'job' | 'relationships' | 'counters' | 'place'>> = {},
   ) {
     const ctx: EvalContext = { needs, skills, funds: this.funds, time, vars: this.vars, quests: this.quests, ...live };
 
@@ -234,8 +240,10 @@ export class QuestRunner {
   }
 
   restore(s: QuestSaveState) {
-    this.quests = { ...s.quests };
-    this.vars = { ...s.vars };
+    // Definitions added since the save was written must still start out locked / at their default,
+    // otherwise a returning player could never trigger new content.
+    this.quests = { ...Object.fromEntries(this.questDefs.map((q) => [q.id, 'locked' as QuestState])), ...s.quests };
+    this.vars = { ...Object.fromEntries(this.varDefs.map((v) => [v.id, v.default])), ...s.vars };
     this.funds = s.funds;
     this.unlockedAssets = new Set(s.unlockedAssets);
     this.completedLog = [...s.completedLog];

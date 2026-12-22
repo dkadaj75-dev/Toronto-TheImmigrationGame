@@ -3,20 +3,26 @@
 // needs no changes. Portrait-first, collapsible panels for small screens.
 // Bar colors/names come from stats.json; action names from interactions.json.
 
-import type { ActionDef, AssetDef, HappinessData, JobDef, VisaDef } from './data';
+import type { ActionDef, AssetDef, HappinessData } from './data';
 import { publicUrl } from './urls';
-import type { RentalCardView, RequirementView } from './phone';
-import type { ContactView } from './contacts';
-import { deleteDecision, loadDecision, overwriteDecision, renameDecision, type SlotCardView } from './saveslots';
+import { PhoneView, type PhoneHost, type PhoneTab, type PhoneViewData } from './phoneview';
+import { Overlays } from './overlays';
+import { HUD_CSS } from './uistyles';
 import type { SimStats } from './stats';
-import { jobLevelNumber, jobLevelPay, jobLevelTitle } from './work';
 import { relativeAge, type ResolvedNotification } from './notifications';
 import { happinessStateDisplay, happinessStateFor } from './happiness';
 import { actionCost, canAffordActionCost } from './actioncost';
 
-/** Phone overlay tabs. ROADMAP_APT R3 adds 'rentals' (the Kijiji tab; its visible label comes
- *  from tuning.phone.rentalTabName, never hardcoded). */
-export type PhoneTab = 'jobs' | 'visas' | 'bills' | 'credit' | 'rentals' | 'contacts' | 'save';
+export type { PhoneTab } from './phoneview';
+
+export interface QuestLogEntry {
+  name: string; description: string;
+  /** How to do it, in plain words. */
+  hint?: string;
+  main?: boolean;
+  /** 0..1 toward completion; hidden at 0 and 1. */
+  progress?: number;
+}
 
 export interface ScreenPoint { x: number; y: number }
 export interface ScreenInsets { top: number; right: number; bottom: number; left: number }
@@ -178,399 +184,8 @@ export function formatRelativeAge(minutes: number): string {
   return `${hours} hour${hours === 1 ? '' : 's'} ago`;
 }
 
-const CSS = `
-#hud { position: fixed; inset: 0; pointer-events: none;
-  font-family: var(--theme-font-family, system-ui, sans-serif); font-size: var(--theme-font-size, 16px); z-index: 10; }
-#hud * { box-sizing: border-box; }
-#hud, #hud * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.hud-panel { position: absolute; left: calc(8px + env(safe-area-inset-left, 0px));
-  background: var(--theme-panel-bg, rgba(20,26,40,.82)); border-radius: var(--theme-panel-radius, 10px);
-  box-shadow: var(--theme-panel-shadow, none); font-family: var(--theme-panel-font-family, system-ui, sans-serif);
-  padding: 8px 10px; width: 168px; pointer-events: auto; color: var(--theme-panel-fg, #dfe6f2); backdrop-filter: blur(4px); }
-#needs-panel { top: calc(8px + env(safe-area-inset-top, 0px)); }
-#skills-panel { top: calc(8px + env(safe-area-inset-top, 0px)); left: auto; right: calc(8px + env(safe-area-inset-right, 0px)); }
-.hud-panel h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
-  color: #93a3c0; cursor: pointer; user-select: none; }
-.hud-panel h3::after { content: ' ▾'; }
-.hud-panel.collapsed h3::after { content: ' ▸'; }
-.hud-panel.collapsed .bars, .hud-panel.collapsed .happiness-state { display: none; }
-.happiness-state { display:flex; align-items:center; gap:7px; min-height:28px; margin:0 0 6px; color:var(--theme-accent, #f0b9e7);
-  font-family:var(--theme-panel-font-family, system-ui, sans-serif); font-weight:650; font-size:11px; }
-.happiness-state[hidden], .happiness-state img[hidden], .happiness-state span[hidden] { display:none; }
-.happiness-state img { width:26px; height:26px; object-fit:contain; flex:0 0 auto; }
-.bar-row { display: grid; grid-template-columns: 58px 1fr; gap: 6px; align-items: center; margin: 3px 0; }
-.bar-row label { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar-track { position: relative; height: var(--theme-bar-height, 14px); border-radius: var(--theme-bar-radius, 4px); background: var(--theme-bar-bg, rgba(255,255,255,.12)); overflow: hidden; }
-.bar-fill { height: 100%; border-radius: var(--theme-bar-radius, 4px); transition: width .3s; }
-.bar-fill.low { animation: hud-blink 1s infinite; }
-/* ITEM 4: the live level shown INSIDE the bar (e.g. "54/100" for a need, "3/10" for a skill).
-   Overlaid, right-aligned, theme-aware panel text with a dark halo so it stays readable over any
-   fill color. pointer-events:none so it never blocks bar interaction. */
-.bar-value { position: absolute; top: 0; right: 5px; height: 100%; display: flex; align-items: center;
-  font-size: 9px; line-height: 1; font-variant-numeric: tabular-nums; pointer-events: none;
-  color: var(--theme-panel-fg, #eaf0fb); text-shadow: 0 0 2px rgba(0,0,0,.9), 0 0 1px rgba(0,0,0,.9); }
-@keyframes hud-blink { 50% { filter: brightness(1.7); } }
 
-#time-bar { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
-  background: var(--theme-panel-bg, rgba(20,26,40,.82)); border-radius: var(--theme-button-radius, 999px); padding: 5px 8px; pointer-events: auto;
-  display: flex; align-items: center; gap: 4px; color: var(--theme-panel-fg, #dfe6f2); backdrop-filter: blur(4px); }
-#time-bar .clock { font-size: 14px; font-variant-numeric: tabular-nums; padding: 0 6px; min-width: 46px; text-align: center; }
-#time-bar.paused .clock { color: var(--theme-warn, #e0b05f); }
-#time-bar.interruption-paused .clock { color: var(--theme-warn, #e0b05f); }
-#time-bar button { border: 0; border-radius: 999px; width: 30px; height: 30px; font-size: 12px;
-  background: transparent; color: #93a3c0; cursor: pointer; touch-action: manipulation; }
-#time-bar button.active { background: var(--theme-button-accent, rgba(90,120,190,.4)); color: var(--theme-button-fg, #eaf0fb); }
-#time-bar.work-override button { opacity: .45; cursor: default; }
-
-#action-menu { position: fixed; inset: 0; display: none; pointer-events: none; color: var(--theme-action-menu-fg, #dfe6f2); z-index: 14; }
-#action-menu.open { display: block; }
-#action-menu .am-title, #action-menu button { position: absolute; transform: translate(-50%, -50%); }
-#action-menu .am-title { display: grid; place-items: center; padding: 5px 9px; border-radius: 999px;
-  background: rgba(20,26,40,.88); box-shadow: 0 3px 14px rgba(0,0,0,.35); backdrop-filter: blur(6px);
-  font-size: 11px; color: #b8c4da; text-align: center; overflow: hidden; }
-#action-menu button { pointer-events: auto; border: var(--theme-action-menu-outline-width, 1px) solid var(--theme-action-menu-outline, rgba(130,158,210,.35));
-  border-radius: var(--theme-action-menu-radius, 999px); padding: var(--theme-action-menu-padding-y, 7px) var(--theme-action-menu-padding-x, 10px); margin: var(--theme-action-menu-margin, 0px);
-  font-family: var(--theme-action-menu-font-family, system-ui, sans-serif); font-size: var(--theme-action-menu-font-size, 13px);
-  line-height: 1.15; font-weight: 650; background: var(--theme-action-menu-bg, rgba(43,57,86,.96));
-  color: var(--theme-action-menu-fg, #eaf0fb); cursor: pointer;
-  box-shadow: var(--theme-action-menu-shadow, 0 4px 16px rgba(0,0,0,.4)); backdrop-filter: blur(6px); touch-action: manipulation; }
-#action-menu button:active { background: var(--theme-action-menu-accent, rgba(90,120,190,.55)); }
-#action-menu button:disabled { opacity: .42; cursor: not-allowed; background: rgba(45,55,75,.5); }
-#action-menu button.am-cancel { background: rgba(55,45,58,.96); color: #c5b6c8; }
-
-#activity-chip { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-  background: rgba(20,26,40,.92); border-radius: 999px; padding: 8px 14px; color: #dfe6f2;
-  font-size: 13px; display: none; align-items: center; gap: 10px; pointer-events: auto; }
-#activity-chip.open { display: flex; }
-#activity-chip button { border: 0; background: rgba(220,90,90,.35); color: #fbdada; border-radius: var(--theme-button-radius, 999px);
-  padding: 4px 10px; font-size: 12px; cursor: pointer; touch-action: manipulation; }
-
-#work-chip { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%); display: none; align-items: center; border-radius: 999px;
-  padding: 9px 16px; background: rgba(41,91,139,.94); color: #f0f7ff; font-size: 13px;
-  font-weight: 700; letter-spacing: .02em; box-shadow: 0 3px 14px rgba(0,0,0,.35); }
-#work-chip.open { display: flex; }
-
-#quest-panel { bottom: calc(40px + env(safe-area-inset-bottom, 0px)); max-height: 38vh; overflow-y: auto; }
-#quest-panel .quest-section-title { font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
-  color: #93a3c0; margin: 8px 0 4px; }
-#quest-panel .quest-section-title:first-child { margin-top: 0; }
-.quest-item { margin: 4px 0; }
-.quest-item .qname { font-size: 12px; font-weight: 600; }
-.quest-item .qdesc { font-size: 10px; color: #b7c1d6; }
-.quest-empty { font-size: 10px; color: #6d7996; font-style: italic; }
-
-#notification-stack { position: absolute; top: calc(68px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px));
-  width: min(340px, calc(100vw - 16px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 16; }
-.notification-card { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; gap: 8px; align-items: start;
-  padding: 10px; pointer-events: auto; background: var(--theme-notification-card-bg, rgba(20,26,40,.92));
-  color: var(--theme-notification-card-fg, #eaf0fb); border: var(--theme-notification-card-outline-width, 1px) solid var(--theme-notification-card-outline, rgba(130,158,210,.45));
-  border-left: 4px solid var(--theme-notification-card-accent, #5a9fd6); border-radius: var(--theme-notification-card-radius, 10px);
-  box-shadow: var(--theme-notification-card-shadow, 0 2px 10px rgba(0,0,0,.35)); font-family: var(--theme-notification-card-font-family, system-ui, sans-serif);
-  font-size: var(--theme-notification-card-font-size, 12px); }
-.notification-card.passive { pointer-events: none; opacity: .82; grid-template-columns: 36px minmax(0,1fr); }
-.notification-card.passive.enter { animation: notification-passive-in .2s ease-out; }
-@keyframes notification-passive-in { from { opacity: 0; transform: translateY(-5px); } }
-.notification-icon { width: 36px; height: 36px; object-fit: contain; align-self: center; }
-.notification-copy { min-width: 0; line-height: 1.3; }
-.notification-title { font-weight: 800; }
-.notification-body { margin-top: 3px; opacity: .82; white-space: pre-wrap; }
-.notification-age { margin-top: 5px; font-size: .82em; opacity: .58; }
-.notification-dismiss, .notification-action, .notification-ok { min-width: 44px; min-height: 44px; border: 0; cursor: pointer; touch-action: manipulation;
-  border-radius: var(--theme-button-radius, 999px); background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb); font: inherit; }
-.notification-dismiss { font-size: 20px; }
-.notification-action { grid-column: 2 / 4; justify-self: start; padding: 8px 16px; }
-#notification-modal { position: fixed; inset: 0; z-index: 24; display: none; place-items: center; padding: 20px; pointer-events: none; background: rgba(8,10,16,.72); }
-#notification-modal.open { display: grid; pointer-events: auto; }
-.notification-modal-card { width: min(430px, 100%); display: grid; justify-items: center; gap: 12px; padding: 22px; text-align: center;
-  background: var(--theme-notification-modal-bg, rgba(20,26,40,.96)); color: var(--theme-notification-modal-fg, #eaf0fb);
-  border: var(--theme-notification-modal-outline-width, 1px) solid var(--theme-notification-modal-outline, rgba(130,158,210,.55));
-  border-radius: var(--theme-notification-modal-radius, 16px); box-shadow: var(--theme-notification-modal-shadow, 0 10px 40px rgba(0,0,0,.55));
-  font-family: var(--theme-notification-modal-font-family, system-ui, sans-serif); font-size: var(--theme-notification-modal-font-size, 14px); }
-.notification-modal-card .notification-icon { width: 56px; height: 56px; }
-.notification-ok { min-width: 120px; padding: 10px 22px; }
-
-#system-menu-button { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px));
-  width: 44px; height: 44px; border: var(--theme-button-outline-width, 1px) solid var(--theme-button-outline, rgba(130,158,210,.55));
-  border-radius: var(--theme-button-radius, 999px); background: var(--theme-button-bg, rgba(20,26,40,.9)); color: var(--theme-button-fg, #eaf0fb);
-  font-size: 20px; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
-#fullscreen-button { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(60px + env(safe-area-inset-right, 0px));
-  width: 44px; height: 44px; border: var(--theme-button-outline-width, 1px) solid var(--theme-button-outline, rgba(130,158,210,.55));
-  border-radius: var(--theme-button-radius, 999px); background: var(--theme-button-bg, rgba(20,26,40,.9)); color: var(--theme-button-fg, #eaf0fb);
-  font-size: 20px; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
-#fullscreen-button[aria-pressed="true"] { border-color: var(--theme-button-active-outline, #9ecbff); }
-#system-menu-overlay { position: fixed; inset: 0; z-index: 23; display: none; place-items: center; padding: 20px; pointer-events: none; background: rgba(8,10,16,.76); }
-#system-menu-overlay.open { display: grid; pointer-events: auto; }
-.system-menu-panel { width: min(380px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; display: grid; gap: 10px; padding: 22px;
-  background: var(--theme-notification-modal-bg, rgba(20,26,40,.96)); color: var(--theme-notification-modal-fg, #eaf0fb);
-  border: var(--theme-notification-modal-outline-width, 1px) solid var(--theme-notification-modal-outline, rgba(130,158,210,.55)); border-radius: var(--theme-notification-modal-radius, 16px);
-  box-shadow: var(--theme-notification-modal-shadow, 0 10px 40px rgba(0,0,0,.55)); }
-.system-menu-panel h2 { margin: 0 0 6px; text-align: center; }
-.system-menu-panel > button, .system-menu-panel .title-menu-button { min-height: 44px; border: 0; border-radius: var(--theme-button-radius, 999px);
-  background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb); font: inherit; cursor: pointer; }
-.system-quit-confirm { display: grid; gap: 10px; text-align: center; }
-.system-quit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-#floating-feedback { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 12; }
-.floating-feedback-item { position: absolute; transform: translate(-50%, -100%); white-space: nowrap;
-  font-size: 16px; font-weight: 800; color: #f2f5ff; text-shadow: 0 1px 3px #000, 0 0 5px #000;
-  will-change: transform, opacity; }
-.floating-feedback-item.money-up { color: #74dc83; }
-.floating-feedback-item.money-down { color: #ff7777; }
-
-/* Mobile-polish audit (PROJECT_CONTEXT.md §8): at narrow portrait widths (~375-414px) the
-   top-center #time-bar (~210px wide) collides with the top-left/top-right needs/skills
-   panels (168px each) — three top:8px elements can't fit side by side under ~546px of
-   combined width. Fix: both side panels default to collapsed (header-only, like skills
-   already did) below the breakpoint, shrunk a bit further, and #time-bar/#notification-stack
-   drop below the now-short collapsed header row instead of sharing it. Panels remain
-   tap-to-expand; a designer/player who expands one on a narrow screen may see it extend
-   under the time bar, which is an accepted tradeoff of an explicit user action rather than
-   the default collided-on-load state this fix targets. */
-@media (max-width: 500px) {
-  .hud-panel { width: 136px; padding: 6px 8px; }
-  .hud-panel h3 { font-size: 10px; }
-  .bar-row { grid-template-columns: 44px 1fr; gap: 4px; margin: 2px 0; }
-  .bar-row label { font-size: 9px; }
-  /* Positional overrides only apply while the element still has its default theme layout
-     (.theme-positioned is added by applyTheme when the user customizes anchor/offset). */
-  #time-bar:not(.theme-positioned) { top: calc(46px + env(safe-area-inset-top, 0px)) !important; }
-  #time-bar { padding: 4px 6px; gap: 3px; }
-  #time-bar button { width: 26px; height: 26px; }
-  #time-bar .clock { min-width: 38px; font-size: 12px; padding: 0 4px; }
-  #notification-stack:not(.theme-positioned) { top: calc(96px + env(safe-area-inset-top, 0px)) !important; left: env(safe-area-inset-left, 0px) !important; right: env(safe-area-inset-right, 0px) !important;
-    width: auto !important; transform: none !important; }
-  #notification-stack { padding: 0 8px; }
-}
-
-/* --- Buy/Sell mode (PROJECT_CONTEXT.md §7.6) ---------------------------------------------
-   Layout budget on the bottom-right (§8 constraints): tools/nav.js's corner gear sits at
-   right:8px, bottom:40px (~36px tall). #funds-chip and #buy-button stack ABOVE that;
-   #action-menu/#activity-chip stay bottom-center so there's no conflict there either. */
-#funds-chip { position: absolute; right: calc(8px + env(safe-area-inset-right, 0px));
-  bottom: calc(128px + env(safe-area-inset-bottom, 0px)); background: var(--theme-panel-bg, rgba(20,26,40,.82));
-  border-radius: 999px; padding: 6px 12px; font-size: 12px; font-variant-numeric: tabular-nums;
-  color: #e0c26f; pointer-events: none; }
-#buy-button { position: absolute; right: calc(8px + env(safe-area-inset-right, 0px));
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: var(--theme-button-radius, 999px);
-  padding: 10px 16px; font-family: var(--theme-button-font-family, system-ui, sans-serif); font-size: 13px;
-  background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb);
-  cursor: pointer; pointer-events: auto; touch-action: manipulation; }
-#wall-cut-button { position: absolute; right: calc(92px + env(safe-area-inset-right, 0px));
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px)); border: var(--theme-outline-width, 1px) solid var(--theme-outline, rgba(130,158,210,.45));
-  border-radius: var(--theme-button-radius, 999px); padding: 9px 12px; font-size: 13px; background: rgba(20,26,40,.88);
-  color: #b8c4da; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
-#wall-cut-button.active { background: rgba(90,120,190,.7); color: #fff; }
-#funds-chip.hidden, #buy-button.hidden, #buy-button.work-hidden, #wall-cut-button.hidden { display: none; }
-.hud-panel.buy-mode-hidden { display: none; }
-
-/* --- Visa chip + game-over overlay (PROJECT_CONTEXT.md §7.20 B3-6) ---------------------------
-   Chip sits directly above #funds-chip (same right-edge stack, same pill language) — "persistent
-   small chip near funds chip" per the brief. Amber at <=3 days left OR while in grace; red once
-   actually in grace (a stronger warning than the plain low-days amber). */
-#visa-chip { position: absolute; right: calc(8px + env(safe-area-inset-right, 0px));
-  bottom: calc(168px + env(safe-area-inset-bottom, 0px)); background: var(--theme-panel-bg, rgba(20,26,40,.82));
-  border-radius: 999px; padding: 6px 12px; font-size: 12px; color: #9fb0cc; pointer-events: none;
-  white-space: nowrap; }
-#visa-chip.warn { color: var(--theme-warn, #e0b05f); }
-#visa-chip.grace { color: var(--theme-error, #e57a7a); }
-#visa-chip.hidden { display: none; }
-
-#phone-button { position: absolute; right: calc(8px + env(safe-area-inset-right, 0px));
-  bottom: calc(208px + env(safe-area-inset-bottom, 0px)); width: 48px; height: 48px; padding: 5px;
-  border: var(--theme-outline-width, 1px) solid var(--theme-button-outline, rgba(130,158,210,.55)); border-radius: 14px;
-  background: rgba(20,26,40,.9); box-shadow: var(--theme-shadow, 0 3px 14px rgba(0,0,0,.35));
-  cursor: pointer; pointer-events: auto; touch-action: manipulation; }
-#phone-button img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-#phone-button.hidden { display: none; }
-.phone-badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px;
-  display: none; align-items: center; justify-content: center; border-radius: 999px; background: #d9364f;
-  color: #fff; border: 2px solid #111827; font-size: 11px; font-weight: 800; line-height: 1; }
-.phone-badge.show { display: flex; }
-
-#game-over { position: fixed; inset: 0; z-index: 20; display: none; align-items: center;
-  justify-content: center; flex-direction: column; gap: 18px; background: rgba(8,10,16,.92);
-  color: #eaf0fb; text-align: center; padding: 24px; pointer-events: none; }
-#game-over.open { display: flex; pointer-events: auto; }
-#game-over h2 { margin: 0; font-size: 20px; letter-spacing: .04em; color: var(--theme-error, #e57a7a); }
-#game-over p { margin: 0; font-size: 15px; max-width: 420px; color: #c3cde3; }
-#game-over button { border: 0; border-radius: var(--theme-button-radius, 999px); padding: 12px 26px; font-size: 14px;
-  background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb); cursor: pointer; touch-action: manipulation; }
-
-/* F2 repo notice deliberately shares the visa game-over visual language, but is non-terminal. */
-#repo-overlay { position: fixed; inset: 0; z-index: 19; display: none; align-items: center;
-  justify-content: center; flex-direction: column; gap: 16px; background: rgba(8,10,16,.88);
-  color: #eaf0fb; text-align: center; padding: 24px; pointer-events: none; }
-#repo-overlay.open { display: flex; pointer-events: auto; }
-#repo-overlay h2 { margin: 0; font-size: 20px; letter-spacing: .04em; color: var(--theme-warn, #e0b05f); }
-#repo-overlay p { margin: 0; font-size: 15px; max-width: 460px; color: #c3cde3; }
-#repo-overlay ul { margin: 0; padding-left: 22px; max-height: 42vh; overflow: auto; text-align: left; color: #eaf0fb; }
-#repo-overlay button { border: 0; border-radius: var(--theme-button-radius, 999px); padding: 12px 26px; font-size: 14px;
-  background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb); cursor: pointer; touch-action: manipulation; }
-
-/* --- Smartphone overlay (PROJECT_CONTEXT.md §7.20 V2) -------------------------------------- */
-#phone-overlay { position: fixed; inset: 0; z-index: 18; display: none; align-items: center;
-  justify-content: center; padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px))
-  max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
-  background: color-mix(in srgb, var(--theme-panel-bg, rgba(20,26,40,.82)) 55%, transparent); pointer-events: none; }
-#phone-overlay.open { display: flex; pointer-events: auto; }
-.phone-shell { width: min(390px, 100%); height: min(780px, calc(100dvh - 16px)); overflow: hidden;
-  display: flex; flex-direction: column; border-radius: var(--theme-phone-shell-radius, calc(var(--theme-panel-radius, 10px) + var(--theme-panel-radius, 10px) + var(--theme-panel-radius, 10px)));
-  background: var(--theme-phone-shell-bg, var(--theme-panel-bg, rgba(20,26,40,.82)));
-  border: var(--theme-phone-shell-outline-width, 2px) solid var(--theme-phone-shell-outline, var(--theme-panel-outline, rgba(130,158,210,.45)));
-  box-shadow: var(--theme-phone-shell-shadow, var(--theme-panel-shadow, var(--theme-shadow, 0 3px 14px rgba(0,0,0,.35))));
-  color: var(--theme-phone-shell-fg, var(--theme-panel-fg, #dfe6f2)); font-family: var(--theme-phone-shell-font-family, var(--theme-panel-font-family, var(--theme-font-family))); }
-.phone-status-bar { min-height: 34px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-  padding: 5px 12px 2px 16px; font-size: 11px; font-variant-numeric: tabular-nums; }
-.phone-status-bar::after { content: ''; width: 54px; height: 5px; border-radius: var(--theme-button-radius, 999px);
-  background: var(--theme-panel-fg, #dfe6f2); opacity: .24; grid-column: 2; grid-row: 1; }
-.phone-status { grid-column: 1; grid-row: 1; font-weight: 750; }
-.phone-close { grid-column: 3; grid-row: 1; justify-self: end; width: 32px; height: 32px; border: 0;
-  border-radius: var(--theme-button-radius, 999px); background: var(--theme-button-bg, rgba(90,120,190,.55));
-  color: var(--theme-button-fg, #eaf0fb); font: inherit; font-size: 18px; cursor: pointer; touch-action: manipulation; }
-.phone-header { display: flex; align-items: center; gap: 10px; padding: 10px 16px 12px; border-bottom: var(--theme-panel-outline-width, 1px) solid var(--theme-panel-outline, rgba(130,158,210,.45)); }
-.phone-header .phone-title { font-size: 20px; font-weight: 800; flex: 1; }
-.phone-header .phone-context { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  border-radius: var(--theme-button-radius, 999px); padding: 5px 9px; background: var(--theme-panel-accent, var(--theme-accent));
-  color: var(--theme-panel-fg, #dfe6f2); font-size: 10px; }
-.phone-tabs { order: 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; padding: 7px 9px 9px;
-  border-top: var(--theme-panel-outline-width, 1px) solid var(--theme-panel-outline, rgba(130,158,210,.45));
-  background: var(--theme-panel-bg, rgba(20,26,40,.82)); }
-.phone-tabs button { min-width: 0; min-height: var(--theme-phone-tab-height, 48px); border: 0; border-radius: var(--theme-phone-tab-radius, var(--theme-button-radius, 999px)); padding: var(--theme-phone-tab-padding-y, 7px) var(--theme-phone-tab-padding-x, 3px);
-  overflow: hidden; text-overflow: ellipsis; background: var(--theme-phone-tab-bg, transparent); color: var(--theme-phone-tab-fg, var(--theme-panel-fg, #dfe6f2));
-  opacity: .66; font: inherit; font-family: var(--theme-phone-tab-font-family, inherit); font-size: var(--theme-phone-tab-font-size, 10px); cursor: pointer; touch-action: manipulation; }
-.phone-tabs button.active { background: var(--theme-phone-tab-accent, var(--theme-button-bg, rgba(90,120,190,.55))); color: var(--theme-phone-tab-fg, var(--theme-button-fg, #eaf0fb)); opacity: 1; }
-.phone-home-indicator { order: 4; align-self: center; width: 34%; height: 5px; margin: 0 0 7px;
-  border-radius: var(--theme-button-radius, 999px); background: var(--theme-panel-fg, #dfe6f2); opacity: .35; }
-#phone-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 16px; overscroll-behavior: contain; scrollbar-gutter: stable; }
-.phone-search { width: 100%; min-height: 46px; border: 0; border-radius: var(--theme-button-radius, 999px); padding: 12px 14px; margin-bottom: 10px;
-  background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-.phone-card { background: var(--theme-card-bg, color-mix(in srgb, var(--theme-panel-bg, rgba(20,26,40,.82)) 82%, var(--theme-panel-fg, #dfe6f2)));
-  border: var(--theme-card-outline-width, var(--theme-panel-outline-width, 1px)) solid var(--theme-card-outline, var(--theme-panel-outline, rgba(130,158,210,.45)));
-  border-radius: var(--theme-card-radius, var(--theme-panel-radius, 10px)); box-shadow: var(--theme-card-shadow, none); color: var(--theme-card-fg, var(--theme-panel-fg)); font-family: var(--theme-card-font-family, inherit); padding: 12px;
-  margin: 9px 0; }
-.phone-card-head { display: flex; align-items: flex-start; gap: 10px; }
-.phone-card-name { flex: 1; font-size: 14px; font-weight: 700; }
-.phone-card-pay { color: var(--theme-warn, #e0b05f); font-size: 13px; white-space: nowrap; }
-.phone-meta { color: var(--theme-panel-fg, #dfe6f2); opacity: .72; font-size: 11px; margin: 5px 0 8px; }
-.phone-requirement { font-size: 11px; line-height: 1.35; margin: 3px 0; color: var(--theme-error, #e57a7a); }
-.phone-requirement.met { color: var(--theme-toast-accent, var(--theme-accent)); }
-.phone-card button.apply { width: 100%; min-height: 44px; margin-top: 10px; border: 0; border-radius: var(--theme-button-radius, 999px); padding: 10px;
-  background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb); font: inherit; font-size: 13px; cursor: pointer; touch-action: manipulation; }
-.phone-card button.apply:disabled { opacity: .4; cursor: default; }
-.save-slot-name { flex: 1; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.save-slot-name:disabled { cursor: default; opacity: 1; }
-.save-slot-state { font-size: 11px; opacity: .72; text-transform: uppercase; }
-.save-slot-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-top: 8px; }
-.save-slot-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
-.save-slot-actions button, .save-import-row button, .save-import-row select, .save-import-row label { min-height: 44px; border: 0; border-radius: var(--theme-button-radius, 999px); padding: 8px; background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb); font: inherit; }
-.save-slot-actions button:disabled { opacity: .35; }
-.save-import-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; align-items: center; }
-.save-import-row label { display: grid; place-items: center; cursor: pointer; }
-.save-import-row input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.save-confirm { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 8px; padding: 12px; margin-top: 10px; border: var(--theme-outline-width, 1px) solid var(--theme-outline, rgba(130,158,210,.45)); border-radius: var(--theme-panel-radius, 12px); background: var(--theme-panel-bg, #20283a); box-shadow: var(--theme-shadow, 0 6px 24px rgba(0,0,0,.45)); }
-.save-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.save-confirm button { min-height: 44px; border: 0; border-radius: var(--theme-button-radius, 999px); background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb); }
-.phone-pending { display: inline-block; border-radius: var(--theme-button-radius, 999px); padding: 4px 8px;
-  background: color-mix(in srgb, var(--theme-warn, #e0b05f) 20%, transparent); color: var(--theme-warn, #e0b05f); font-size: 10px; white-space: nowrap; }
-.phone-empty { color: var(--theme-panel-fg, #dfe6f2); opacity: .58; font-size: 12px; text-align: center; padding: 28px 10px; }
-.phone-bills-summary { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 10px 12px;
-  border-radius: var(--theme-panel-radius, 10px); background: var(--theme-panel-accent, var(--theme-accent)); color: var(--theme-panel-fg, #dfe6f2); font-size: 13px; font-weight: 700; }
-.phone-bills-summary span { flex: 1; }
-.phone-bills-summary button, .phone-bill-pay { border: 0; border-radius: 9px; padding: 8px 11px;
-  min-height: 40px; background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb); font: inherit; font-weight: 700; cursor: pointer; }
-
-@media (max-width: 500px) {
-  .phone-shell { width: min(390px, 100%); height: min(760px, calc(100dvh - 16px)); }
-  .phone-header { padding-top: 8px; }
-}
-.phone-credit-score { font-size: 42px; font-weight: 750; text-align: center; color: var(--theme-panel-fg, #dfe6f2); margin: 10px 0 4px; }
-.phone-credit-trend { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
-.phone-credit-trend li { display: grid; grid-template-columns: 32px 1fr auto; gap: 8px; font-size: 12px; color: var(--theme-panel-fg, #dfe6f2); }
-.phone-credit-trend .positive { color: var(--theme-toast-accent, var(--theme-accent)); } .phone-credit-trend .negative { color: var(--theme-error, #e57a7a); }
-.phone-rental-img { display: block; width: 100%; height: 128px; object-fit: cover; border-radius: var(--theme-panel-radius, 10px);
-  margin: 8px 0 4px; background: var(--theme-panel-bg, rgba(20,26,40,.82)); }
-.phone-rental-meta { display: flex; align-items: center; gap: 8px; }
-.phone-rental-area { font-variant-numeric: tabular-nums; }
-
-#buy-bar { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none;
-  display: none; flex-direction: column; }
-#buy-bar.open { display: flex; }
-#buy-bar .buy-inner { pointer-events: auto; background: rgba(15,20,32,.95); backdrop-filter: blur(8px);
-  padding: 10px calc(10px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
-  border-top: 1px solid #2c3a58; max-height: 46vh; display: flex; flex-direction: column; gap: 8px; }
-.buy-header { display: flex; align-items: center; gap: 8px; }
-.buy-header #buy-funds { font-size: 15px; font-weight: 600; color: #e0c26f; white-space: nowrap; }
-.buy-header .grow { flex: 1; }
-#buy-search { flex: 1; max-width: 220px; background: #1c2436; border: 1px solid #2c3a58; color: #dfe6f2;
-  border-radius: 8px; padding: 7px 10px; font-size: 13px; }
-#buy-exit { border: 0; border-radius: 999px; background: rgba(220,90,90,.35); color: #fbdada;
-  padding: 7px 12px; font-size: 12px; cursor: pointer; touch-action: manipulation; }
-.buy-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-.buy-tabs button { flex: none; border: 0; border-radius: 999px; padding: 6px 12px; font-size: 12px;
-  background: #1c2436; color: #93a3c0; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
-.buy-tabs button.active { background: rgba(90,120,190,.5); color: #eaf0fb; }
-.buy-cards { display: flex; gap: 8px; overflow-x: auto; padding: 2px; }
-/* touch-action pan-x (2026-07-25 tap-and-slide): horizontal swipes keep native card-row
-   scrolling; vertical slides stay ours as pointer events so a card can be dragged up into the
-   3D world (drag-to-place). "manipulation" would let the browser claim vertical pans too. */
-.buy-card { flex: none; width: 92px; border: 0; border-radius: 10px; background: #1a2133;
-  color: #dfe6f2; padding: 8px; cursor: pointer; text-align: left; touch-action: pan-x; }
-.buy-card:disabled { opacity: .4; cursor: default; }
-.buy-card .thumb { width: 100%; height: 56px; border-radius: 6px; object-fit: cover; display: block; margin-bottom: 6px; }
-.buy-card .thumb-fallback { width: 100%; height: 56px; border-radius: 6px; margin-bottom: 6px;
-  display: grid; place-items: center; font-size: 16px; font-weight: 700; color: rgba(0,0,0,.55); }
-.buy-card .name { font-size: 11px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.buy-card .price { font-size: 11px; color: #e0c26f; display: block; }
-.buy-empty { font-size: 12px; color: #6d7996; font-style: italic; padding: 8px; }
-
-#buy-ghost-controls, #buy-selection-chips { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%); background: rgba(20,26,40,.92); border-radius: 999px; padding: 8px 10px;
-  display: none; align-items: center; gap: 8px; pointer-events: auto; }
-#buy-ghost-controls.open, #buy-selection-chips.open { display: flex; }
-#buy-ghost-controls button, #buy-selection-chips button { border: 0; border-radius: 999px; padding: 8px 14px;
-  font-size: 13px; background: rgba(90,120,190,.28); color: #eaf0fb; cursor: pointer; touch-action: manipulation; }
-#buy-ghost-controls button.gc-confirm, #buy-selection-chips button.sc-sell { background: rgba(90,190,110,.35); }
-#buy-ghost-controls button.gc-cancel, #buy-selection-chips button.sc-cancel { background: transparent; color: #93a3c0; }
-#buy-ghost-controls button.active { background: rgba(90,120,190,.7); color: #fff; }
-#buy-selection-chips .sel-name { font-size: 12px; color: #93a3c0; padding: 0 4px; white-space: nowrap; }
-
-.theme-accordion { pointer-events: auto; display: grid; gap: 6px; min-width: 136px; }
-.theme-accordion-toggle { border: var(--theme-accordion-header-outline-width, var(--theme-button-outline-width, 0px)) solid var(--theme-accordion-header-outline, var(--theme-button-outline, transparent));
-  border-radius: var(--theme-accordion-header-radius, var(--theme-button-radius, 999px)); padding: var(--theme-accordion-header-padding-y, 7px) var(--theme-accordion-header-padding-x, 11px);
-  background: var(--theme-accordion-header-bg, var(--theme-button-bg, rgba(90,120,190,.55))); color: var(--theme-accordion-header-fg, var(--theme-button-fg, #eaf0fb)); box-shadow: var(--theme-accordion-header-shadow, none);
-  font-family: var(--theme-accordion-header-font-family, var(--theme-button-font-family, system-ui, sans-serif)); font-size: var(--theme-accordion-header-font-size, inherit); cursor: pointer; touch-action: manipulation; display:flex; align-items:center; justify-content:center; gap:6px; }
-.theme-accordion-icon { width: 24px; height: 24px; object-fit: contain; pointer-events:none; }
-.theme-accordion-body > .hud-panel > h3 { display:none; }
-.theme-accordion-body { display: grid; gap: 8px; }
-.theme-accordion.collapsed .theme-accordion-body { display: none; }
-
-@media (max-width: 500px) {
-  #funds-chip:not(.theme-positioned) { bottom: calc(118px + env(safe-area-inset-bottom, 0px)) !important; }
-  #visa-chip:not(.theme-positioned) { bottom: calc(154px + env(safe-area-inset-bottom, 0px)) !important; }
-  #buy-button:not(.theme-positioned) { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
-  #phone-button:not(.theme-positioned) { bottom: calc(190px + env(safe-area-inset-bottom, 0px)) !important; }
-  #funds-chip { font-size: 11px; padding: 5px 10px; }
-  #visa-chip { font-size: 11px; padding: 5px 10px; }
-  #buy-button { font-size: 12px; padding: 8px 12px; }
-  .buy-card { width: 78px; }
-}
-.phone-contact-head { align-items: center; }
-.phone-contact-portrait { position: relative; flex: 0 0 48px; width: 48px; height: 48px;
-  border-radius: var(--theme-button-radius, 999px); overflow: hidden; background: var(--theme-panel-accent, var(--theme-accent)); display: grid; place-items: center;
-  color: var(--theme-panel-fg, #dfe6f2); font-weight: 800; }
-.phone-contact-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.phone-contact-level { color: var(--theme-panel-fg, #dfe6f2); opacity: .72; font-size: 11px; margin-top: 3px; }
-.phone-contact-score { height: 7px; border-radius: var(--theme-button-radius, 999px); overflow: hidden; background: var(--theme-panel-bg, rgba(20,26,40,.82)); margin: 9px 0; }
-.phone-contact-score > span { display: block; height: 100%; background: var(--theme-accent, rgba(90,120,190,.55)); }
-.phone-contact-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.phone-contact-actions button { min-height: 42px; border: 0; border-radius: var(--theme-button-radius, 999px); padding: 9px 5px; background: var(--theme-button-bg, rgba(90,120,190,.55));
-  color: var(--theme-button-fg, #eaf0fb); font: inherit; font-size: 11px; cursor: pointer; }
-.phone-contact-actions button:disabled { opacity: .42; cursor: default; }
-.phone-contact-reason { min-height: 14px; margin: 7px 0 0; color: var(--theme-warn, #e0b05f); font-size: 10px; }
-`;
-
-export class Hud {
+export class Hud implements PhoneHost {
   /** Shared 2D context for measuring action-menu labels (adaptive button width). */
   static menuMeasureCtx: CanvasRenderingContext2D | null | undefined;
   private needsPanel: HTMLElement;
@@ -598,20 +213,17 @@ export class Hud {
 
   // --- Visa chip + game over (§7.20 B3-6) ---
   private visaChip: HTMLElement;
-  private gameOverEl: HTMLElement;
-  private gameOverText: HTMLElement;
-  private repoOverlay: HTMLElement;
-  private repoList: HTMLElement;
+  /** Confirm, dilemma, transit, repo notice, ending. */
+  readonly overlays: Overlays;
 
   // --- Smartphone/jobs/visas (§7.20 V2) ---
   private phoneOverlay: HTMLElement;
   private phoneButton: HTMLButtonElement;
   private phoneIcon: HTMLImageElement;
   private phoneBadge: HTMLElement;
-  private phoneBody: HTMLElement;
+  private phoneView: PhoneView;
   private phoneStatus: HTMLElement;
   private phoneContext: HTMLElement;
-  private phoneTabs: NodeListOf<HTMLButtonElement>;
 
   // --- Buy/Sell mode (§7.6) ---
   private fundsChip: HTMLElement;
@@ -673,13 +285,13 @@ export class Hud {
   /** ROADMAP_APT R4: fired by the pending-move card's Cancel control. Cancellation applies
    *  NOTHING beyond clearing the pending move (side_effect_rule — see game/rental.ts). */
   onPhoneMoveCancelRequested: ((mapId: string) => void) | null = null;
+  onPhoneTravel: ((mapId: string | null) => void) | null = null;
   onPhoneSaveRequested: ((slotId: string, name: string) => void) | null = null;
   onPhoneLoadRequested: ((slotId: string) => void) | null = null;
   onPhoneDeleteSaveRequested: ((slotId: string) => void) | null = null;
   onPhoneRenameSaveRequested: ((slotId: string, name: string) => void) | null = null;
   onPhoneExportSaveRequested: ((slotId: string) => void) | null = null;
   onPhoneImportSaveRequested: ((slotId: string, jsonText: string) => void) | null = null;
-  onRepoClose: (() => void) | null = null;
   onNotificationDismiss: ((id: string) => void) | null = null;
   onNotificationAcknowledge: (() => void) | null = null;
   onNotificationAction: ((notification: ResolvedNotification) => void) | null = null;
@@ -707,7 +319,7 @@ export class Hud {
 
   constructor(private stats: SimStats) {
     const style = document.createElement('style');
-    style.textContent = CSS;
+    style.textContent = HUD_CSS;
     document.head.appendChild(style);
 
     const root = document.createElement('div');
@@ -730,7 +342,7 @@ export class Hud {
       <div id="notification-modal" aria-live="assertive"></div>
       <div id="floating-feedback"></div>
       <div id="visa-chip"></div>
-      <div id="funds-chip">§ 0</div>
+      <div id="funds-chip"></div>
       <button id="buy-button">🛒 Buy</button>
       <button id="wall-cut-button" aria-pressed="false" title="Cut walls down">⌂ Cut</button>
       <button id="phone-button" aria-label="Open smartphone" title="Smartphone"><img alt="" /><span class="phone-badge" aria-label="0 unpaid bills"></span></button>
@@ -739,17 +351,6 @@ export class Hud {
       <div id="system-menu-overlay" role="dialog" aria-modal="true" aria-label="System menu">
         <div class="system-menu-panel"></div>
       </div>
-      <div id="game-over">
-        <h2>Game Over</h2>
-        <p id="game-over-text"></p>
-        <button id="game-over-restart">Restart</button>
-      </div>
-      <div id="repo-overlay">
-        <h2>Repossession notice</h2>
-        <p>The repo company seized these assets and credited their resale value against your debt:</p>
-        <ul id="repo-list"></ul>
-        <button id="repo-close">Continue</button>
-      </div>
       <div id="phone-overlay">
         <div class="phone-shell" role="dialog" aria-modal="true" aria-label="Phone">
           <div class="phone-status-bar">
@@ -757,17 +358,19 @@ export class Hud {
             <button class="phone-close" aria-label="Close phone">×</button>
           </div>
           <div class="phone-header">
-            <span class="phone-title">Condo Life</span>
+            <span class="phone-title">maplePhone</span>
             <span class="phone-context"></span>
           </div>
           <div id="phone-body"></div>
           <div class="phone-tabs">
             <button data-phone-tab="jobs" class="active">Jobs</button>
             <button data-phone-tab="visas">Visas</button>
+            <button data-phone-tab="travel">Transit</button>
+            <button data-phone-tab="contacts">Contacts</button>
+            <button data-phone-tab="goals">Dream</button>
             <button data-phone-tab="bills">Bills</button>
             <button data-phone-tab="credit">Credit</button>
             <button data-phone-tab="rentals">Rentals</button>
-            <button data-phone-tab="contacts">Contacts</button>
             <button data-phone-tab="save">Save</button>
           </div>
           <div class="phone-home-indicator" aria-hidden="true"></div>
@@ -776,7 +379,7 @@ export class Hud {
       <div id="buy-bar">
         <div class="buy-inner">
           <div class="buy-header">
-            <span id="buy-funds">§ 0</span>
+            <span id="buy-funds"></span>
             <span class="grow"></span>
             <input id="buy-search" type="search" placeholder="Search…" />
             <button id="buy-exit">✕ Exit</button>
@@ -821,33 +424,25 @@ export class Hud {
     this.fullscreenButton = root.querySelector('#fullscreen-button')!;
     this.fullscreenButton.addEventListener('click', () => this.onFullscreenToggle?.());
 
-    // --- Visa status + terminal game-over UI (§7.20 B3-6) ---
+    // --- Visa status + full-screen cards ---
     this.visaChip = root.querySelector('#visa-chip')!;
-    this.gameOverEl = root.querySelector('#game-over')!;
-    this.gameOverText = root.querySelector('#game-over-text')!;
-    root.querySelector('#game-over-restart')!.addEventListener('click', () => location.reload());
-    this.repoOverlay = root.querySelector('#repo-overlay')!;
-    this.repoList = root.querySelector('#repo-list')!;
-    root.querySelector('#repo-close')!.addEventListener('click', () => {
-      this.repoOverlay.classList.remove('open');
-      this.onRepoClose?.();
-    });
+    this.overlays = new Overlays(root);
 
     // --- Smartphone/jobs/visas wiring (§7.20 V2) ---
     this.phoneOverlay = root.querySelector('#phone-overlay')!;
     this.phoneButton = root.querySelector('#phone-button')!;
     this.phoneIcon = this.phoneButton.querySelector('img')!;
     this.phoneBadge = this.phoneButton.querySelector('.phone-badge')!;
-    this.phoneBody = root.querySelector('#phone-body')!;
     this.phoneStatus = root.querySelector('.phone-status')!;
     this.phoneContext = root.querySelector('.phone-context')!;
-    this.phoneTabs = root.querySelectorAll<HTMLButtonElement>('[data-phone-tab]');
+    const phoneTabs = root.querySelectorAll<HTMLButtonElement>('[data-phone-tab]');
+    this.phoneView = new PhoneView(this, root.querySelector('#phone-body')!, phoneTabs);
     this.phoneButton.addEventListener('click', () => this.onPhoneOpen?.());
     this.setPhoneIcon('/icons/Smartphone.png');
     root.querySelector('.phone-close')!.addEventListener('click', () => {
       this.closePhone();
     });
-    this.phoneTabs.forEach((button) => button.addEventListener('click', () => {
+    phoneTabs.forEach((button) => button.addEventListener('click', () => {
       const tab = button.dataset.phoneTab as PhoneTab;
       this.onPhoneTabPick?.(tab);
     }));
@@ -1049,7 +644,7 @@ export class Hud {
   }
 
   /** Screen-space contextual menu around a tapped object. `screen` is optional for old callers. */
-  showActionMenu(asset: Pick<AssetDef, 'name'>, actions: ActionDef[], onPick: (a: ActionDef) => void, funds = Infinity, currencyName = '§', screen?: ScreenPoint, disabledReason?: (a: ActionDef) => string | null) {
+  showActionMenu(asset: Pick<AssetDef, 'name'>, actions: ActionDef[], onPick: (a: ActionDef) => void, funds = Infinity, currencyName = '$', screen?: ScreenPoint, disabledReason?: (a: ActionDef) => string | null) {
     this.hideActivity();
     this.menu.innerHTML = `<div class="am-title">${asset.name}</div>`;
     for (const action of actions) {
@@ -1154,41 +749,23 @@ export class Hud {
     }
   }
 
-  /** Rebuild the quest log panel. `completed` is the full completion log; only the last `completedLimit` show. */
-  setQuestLog(active: { name: string; description: string }[], completed: { name: string }[], completedLimit: number) {
-    const body = this.questBody;
-    body.innerHTML = '';
-
-    const activeTitle = document.createElement('div');
-    activeTitle.className = 'quest-section-title';
-    activeTitle.textContent = 'Active';
-    body.appendChild(activeTitle);
-    if (active.length === 0) {
-      body.appendChild(makeEmptyRow('No active quests'));
-    } else {
-      for (const q of active) {
-        const item = document.createElement('div');
-        item.className = 'quest-item';
-        item.innerHTML = `<div class="qname">${q.name}</div><div class="qdesc">${q.description}</div>`;
-        body.appendChild(item);
-      }
-    }
-
-    const doneTitle = document.createElement('div');
-    doneTitle.className = 'quest-section-title';
-    doneTitle.textContent = 'Completed';
-    body.appendChild(doneTitle);
+  /** Rebuild the quest log: main story first, then side quests, then the last few completed ones. */
+  setQuestLog(active: readonly QuestLogEntry[], completed: { name: string }[], completedLimit: number) {
+    const rows: HTMLElement[] = [];
+    const section = (title: string, entries: readonly QuestLogEntry[]) => {
+      if (!entries.length) return;
+      rows.push(textEl('quest-section-title', title));
+      for (const entry of entries) rows.push(questRow(entry));
+    };
+    section('The plan', active.filter((quest) => quest.main));
+    section('Side hustles', active.filter((quest) => !quest.main));
+    if (!active.length) rows.push(textEl('quest-empty', 'No active quests'));
     const recent = completed.slice(-completedLimit).reverse();
-    if (recent.length === 0) {
-      body.appendChild(makeEmptyRow('None yet'));
-    } else {
-      for (const q of recent) {
-        const item = document.createElement('div');
-        item.className = 'quest-item';
-        item.innerHTML = `<div class="qname">✓ ${q.name}</div>`;
-        body.appendChild(item);
-      }
+    if (recent.length) {
+      rows.push(textEl('quest-section-title', 'Survived so far'));
+      for (const quest of recent) rows.push(textEl('quest-item qname done', `✓ ${quest.name}`));
     }
+    this.questBody.replaceChildren(...rows);
   }
 
   renderNotifications(stack: readonly ResolvedNotification[], modal: ResolvedNotification | null, nowRealMs = Date.now()): void {
@@ -1306,44 +883,18 @@ export class Hud {
 
   /** Persistent legal-status readout. Grace is terminal-warning red; an expiring status turns
    * amber for its final three days. `daysLeft === null` outside grace means permanent. */
-  setVisaChip(statusName: string, daysLeft: number | null, inGrace: boolean) {
+  setVisaChip(statusName: string, daysLeft: number | null, inGrace: boolean, maintained = false) {
     const remaining = daysLeft === null ? null : Math.max(0, Math.ceil(daysLeft));
-    this.visaChip.textContent = inGrace
-      ? `${statusName} · Grace${remaining === null ? '' : ` ${remaining}d`}`
-      : `${statusName} · ${remaining === null ? 'Permanent' : `${remaining}d`}`;
-    this.visaChip.classList.toggle('warn', !inGrace && remaining !== null && remaining <= 3);
-    this.visaChip.classList.toggle('grace', inGrace);
+    const detail = maintained ? 'awaiting decision'
+      : inGrace ? `grace${remaining === null ? '' : ` ${remaining}d`}`
+      : remaining === null ? 'permanent' : `${remaining}d left`;
+    this.visaChip.textContent = `🛂 ${statusName} · ${detail}`;
+    this.visaChip.classList.toggle('warn', maintained || (!inGrace && remaining !== null && remaining <= 3));
+    this.visaChip.classList.toggle('grace', inGrace && !maintained);
   }
 
-  /** Terminal V1 overlay. It intentionally has no close path; Restart reloads the page. */
-  showGameOver(description: string) {
-    this.closePhone();
-    this.phoneButton.classList.add('hidden');
-    this.gameOverText.textContent = description;
-    this.gameOverEl.classList.add('open');
-  }
-
-  hideGameOver() {
-    this.gameOverEl.classList.remove('open');
-    this.phoneButton.classList.remove('hidden');
-  }
-
-  /** F2 non-terminal notice. The caller decides whether closing it resumes or reveals game over. */
-  showRepoNotice(seized: { name: string; sellPrice: number }[], currencyName: string) {
-    this.closePhone();
-    this.repoList.innerHTML = '';
-    if (seized.length === 0) {
-      const item = document.createElement('li');
-      item.textContent = 'Nothing remained to seize.';
-      this.repoList.appendChild(item);
-    } else {
-      for (const asset of seized) {
-        const item = document.createElement('li');
-        item.textContent = `${asset.name} (${currencyName}${asset.sellPrice.toLocaleString()})`;
-        this.repoList.appendChild(item);
-      }
-    }
-    this.repoOverlay.classList.add('open');
+  showConfirm(message: string, confirmLabel: string, onConfirm: () => void): void {
+    this.overlays.confirm(message, confirmLabel, onConfirm);
   }
 
   // ================================================================ Smartphone/jobs/visas (§7.20 V2)
@@ -1368,335 +919,9 @@ export class Hud {
     this.phoneBadge.classList.toggle('show', safeCount > 0);
   }
 
-  renderPhone(args: {
-    tab: PhoneTab;
-    currentStatusName: string;
-    searchedJobs: boolean;
-    jobs: { job: JobDef; requirementsMet: boolean; requirements: RequirementView[] }[];
-    currentJob: {
-      job: JobDef; skips: number; levelIndex: number;
-      /** Callers with the full ladder can pass the resolved designer-facing number. */
-      level?: number;
-      /** Promotion gate into the next row, already evaluated for player-facing display. */
-      nextPromotionRequirements?: RequirementView[];
-    } | null;
-    visas: { visa: VisaDef; requirementsMet: boolean; requirements: RequirementView[] }[];
-    pending: { statusId: string; daysRemaining: number } | null;
-    currencyName: string;
-    bills: { key: string; name: string; amount: number }[];
-    billsTotal: number;
-    creditScore: number;
-    creditHistory: { day: number; delta: number; reason: string; score: number }[];
-    /** ROADMAP_APT R3 (Kijiji): the tab's visible label (tuning.phone.rentalTabName). */
-    rentalTabName: string;
-    contactsTabName: string;
-    saveTabName?: string;
-    saveSlots?: SlotCardView[];
-    /** ROADMAP_APT R3: pre-massaged rent-card view-models (game/phone.ts rentalCardViews). */
-    rentals: RentalCardView[];
-    contacts: ContactView[];
-    /** Tooltip shown only on a DISABLED Rent button (gated/current/move-pending ads). */
-    rentDisabledTitle?: string;
-  }) {
-    this.phoneContext.textContent = args.currentStatusName;
-    // The Kijiji tab's label is data-driven (tuning.phone.rentalTabName), never hardcoded.
-    this.phoneTabs.forEach((button) => {
-      if (button.dataset.phoneTab === 'rentals') button.textContent = args.rentalTabName;
-      if (button.dataset.phoneTab === 'contacts') button.textContent = args.contactsTabName;
-      if (button.dataset.phoneTab === 'save') button.textContent = args.saveTabName ?? 'Save';
-    });
-    this.phoneTabs.forEach((button) => button.classList.toggle('active', button.dataset.phoneTab === args.tab));
-    this.phoneBody.innerHTML = '';
-
-    if (args.tab === 'save') {
-      this.renderSaveSlots(args.saveSlots ?? [], args.currencyName);
-      return;
-    }
-
-    if (args.tab === 'contacts') {
-      if (args.contacts.length === 0) {
-        this.phoneBody.appendChild(phoneEmpty('No contacts yet.'));
-        return;
-      }
-      for (const contact of args.contacts) {
-        const card = phoneCard(contact.name);
-        card.head.classList.add('phone-contact-head');
-        const portrait = document.createElement('div');
-        portrait.className = 'phone-contact-portrait';
-        portrait.textContent = contact.name.trim().slice(0, 1).toUpperCase() || '?';
-        if (contact.portrait) {
-          const image = document.createElement('img');
-          image.alt = `${contact.name} portrait`;
-          image.src = publicUrl(contact.portrait);
-          image.addEventListener('error', () => image.remove());
-          portrait.appendChild(image);
-        }
-        card.head.insertBefore(portrait, card.head.firstChild);
-        const title = card.head.querySelector('.phone-card-name')!;
-        const identity = document.createElement('div');
-        identity.className = 'phone-card-name';
-        identity.textContent = contact.name;
-        const level = document.createElement('div');
-        level.className = 'phone-contact-level';
-        level.textContent = `${contact.levelLabel} · ${Math.round(contact.score)}`;
-        identity.appendChild(level);
-        title.replaceWith(identity);
-
-        const bar = document.createElement('div');
-        bar.className = 'phone-contact-score';
-        bar.setAttribute('role', 'progressbar');
-        bar.setAttribute('aria-valuenow', String(contact.score));
-        const fill = document.createElement('span');
-        fill.style.width = `${Math.round(contact.scoreFraction * 100)}%`;
-        bar.appendChild(fill);
-        card.el.appendChild(bar);
-
-        const actions = document.createElement('div');
-        actions.className = 'phone-contact-actions';
-        const invite = document.createElement('button');
-        invite.textContent = 'Invite';
-        invite.disabled = !contact.inviteEnabled;
-        invite.title = contact.inviteDisabledReason ?? '';
-        invite.addEventListener('click', () => this.onPhoneContactInvite?.(contact.npcId));
-        actions.appendChild(invite);
-        const visit = document.createElement('button');
-        visit.textContent = 'Visit';
-        visit.disabled = !contact.visitEnabled;
-        visit.title = contact.visitDisabledReason ?? '';
-        visit.addEventListener('click', () => this.onPhoneContactVisit?.(contact.npcId));
-        actions.appendChild(visit);
-        for (const channel of ['text', 'call'] as const) {
-          const view = contact[channel];
-          const button = document.createElement('button');
-          button.textContent = view.active ? `Cancel ${channel}` : channel === 'text' ? 'Text' : 'Call';
-          button.disabled = !view.enabled && !view.active;
-          button.title = view.disabledReason ?? '';
-          button.addEventListener('click', () => view.active
-            ? this.onPhoneContactCancel?.()
-            : this.onPhoneContactAction?.(contact.npcId, channel));
-          actions.appendChild(button);
-        }
-        card.el.appendChild(actions);
-        const reason = document.createElement('div');
-        reason.className = 'phone-contact-reason';
-        reason.textContent = contact.inviteDisabledReason
-          ?? contact.text.disabledReason
-          ?? contact.call.disabledReason
-          ?? '';
-        card.el.appendChild(reason);
-        this.phoneBody.appendChild(card.el);
-      }
-      return;
-    }
-
-    if (args.tab === 'rentals') {
-      if (args.rentals.length === 0) {
-        this.phoneBody.appendChild(phoneEmpty('No rentals listed yet.'));
-        return;
-      }
-      for (const ad of args.rentals) {
-        const card = phoneCard(ad.title || 'Untitled listing');
-        if (ad.priceLabel !== null) {
-          const price = document.createElement('span');
-          price.className = 'phone-card-pay';
-          price.textContent = ad.priceLabel;
-          card.head.appendChild(price);
-        }
-        if (ad.image) {
-          const img = document.createElement('img');
-          img.className = 'phone-rental-img';
-          img.alt = '';
-          img.src = publicUrl(ad.image);
-          card.el.appendChild(img);
-        }
-        // m² is shown on EVERY ad; the not-available chip / current flag sits beside it.
-        const meta = document.createElement('div');
-        meta.className = 'phone-meta phone-rental-meta';
-        const area = document.createElement('span');
-        area.className = 'phone-rental-area';
-        area.textContent = ad.areaLabel;
-        meta.appendChild(area);
-        const chip = document.createElement('span');
-        chip.className = 'phone-pending';
-        chip.textContent = ad.isCurrentHome ? 'Current' : ad.statusLabel;
-        meta.appendChild(chip);
-        card.el.appendChild(meta);
-        if (ad.text) {
-          const text = document.createElement('div');
-          text.className = 'phone-meta';
-          text.textContent = ad.text;
-          card.el.appendChild(text);
-        }
-        if (ad.pendingHere) {
-          // R4: this ad is the destination of the pending move — the Rent button is replaced by
-          // the sim-time countdown ("Moving in Xh...") and a Cancel control. Cancelling applies
-          // nothing beyond clearing the pending move (side_effect_rule); completion — never this
-          // card — is what switches maps.
-          const row = document.createElement('div');
-          row.className = 'phone-meta phone-rental-meta';
-          const label = document.createElement('span');
-          label.className = 'phone-pending phone-rental-countdown';
-          label.textContent = ad.pendingLabel ?? '';
-          row.appendChild(label);
-          const cancel = document.createElement('button');
-          cancel.className = 'apply phone-rental-cancel';
-          cancel.textContent = 'Cancel move';
-          cancel.addEventListener('click', () => this.onPhoneMoveCancelRequested?.(ad.mapId));
-          row.appendChild(cancel);
-          card.el.appendChild(row);
-        } else {
-          const rent = document.createElement('button');
-          rent.className = 'apply';
-          rent.textContent = 'Rent';
-          // R4: enabled per the view-model's gating (available AND not current AND no pending
-          // move) — the pure decision lives in game/phone.ts's rentalCardViews, never here.
-          rent.disabled = !ad.rentEnabled;
-          if (rent.disabled && args.rentDisabledTitle) rent.title = args.rentDisabledTitle;
-          rent.addEventListener('click', () => this.onPhoneRentRequested?.(ad.mapId));
-          card.el.appendChild(rent);
-        }
-        this.phoneBody.appendChild(card.el);
-      }
-      return;
-    }
-
-    if (args.tab === 'credit') {
-      const score = document.createElement('div');
-      score.className = 'phone-credit-score';
-      score.textContent = String(args.creditScore);
-      this.phoneBody.appendChild(score);
-      const label = document.createElement('div');
-      label.className = 'phone-meta';
-      label.textContent = 'Current credit score';
-      this.phoneBody.appendChild(label);
-      if (args.creditHistory.length === 0) {
-        this.phoneBody.appendChild(phoneEmpty('No credit changes yet.'));
-      } else {
-        const history = document.createElement('ul');
-        history.className = 'phone-credit-trend';
-        for (const change of args.creditHistory) {
-          const item = document.createElement('li');
-          const day = document.createElement('span'); day.textContent = `D${change.day}`;
-          const reason = document.createElement('span'); reason.textContent = change.reason;
-          const delta = document.createElement('strong');
-          delta.className = change.delta >= 0 ? 'positive' : 'negative';
-          delta.textContent = `${change.delta >= 0 ? '+' : ''}${change.delta}`;
-          item.append(day, reason, delta); history.appendChild(item);
-        }
-        this.phoneBody.appendChild(history);
-      }
-      return;
-    }
-
-    if (args.tab === 'jobs') {
-      if (args.currentJob) {
-        const current = phoneCard(jobLevelTitle(args.currentJob.job, args.currentJob.levelIndex));
-        const badge = document.createElement('span');
-        badge.className = 'phone-pending';
-        badge.textContent = 'Current job';
-        current.head.appendChild(badge);
-        const details = document.createElement('div');
-        details.className = 'phone-meta';
-        const level = args.currentJob.level ?? jobLevelNumber(args.currentJob.job, args.currentJob.levelIndex);
-        details.textContent = `${formatHour(args.currentJob.job.hours.startHour)}–${formatHour(args.currentJob.job.hours.endHour)} · ${args.currencyName}${args.currentJob.job.payPerShift}/shift · Level ${level} · ${args.currentJob.skips} skip${args.currentJob.skips === 1 ? '' : 's'} so far`;
-        current.el.appendChild(details);
-        if (args.currentJob.nextPromotionRequirements?.length) {
-          const heading = document.createElement('div'); heading.className = 'phone-meta'; heading.textContent = 'Next promotion requirements';
-          current.el.appendChild(heading);
-          appendRequirements(current.el, args.currentJob.nextPromotionRequirements);
-        }
-        this.phoneBody.appendChild(current.el);
-      }
-      const search = document.createElement('button');
-      search.className = 'phone-search';
-      search.textContent = 'Refresh jobs';
-      search.addEventListener('click', () => this.onPhoneSearchJobs?.());
-      this.phoneBody.appendChild(search);
-      if (!args.searchedJobs) {
-        this.phoneBody.appendChild(phoneEmpty('Refresh to see jobs available this hour.'));
-      } else if (args.jobs.length === 0) {
-        this.phoneBody.appendChild(phoneEmpty('No jobs are available.'));
-      } else {
-        for (const listing of args.jobs) {
-          const card = phoneCard(jobLevelTitle(listing.job, 0));
-          const pay = document.createElement('span');
-          pay.className = 'phone-card-pay';
-          pay.textContent = `${args.currencyName}${jobLevelPay(listing.job, 0)}/shift`;
-          card.head.appendChild(pay);
-          const meta = document.createElement('div');
-          meta.className = 'phone-meta';
-          meta.textContent = `${formatHour(listing.job.hours.startHour)}–${formatHour(listing.job.hours.endHour)}`;
-          card.el.appendChild(meta);
-          appendRequirements(card.el, listing.requirements);
-          const apply = document.createElement('button');
-          apply.className = 'apply';
-          apply.textContent = 'Apply';
-          apply.disabled = !listing.requirementsMet;
-          apply.addEventListener('click', () => this.onPhoneJobApply?.(listing.job.id));
-          card.el.appendChild(apply);
-          this.phoneBody.appendChild(card.el);
-        }
-      }
-      return;
-    }
-
-    if (args.tab === 'bills') {
-      if (args.bills.length === 0) {
-        this.phoneBody.appendChild(phoneEmpty('No outstanding bills.'));
-        return;
-      }
-      const summary = document.createElement('div');
-      summary.className = 'phone-bills-summary';
-      const total = document.createElement('span');
-      total.textContent = `Total · §${args.billsTotal.toLocaleString()}`;
-      const payAll = document.createElement('button');
-      payAll.textContent = 'Pay all';
-      payAll.addEventListener('click', () => this.onPhoneBillsPayAll?.());
-      summary.append(total, payAll);
-      this.phoneBody.appendChild(summary);
-      for (const bill of args.bills) {
-        const card = phoneCard(bill.name);
-        const amount = document.createElement('span');
-        amount.className = 'phone-card-pay';
-        amount.textContent = `§${bill.amount.toLocaleString()}`;
-        card.head.appendChild(amount);
-        const pay = document.createElement('button');
-        pay.className = 'phone-bill-pay';
-        pay.textContent = 'Pay';
-        pay.addEventListener('click', () => this.onPhoneBillPay?.(bill.key));
-        card.el.appendChild(pay);
-        this.phoneBody.appendChild(card.el);
-      }
-      return;
-    }
-
-    if (args.visas.length === 0) {
-      this.phoneBody.appendChild(phoneEmpty('No statuses accept applications.'));
-      return;
-    }
-    for (const listing of args.visas) {
-      const card = phoneCard(listing.visa.name);
-      if (args.pending?.statusId === listing.visa.id) {
-        const pending = document.createElement('span');
-        pending.className = 'phone-pending';
-        pending.textContent = `Pending · ${args.pending.daysRemaining}d`;
-        card.head.appendChild(pending);
-      }
-      const meta = document.createElement('div');
-      meta.className = 'phone-meta';
-      const duration = listing.visa.durationDays === null ? 'Permanent status' : `${listing.visa.durationDays} day status`;
-      const wait = listing.visa.applicationDays ?? 0;
-      meta.textContent = `${duration} · Decision in ${wait}d`;
-      card.el.appendChild(meta);
-      appendRequirements(card.el, listing.requirements);
-      const apply = document.createElement('button');
-      apply.className = 'apply';
-      apply.textContent = args.pending?.statusId === listing.visa.id ? 'Pending' : 'Apply';
-      apply.disabled = !listing.requirementsMet || args.pending !== null;
-      apply.addEventListener('click', () => this.onPhoneVisaApply?.(listing.visa.id));
-      card.el.appendChild(apply);
-      this.phoneBody.appendChild(card.el);
-    }
+  renderPhone(view: PhoneViewData): void {
+    this.phoneContext.textContent = view.currentStatusName;
+    this.phoneView.render(view);
   }
 
   // ================================================================ Buy/Sell mode (§7.6)
@@ -1733,71 +958,6 @@ export class Hud {
 
   /** One catalog card's view-model — pure data the caller (main.ts/BuyModeController) computes
    *  from game/buymode.ts's pure catalog helpers; ui.ts only renders it. */
-  private showSaveConfirm(message: string, confirmLabel: string, action: () => void): void {
-    this.phoneBody.querySelector('.save-confirm')?.remove();
-    const dialog = document.createElement('div');
-    dialog.className = 'save-confirm'; dialog.setAttribute('role', 'alertdialog'); dialog.setAttribute('aria-label', message);
-    const text = document.createElement('div'); text.textContent = message;
-    const actions = document.createElement('div'); actions.className = 'save-confirm-actions';
-    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel';
-    const confirm = document.createElement('button'); confirm.type = 'button'; confirm.textContent = confirmLabel;
-    cancel.addEventListener('click', () => dialog.remove());
-    confirm.addEventListener('click', () => { dialog.remove(); action(); });
-    actions.append(cancel, confirm); dialog.append(text, actions); this.phoneBody.appendChild(dialog); confirm.focus();
-  }
-
-  private renderSaveSlots(cards: SlotCardView[], currencyName: string): void {
-    for (const view of cards) {
-      const card = phoneCard(view.name); card.el.dataset.slotId = view.slotId;
-      const oldName = card.head.querySelector('.phone-card-name')!;
-      const name = document.createElement('button'); name.type = 'button'; name.className = 'phone-card-name save-slot-name';
-      name.textContent = view.name; name.disabled = renameDecision(view) === 'blocked'; name.title = name.disabled ? '' : 'Rename save';
-      name.addEventListener('click', () => {
-        const renamed = window.prompt('Save name', view.name);
-        if (renamed !== null && renamed.trim() && renamed.trim() !== view.name) this.onPhoneRenameSaveRequested?.(view.slotId, renamed.trim());
-      });
-      oldName.replaceWith(name);
-      const state = document.createElement('span'); state.className = 'save-slot-state'; state.textContent = view.kind === 'autosave' ? 'Autosave' : view.status;
-      card.head.appendChild(state);
-      const meta = document.createElement('div'); meta.className = 'phone-meta save-slot-meta';
-      for (const label of [view.savedAtLabel, `Map: ${view.mapName}`, `Funds: ${view.funds === null ? '—' : `${currencyName}${view.funds.toLocaleString()}`}`, `Played: ${view.gameClockLabel}`]) {
-        const item = document.createElement('span'); item.textContent = label; meta.appendChild(item);
-      }
-      card.el.appendChild(meta);
-      const actions = document.createElement('div'); actions.className = 'save-slot-actions';
-      const addAction = (label: string, enabled: boolean, run: () => void) => {
-        const button = document.createElement('button'); button.type = 'button'; button.textContent = label; button.disabled = !enabled;
-        button.addEventListener('click', run); actions.appendChild(button);
-      };
-      const overwrite = overwriteDecision(view);
-      addAction('Save here', overwrite !== 'blocked', () => overwrite === 'confirm'
-        ? this.showSaveConfirm(`Overwrite “${view.name}”?`, 'Overwrite', () => this.onPhoneSaveRequested?.(view.slotId, view.name))
-        : this.onPhoneSaveRequested?.(view.slotId, view.name));
-      addAction('Load', loadDecision(view, true) !== 'blocked', () => this.showSaveConfirm('Load this save and discard the current run?', 'Load', () => this.onPhoneLoadRequested?.(view.slotId)));
-      addAction('Delete', deleteDecision(view) !== 'blocked', () => this.showSaveConfirm(`Delete “${view.name}”?`, 'Delete', () => this.onPhoneDeleteSaveRequested?.(view.slotId)));
-      addAction('Export', view.status === 'ok', () => this.onPhoneExportSaveRequested?.(view.slotId));
-      card.el.appendChild(actions); this.phoneBody.appendChild(card.el);
-    }
-
-    const manualCards = cards.filter((card) => card.kind === 'manual');
-    if (manualCards.length === 0) return;
-    const row = document.createElement('div'); row.className = 'save-import-row';
-    const select = document.createElement('select'); select.setAttribute('aria-label', 'Import target slot');
-    for (const card of manualCards) { const option = document.createElement('option'); option.value = card.slotId; option.textContent = card.name; select.appendChild(option); }
-    const label = document.createElement('label'); label.textContent = 'Import file';
-    const input = document.createElement('input'); input.type = 'file'; input.accept = 'application/json,.json';
-    input.addEventListener('change', () => {
-      const file = input.files?.[0]; if (!file) return;
-      void file.text().then((json) => {
-        const target = manualCards.find((card) => card.slotId === select.value)!;
-        const proceed = () => this.onPhoneImportSaveRequested?.(target.slotId, json);
-        if (target.status === 'empty') proceed();
-        else this.showSaveConfirm(`Replace “${target.name}” with the imported save?`, 'Import', proceed);
-      });
-    });
-    label.appendChild(input); row.append(select, label); this.phoneBody.appendChild(row);
-  }
-
   renderCatalog(
     categories: { id: string; label: string }[],
     activeCategory: string,
@@ -1909,45 +1069,23 @@ function fallbackTile(color: string, initials: string): HTMLElement {
   return el;
 }
 
-function makeEmptyRow(text: string): HTMLElement {
+function textEl(className: string, text: string): HTMLElement {
   const el = document.createElement('div');
-  el.className = 'quest-empty';
+  el.className = className;
   el.textContent = text;
   return el;
 }
 
-function phoneEmpty(text: string): HTMLElement {
-  const el = document.createElement('div');
-  el.className = 'phone-empty';
-  el.textContent = text;
-  return el;
-}
-
-function phoneCard(name: string): { el: HTMLElement; head: HTMLElement } {
-  const el = document.createElement('div');
-  el.className = 'phone-card';
-  const head = document.createElement('div');
-  head.className = 'phone-card-head';
-  const title = document.createElement('span');
-  title.className = 'phone-card-name';
-  title.textContent = name;
-  head.appendChild(title);
-  el.appendChild(head);
-  return { el, head };
-}
-
-function appendRequirements(parent: HTMLElement, requirements: RequirementView[]) {
-  for (const requirement of requirements) {
-    const row = document.createElement('div');
-    row.className = `phone-requirement${requirement.met ? ' met' : ''}`;
-    row.textContent = `${requirement.met ? '✓' : '✕'} ${requirement.text}`;
-    parent.appendChild(row);
+function questRow(quest: QuestLogEntry): HTMLElement {
+  const item = textEl('quest-item', '');
+  item.append(textEl('qname', quest.name), textEl('qdesc', quest.description));
+  if (quest.hint) item.append(textEl('qhint', quest.hint));
+  if (quest.progress !== undefined && quest.progress > 0 && quest.progress < 1) {
+    const track = textEl('qprogress', '');
+    const fill = document.createElement('span');
+    fill.style.width = `${Math.round(quest.progress * 100)}%`;
+    track.append(fill);
+    item.append(track);
   }
-}
-
-function formatHour(hour: number): string {
-  const normalized = ((Math.floor(hour) % 24) + 24) % 24;
-  const suffix = normalized >= 12 ? 'PM' : 'AM';
-  const display = normalized % 12 || 12;
-  return `${display} ${suffix}`;
+  return item;
 }

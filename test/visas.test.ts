@@ -111,14 +111,29 @@ console.log('visas.test — pending application resolution');
   check('permanent_resident has no expiry', m.expiresAtDay === null);
 }
 
-console.log('visas.test — pending application cannot rescue an expired current status');
+console.log('visas.test — maintained status: a pending application outlives the old status');
 {
-  const m = new VisaMachine(visas, 'visitor', 1); // expires day 16; PR would resolve day 31
+  const m = new VisaMachine(visas, 'visitor', 1); // expires day 16; PR resolves day 31
   check('application starts while visitor status is valid', m.apply('permanent_resident', 1) === true);
+  check('not maintained while the status itself is still valid', !m.isMaintained(10));
   for (let d = 2; d <= 16; d++) m.tick(d);
-  check('current status expiry wins before pending resolution', m.gameOver === true && m.statusId === 'visitor');
-  m.tick(31);
-  check('pending application never resolves after terminal game over', m.statusId === 'visitor');
+  check('expiry waits for the decision', !m.gameOver && m.statusId === 'visitor' && m.isMaintained(16));
+  for (let d = 17; d <= 31; d++) m.tick(d);
+  check('the decision grants the new status', m.statusId === 'permanent_resident' && !m.gameOver);
+}
+
+console.log('visas.test — grantVisaIfBetter never makes things worse');
+{
+  const ranked = { visas: visas.visas.map((v) => ({ ...v, rank: v.id === 'permanent_resident' ? 5 : v.id === 'lmia' ? 2 : 0 })) };
+  const pr = new VisaMachine(ranked, 'permanent_resident', 1);
+  check('a sponsoring job cannot downgrade a permanent resident', !pr.grantVisaIfBetter('lmia', 2) && pr.statusId === 'permanent_resident');
+  const visitor = new VisaMachine(ranked, 'visitor', 1);
+  check('a higher rank is applied', visitor.grantVisaIfBetter('lmia', 2) && visitor.statusId === 'lmia');
+  const expiry = visitor.expiresAtDay;
+  check('the same status on the same day does not extend anything', !visitor.grantVisaIfBetter('lmia', 2) && visitor.expiresAtDay === expiry);
+  check('a later re-grant extends it', visitor.grantVisaIfBetter('lmia', 5) && visitor.expiresAtDay === expiry! + 3);
+  visitor.startGrace(6);
+  check('during grace even a lower rank is better than leaving', visitor.grantVisaIfBetter('visitor', 6) && !visitor.inGrace());
 }
 
 console.log('visas.test — apply() edge cases');

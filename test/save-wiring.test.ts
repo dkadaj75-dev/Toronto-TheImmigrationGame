@@ -21,6 +21,9 @@ import { VisitLifecycle, type NpcsData } from '../game/npc';
 import { VisitAwayTracker } from '../game/visit';
 import { PendingMoveTracker } from '../game/rental';
 import { applyEnvelope, assembleEnvelope, SaveRegistry } from '../game/save';
+import { LifeStats } from '../game/lifestats';
+import { RandomEventScheduler } from '../game/randomevents';
+import { ProgressTracker } from '../game/progress';
 import { homeMapIdFromEnvelope, registerRuntimeSaveSystems, SAVE_SYSTEM_IDS } from '../game/savewiring';
 
 let failures = 0;
@@ -61,6 +64,9 @@ function makeRuntime() {
   const visitAway = new VisitAwayTracker();
   const pendingMove = new PendingMoveTracker();
   const eventFiring = new EventFiringRegistry();
+  const lifeStats = new LifeStats();
+  const randomEvents = new RandomEventScheduler(() => undefined);
+  const progress = new ProgressTracker(undefined);
   let simClockSeconds = 0;
   let homeMap = 'condo';
   registerRuntimeSaveSystems(registry, {
@@ -70,7 +76,7 @@ function makeRuntime() {
       setSimClockSeconds: (value) => { simClockSeconds = value; },
     },
     quests, visa, work, finance, hydro, buyMode, assetStates, garbage, food, accidents,
-    social, npcVisit, visitAway, pendingMove, eventFiring,
+    social, npcVisit, visitAway, pendingMove, eventFiring, lifeStats, randomEvents, progress,
     homeMap: {
       getMapId: () => homeMap,
       setMapId: (mapId) => { homeMap = mapId; },
@@ -78,7 +84,7 @@ function makeRuntime() {
   });
   return {
     registry, stats, quests, visa, work, finance, hydro, buyMode, assetStates, garbage,
-    food, accidents, social, npcVisit, visitAway, pendingMove, eventFiring,
+    food, accidents, social, npcVisit, visitAway, pendingMove, eventFiring, lifeStats, randomEvents, progress,
     getClock: () => simClockSeconds,
     setClock: (value: number) => { simClockSeconds = value; },
     getHome: () => homeMap,
@@ -92,6 +98,7 @@ source.stats.needs.set(source.stats.needDefs[0].id, 17);
 source.stats.skills.set(source.stats.skillDefs[0].id, 4.25);
 if (source.stats.personalityDefs[0]) source.stats.personality.set(source.stats.personalityDefs[0].id, 8);
 source.quests.funds = 1234;
+source.lifeStats.add('action.cook', 3);
 source.quests.vars.homeMap = 'apartment';
 source.visa.grantVisa(data.visas.visas.at(-1)?.id ?? data.visas.visas[0].id, 3);
 const job: JobDef = { id: 'saved-job', name: 'Saved Job', hours: { startHour: 9, endHour: 17 }, payPerShift: 100, maxSkips: 2 };
@@ -123,6 +130,7 @@ const applied = applyEnvelope(target.registry, envelope);
 check('all inventory systems are registered', Object.values(SAVE_SYSTEM_IDS).every((id) => target.registry.has(id)));
 check('round-trip applies cleanly', applied.ok && applied.warnings.length === 0, applied.ok ? applied.warnings.join('; ') : applied.reason);
 check('stats round-trip', target.stats.needs.get(target.stats.needDefs[0].id) === 17 && target.stats.skills.get(target.stats.skillDefs[0].id) === 4.25);
+check('life counters round-trip', target.lifeStats.get('action.cook') === 3);
 check('quests/funds round-trip under metadata id', target.quests.funds === 1234 && envelope.systems[SAVE_SYSTEM_IDS.quests] !== undefined);
 check('work schedule/attendance cursor state round-trips', target.work.isAtWork && target.work.activeShift?.returnPoint.pos[1] === 2);
 check('finance + hydro round-trip', target.finance.outstanding[0]?.amount === 222 && target.hydro.accruedCharge === 7.5);
