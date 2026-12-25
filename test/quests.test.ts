@@ -1,7 +1,7 @@
 // quests.test.ts — headless tests for the quest condition evaluator + QuestRunner lifecycle.
 // Run: npx tsx test/quests.test.ts
 
-import { evaluate, QuestRunner, type EvalContext } from '../game/quests';
+import { evaluate, QuestRunner, sideQuestSlots, type EvalContext } from '../game/quests';
 import { applyForJob } from '../game/phone';
 import { actionCost, canAffordActionCost } from '../game/actioncost';
 import type { Condition, JobsData, QuestDef, QuestsData, SimStateData } from '../game/data';
@@ -328,6 +328,44 @@ console.log('quests.test — grantContact reward seam');
   runner.onGrantContact = (npcId) => granted.push(npcId);
   runner.applyReward({ type: 'grantContact', npc: 'amara' });
   check('grantContact delegates to the runtime phone book owner', granted[0] === 'amara');
+}
+
+console.log('quests.test — side quests arrive one at a time');
+{
+  const met = { var: 'time.day', gte: 1 } as const, never = { var: 'funds', gte: 1e9 } as const;
+  const quest = (id: string, extra: Partial<QuestDef> = {}): QuestDef => makeQuest({ id, trigger: met, completion: never, rewards: [], ...extra });
+  const pace = { hold: false, slots: 2, gapHours: 5, nowHour: 10 };
+  const make = () => {
+    const runner = new QuestRunner({ quests: [quest('a'), quest('b'), quest('c'), quest('story', { main: true })] }, simState, 0);
+    runner.pacing = () => pace;
+    return runner;
+  };
+  const active = (runner: QuestRunner) => Object.entries(runner.quests).filter(([, state]) => state === 'active').map(([id]) => id).sort().join();
+  const tick = (runner: QuestRunner) => runner.tick({}, {}, { hour: 9, day: 1 });
+
+  const runner = make();
+  pace.hold = true; tick(runner);
+  check('the main story starts even while side quests are held', active(runner) === 'story');
+  pace.hold = false; tick(runner); tick(runner);
+  check('then one side quest, not all of them', active(runner) === 'a,story');
+  pace.nowHour = 14; tick(runner);
+  check('the next one waits for the gap', active(runner) === 'a,story');
+  pace.nowHour = 15; tick(runner);
+  const resumed = make(); resumed.restore(JSON.parse(JSON.stringify(runner.serialize())));
+  check('and comes after it', active(runner) === 'a,b,story');
+  pace.nowHour = 40; tick(runner);
+  check('never more than the open slots', active(runner) === 'a,b,story');
+  pace.nowHour = 16; pace.slots = 3; tick(resumed);
+  check('the gap survives a save', active(resumed) === 'a,b,story');
+
+  const announced: string[] = [], done: string[] = [];
+  const early = new QuestRunner({ quests: [quest('early', { completion: met }), quest('late')] }, simState, 0);
+  early.pacing = () => ({ hold: false, slots: 1, gapHours: 5, nowHour: 0 });
+  early.onQuestStarted = (q) => announced.push(q.id);
+  early.onQuestCompleted = (q) => done.push(q.id);
+  tick(early);
+  check('something already done is paid without being announced, and takes no slot', done.join() === 'early' && announced.join() === 'late');
+  check('slots grow with the days, up to the limit', [1, 4, 5, 9, 99].map((day) => sideQuestSlots(day, { slots: 1, daysPerExtraSlot: 4, maxSlots: 4 })).join() === '1,1,2,3,4');
 }
 
 console.log('quests.test — action-cost affordability');

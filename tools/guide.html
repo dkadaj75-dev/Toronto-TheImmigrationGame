@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Condo Life — First Steps</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #141a28; color: #dfe6f2; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center;
+    padding: 10px 14px; background: #0f1420ee; backdrop-filter: blur(6px); border-bottom: 1px solid #26304a; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header .grow { flex: 1; }
+  button { border: 0; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; background: #2c3a58; color: #dfe6f2; }
+  button.primary { background: #3d6fd2; color: #fff; }
+  button.danger { background: #7a3040; }
+  button.mini { padding: 4px 9px; font-size: 11px; }
+  button:disabled { opacity: .45; cursor: default; }
+  #status { font-size: 12px; color: #8fa3c8; min-width: 160px; text-align: right; }
+  #status.ok { color: #7fd98a; } #status.err { color: #e58a8a; }
+  #layout { display: grid; grid-template-columns: 250px 1fr; height: calc(100vh - 53px); }
+  #sidebar { border-right: 1px solid #26304a; overflow-y: auto; padding: 8px; }
+  .event-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+    background: transparent; padding: 7px 8px; border-radius: 8px; font-size: 13px; }
+  .event-item:hover { background: #1c2436; }
+  .event-item.active { background: rgba(90,120,190,.28); }
+  .event-item .badge { margin-left: auto; font-size: 10px; color: #8fa3c8; background: #1c2436; border-radius: 999px; padding: 2px 7px; }
+  #editor { overflow-y: auto; padding: 16px; }
+  #editor .empty { color: #5f6f93; padding: 40px; text-align: center; }
+  .card { background: #1a2133; border: 1px solid #26304a; border-radius: 12px; padding: 14px; margin-bottom: 14px; max-width: 760px; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #93a3c0; }
+  .hint { color: #8fa3c8; font-size: 12px; margin: 0 0 12px; }
+  .frow { display: grid; grid-template-columns: 190px 1fr; gap: 10px; align-items: center; padding: 5px 0; }
+  .frow label { font-size: 13px; }
+  input, select { width: 100%; background: #10182a; border: 1px solid #2c3a58; color: #dfe6f2; border-radius: 6px; padding: 6px 8px; font-size: 13px; }
+  .effect { border: 1px solid #2c3a58; border-radius: 10px; padding: 10px; margin: 8px 0; background: #10182a; }
+  .effect-head { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .effect-head select { max-width: 220px; }
+  .effect-head .order { margin-left: auto; display: flex; gap: 6px; }
+  .effect-fields { display: grid; grid-template-columns: 150px 1fr; gap: 8px 10px; align-items: center; }
+  .warn { color: #e0a44a; font-size: 12px; margin-top: 8px; }
+  .trigger-list { font-size: 12px; color: #8fa3c8; }
+  .trigger-list code { color: #b9d2ff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>👣 First Steps</h1>
+  <span class="grow"></span>
+  <button id="newStep">+ New step</button>
+  <button id="save" class="primary" disabled>Save changes</button>
+  <span id="status">loading…</span>
+</header>
+<div id="layout">
+  <nav id="sidebar"></nav>
+  <div id="editor"><div class="empty">Pick something on the left</div></div>
+</div>
+
+<script src="/tools/condition-builder.js"></script>
+<script src="/tools/fields.js"></script>
+<script>
+// First Steps editor: data/guide.json (runtime: game/guide.ts), plus how fast side quests arrive
+// (data/tuning.json → quests.side). Plain inline script exposed as window.GuideEditor.
+window.GuideEditor = (() => {
+'use strict';
+const API = '/api/data/';
+const state = { guide: null, tuning: null, refs: {}, selected: 'welcome', dirty: new Set() };
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children); return node; };
+const setStatus = (text, cls = '') => { $('status').textContent = text; $('status').className = cls; };
+function markDirty(file = 'guide.json') { state.dirty.add(file); $('save').disabled = false; setStatus('unsaved changes'); }
+
+const HUD_PARTS = [
+  ['needs-panel', 'Needs'], ['skills-panel', 'Skills'], ['quest-panel', 'Quest log'], ['goal-chip', 'Goal button (small screens)'],
+  ['phone-button', 'Phone'], ['visa-chip', 'Visa'], ['funds-chip', 'Money'], ['buy-button', 'Buy button'], ['wall-cut-button', 'Cut walls'],
+  ['time-bar', 'Clock and speed'], ['system-menu-button', 'Menu'], ['fullscreen-button', 'Full screen'],
+];
+const steps = () => state.guide.steps;
+const current = () => steps().find((step) => step.id === state.selected);
+const builder = window.ConditionBuilder.create({
+  data: () => state.refs, onValueChange: () => markDirty(), onStructuralChange: () => { markDirty(); renderEditor(); },
+});
+const normalize = (value) => window.PathNorm?.publicUrl(value) ?? value;
+
+const STEP_FIELDS = [
+  { key: 'title', label: 'Title', type: 'text', keep: true },
+  { key: 'text', label: 'How', type: 'area', rows: 3, keep: true, hint: '{Tap} / {tap} reads “click” on a computer, {zoom} reads “pinch” or “scroll”.' },
+  { key: 'praise', label: 'When done', type: 'area', rows: 2, hint: 'Shown for a moment before the next step.' },
+  { key: 'done', label: 'Done when', type: 'cond', required: true, builder: () => builder },
+  { key: 'assets', label: 'Arrow over', type: 'ids', options: () => (state.refs.assets?.assets ?? []).map((asset) => [asset.id, asset.name]), hint: 'The nearest of these objects gets the arrow.' },
+  { key: 'ui', label: 'Button that pulses', type: 'select', options: () => [['', '(none)'], ...HUD_PARTS] },
+];
+const WELCOME_FIELDS = [
+  { key: 'title', label: 'Title', type: 'text', keep: true }, { key: 'body', label: 'Text', type: 'area', rows: 6, keep: true },
+  { key: 'icon', label: 'Picture', type: 'text', placeholder: 'icons/kit/boxes.png', normalize },
+  { key: 'startLabel', label: 'Start button', type: 'text', keep: true }, { key: 'skipLabel', label: 'Skip button', type: 'text', keep: true },
+];
+const PACE_FIELDS = [
+  { key: 'slots', label: 'Side quests at first', type: 'number', min: 0, step: 1 },
+  { key: 'daysPerExtraSlot', label: 'One more every … days', type: 'number', min: 0, step: 1 },
+  { key: 'maxSlots', label: 'Never more than', type: 'number', min: 0, step: 1 },
+  { key: 'gapHours', label: 'Hours between two', type: 'number', min: 0, step: 1 },
+];
+
+function renderSidebar() {
+  const nav = $('sidebar'); nav.replaceChildren();
+  const item = (id, label, badge) => {
+    const button = el('button', { className: `event-item${state.selected === id ? ' active' : ''}`, onclick: () => select(id) }, label);
+    button.dataset.entry = id;
+    if (badge) button.append(el('span', { className: 'badge', textContent: badge }));
+    nav.append(button);
+  };
+  item('welcome', 'Welcome card');
+  nav.append(el('div', { className: 'hint', textContent: `Steps (${steps().length})` }));
+  steps().forEach((step, index) => item(step.id, step.title || step.id, String(index + 1)));
+  nav.append(el('div', { className: 'hint', textContent: 'Around it' }));
+  item('screen', 'What is on screen when'); item('pace', 'How fast quests arrive');
+}
+function select(id) { state.selected = id; renderAll(); }
+
+const card = (title, hint, ...children) => el('div', { className: 'card' }, el('h2', { textContent: title }), el('div', { className: 'hint', textContent: hint }), ...children);
+const form = (obj, fields, path, file) => window.FieldKit.form(obj, fields, { path, onChange: () => { markDirty(file); renderSidebar(); }, onStructural: renderEditor });
+
+/** Which step first shows each HUD part. "Always" = not listed, "after the tour" = listed without a step. */
+function renderScreen() {
+  const rows = HUD_PARTS.map(([ui, label]) => {
+    const entry = (state.guide.reveal ??= []).find((other) => other.ui === ui);
+    const choice = el('select', {}, ...[['*', 'always'], ...steps().map((step, index) => [step.id, `from step ${index + 1}: ${step.title}`]), ['', 'after the tour']].map(([value, text]) => el('option', { value, textContent: text })));
+    choice.dataset.path = `reveal.${ui}`;
+    choice.value = !entry ? '*' : entry.step ?? '';
+    choice.addEventListener('change', () => {
+      const others = state.guide.reveal.filter((other) => other.ui !== ui);
+      state.guide.reveal = choice.value === '*' ? others : [...others, { ui, ...(choice.value ? { step: choice.value } : {}) }];
+      markDirty();
+    });
+    return el('div', { className: 'frow' }, el('label', { textContent: label }), choice);
+  });
+  const quiet = form(state.guide, [{ key: 'quiet', label: 'Silent during the tour', type: 'ids', options: () => Object.keys(state.refs.notifications?.events ?? {}).map((id) => [id, id]) }], 'guide');
+  return card('What is on screen when', 'New players see one thing at a time. Everything appears when the tour ends or is skipped.', ...rows, quiet);
+}
+
+function renderEditor() {
+  const root = $('editor'); root.replaceChildren();
+  if (state.selected === 'welcome') { root.append(card('Welcome card', 'The one pop-up at the start of a new game.', form(state.guide.welcome, WELCOME_FIELDS, 'welcome'))); return; }
+  if (state.selected === 'screen') { root.append(renderScreen()); return; }
+  if (state.selected === 'pace') {
+    state.tuning.quests ??= {}; state.tuning.quests.side ??= {};
+    root.append(card('How fast quests arrive', 'The main story never waits. Side quests come one by one, after the tour.', form(state.tuning.quests.side, PACE_FIELDS, 'side', 'tuning.json')));
+    return;
+  }
+  const step = current();
+  if (!step) { root.append(el('div', { className: 'empty', textContent: 'Pick something on the left' })); return; }
+  const move = (by) => {
+    const at = steps().indexOf(step), to = at + by;
+    if (to < 0 || to >= steps().length) return;
+    [steps()[at], steps()[to]] = [steps()[to], steps()[at]]; markDirty(); renderSidebar();
+  };
+  const remove = () => {
+    if (!window.confirm(`Delete "${step.title}"?`)) return;
+    state.guide.steps = steps().filter((other) => other !== step);
+    for (const entry of state.guide.reveal ?? []) if (entry.step === step.id) delete entry.step;
+    state.selected = 'welcome'; markDirty(); renderAll();
+  };
+  root.append(card('Step', `id: ${step.id}`, form(step, STEP_FIELDS, 'step'), el('div', { style: 'display:flex;gap:8px;margin-top:12px' },
+    el('button', { textContent: 'Move up', onclick: () => move(-1) }), el('button', { textContent: 'Move down', onclick: () => move(1) }), el('button', { id: 'delete', className: 'danger', textContent: 'Delete', onclick: remove }))));
+}
+function renderAll() { renderSidebar(); renderEditor(); }
+
+$('newStep').addEventListener('click', () => {
+  const ids = new Set(steps().map((step) => step.id));
+  let n = steps().length + 1; while (ids.has(`step_${n}`)) n++;
+  steps().push({ id: `step_${n}`, title: 'New step', text: '{Tap} something.', done: { all: [] } });
+  markDirty(); select(`step_${n}`);
+});
+
+/** A step with no condition would be over before anybody could read it. */
+const problems = () => steps().filter((step) => !step.done || (step.done.all ?? step.done.any)?.length === 0).map((step) => step.title || step.id);
+
+async function load() {
+  setStatus('loading…');
+  try {
+    const get = async (file) => { const res = await fetch(API + file); if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`); return res.json(); };
+    const [guide, tuning, stats, simstate, quests, interactions, assets, npcs, notifications] = await Promise.all(['guide.json', 'tuning.json', 'stats.json', 'simstate.json', 'quests.json', 'interactions.json', 'assets.json', 'npcs.json', 'notifications.json'].map(get));
+    Object.assign(state, { guide, tuning, refs: { stats, simstate, quests, interactions, assets, npcs, notifications }, dirty: new Set() });
+    renderAll(); $('save').disabled = true; setStatus('loaded', 'ok');
+  } catch (error) { setStatus(String(error.message || error), 'err'); }
+}
+async function save() {
+  const missing = problems();
+  if (missing.length) { setStatus(`“${missing[0]}” needs at least one “done when” condition`, 'err'); return; }
+  setStatus('saving…');
+  try {
+    for (const file of [...state.dirty]) {
+      const body = JSON.stringify(file === 'tuning.json' ? state.tuning : state.guide, null, 2);
+      const res = await fetch(API + file, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body });
+      if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
+      state.dirty.delete(file);
+    }
+    $('save').disabled = true; setStatus('saved — starts with the next new game', 'ok');
+  } catch (error) { setStatus(String(error.message || error), 'err'); }
+}
+$('save').addEventListener('click', save);
+window.addEventListener('beforeunload', (event) => { if (state.dirty.size) event.preventDefault(); });
+load();
+return { state, load, save, select, problems };
+})();
+</script>
+<script src="/tools/pathnorm.js"></script>
+<script src="/tools/nav.js"></script>
+</body>
+</html>

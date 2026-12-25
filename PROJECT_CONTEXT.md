@@ -1099,3 +1099,12 @@ An asset can author MULTIPLE sit/lie locations; any character (player or NPC) cl
 - **Rings** (`game/actionmenu.ts`, `social.menu`): more than `flatUpTo` choices split into groups (Friendly, Funny, Romantic, Favours, Mean). `maxPerGroup` keeps the choices that needed the closest relationship, so weather talk makes room for gossip. Never more than five choices at once. The menu shows the level and score under the name.
 - **Content**: 13 new interactions, from "Introduce yourself" to "Cry together about rent" and "Say sorry (x14)" for people who dislike you.
 - **Editor**: Social → *Talk menu*, *Menu group*, *Offered*, and *shown as* for levels. Tests: `test/actionmenu.test.ts`.
+
+## 7.85 A gentle start — as-built (2026-12-25)
+
+- **One pop-up, then one thing at a time** (`data/guide.json`, `game/guide.ts` pure, `game/guideview.ts`; tool *First Steps*). Five steps: walk, eat, unpack, find a job, work a shift. Each step has a `done` condition in the quest namespace, an arrow over the nearest of `assets` or a pulsing HUD button (`ui`), and a word of praise. The camera glides to a target that is off screen. "Skip the tour" ends it at any time. Saves from before this feature skip it. `?dev` skips it too; `?dev&guide` plays it.
+- **The screen fills up as it becomes useful**: `reveal` lists HUD parts and the step that first shows them. `quiet` lists notifications that stay silent meanwhile.
+- **Quests no longer interrupt.** Quest started / finished / received are cards, not pausing pop-ups. The main story starts at once; side quests wait for the tour to end, then fill `tuning.quests.side.slots`, one more every `daysPerExtraSlot` days up to `maxSlots`, at least `gapHours` apart. A side quest that is already done when its turn comes is paid without being announced. In the log a quest shows its name and what to do; tapping it opens the story.
+- **Fewer bars**: `hideAt` on a need or skill hides its bar while it sits exactly at that value (Sobriety at 100, skills at their starting level).
+- **Slower trouble**: random events start `schedule.graceHours` (30) after the tour; no action can start a fire up to day `tuning.fire.safeDays`.
+- **Boxes** can be unpacked or thrown out, and are worth nothing (see §7.86). Tests: `test/guide.test.ts`, `test/quests.test.ts`, `test/tool-forms.test.mjs`.

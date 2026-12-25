@@ -493,6 +493,17 @@ export function isSelectableForSell(def: AssetDef): boolean {
   return def.category !== 'transient' && def.category !== 'door';
 }
 
+/** Selectable things can always be moved; these can also be turned into money. */
+export function isSellable(def: AssetDef): boolean {
+  return isSelectableForSell(def) && def.sellable !== false;
+}
+
+/** "Room +3": what owning it does to the Environment need. Empty when it does nothing. */
+export function roomEffect(def: Pick<AssetDef, 'environmentScore'>): string {
+  const score = def.environmentScore || 0;
+  return score === 0 ? '' : `Room ${score > 0 ? '+' : '−'}${Math.abs(score)}`;
+}
+
 // ==================================================================== buy/sell/move flows (pure)
 
 export type BuyFailReason = 'insufficient_funds' | 'invalid_placement';
@@ -517,7 +528,7 @@ export interface SellResult { ok: boolean; refund: number; }
 /** Refunds `def.sellPrice` and marks the instance removed (player addition → deleted outright;
  *  designer object → sold override). Caller applies the refund to `quests.funds`. */
 export function attemptSell(overlay: BuyOverlay, inst: EffectiveInstance, def: AssetDef): SellResult {
-  if (!isSelectableForSell(def)) return { ok: false, refund: 0 };
+  if (!isSellable(def)) return { ok: false, refund: 0 };
   if (inst.source === 'player') overlay.removeAddition(inst.key);
   else if (inst.designerIndex !== undefined) overlay.sellDesigner(inst.designerIndex);
   return { ok: true, refund: def.sellPrice };
@@ -1005,10 +1016,10 @@ export class BuyModeController {
     return true;
   }
 
-  /** "Sell" chip. Returns the refund (0 if the sell was rejected, e.g. a door/accident somehow
-   *  reached this path). Caller applies the refund to funds and refreshes the catalog. */
-  sellSelected(): number {
-    if (this.selection?.kind !== 'selected') return 0;
+  /** "Sell" chip. Returns the refund (0 is a valid price), or null when it cannot be sold. Caller
+   *  applies the refund to funds and refreshes the catalog. */
+  sellSelected(): number | null {
+    if (this.selection?.kind !== 'selected' || !isSellable(this.selection.def)) return null;
     const { inst, def } = this.selection;
     const refund = this.sellInstance(inst, def);
     this.selection = null;

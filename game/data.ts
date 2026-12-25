@@ -83,8 +83,9 @@ export interface TitleConfig {
   titleLayout?: ThemeLayoutItem;
 }
 
-export interface NeedDef { id: string; name: string; color: string; default: number; decayPerTick: number; autonomy: boolean; computed?: string; }
-export interface SkillDef { id: string; name: string; color: string; default: number; max: number; enabled?: boolean; }
+/** `hideAt`: the bar stays off the screen while the (rounded) value is exactly this, e.g. Sobriety at 100. */
+export interface NeedDef { id: string; name: string; color: string; default: number; decayPerTick: number; autonomy: boolean; computed?: string; hideAt?: number; }
+export interface SkillDef { id: string; name: string; color: string; default: number; max: number; enabled?: boolean; hideAt?: number; }
 /** ROADMAP_NEXT item 10: a new designer-editable stat family alongside needs/skills — static
  *  personality TRAITS (no decay, no gains; §2c's Tuning Editor add/remove pattern extends to this
  *  family the same way it already covers needs/skills). `color` is optional since the HUD has no
@@ -298,6 +299,9 @@ export interface AssetDef {
   facingDeg?: number;
   /** Whether the future Buy/Sell catalog offers this asset. Absent = true (§7.1). */
   buyable?: boolean;
+  /** false = nobody pays for it, and the repo man leaves it. It can still be moved, and an action in
+   *  `clearedBy` gets rid of it. Absent = true. */
+  sellable?: boolean;
   /** Catalog thumbnail (§7.6): image path under public/, same drop-in convention as `mesh`.
    *  Absent → the catalog renders a category-colored fallback tile with the asset's initials,
    *  never a broken image. See game/buymode.ts's `iconFallback`. */
@@ -1032,7 +1036,8 @@ export interface TuningData {
     rotateSpeedDegPerPx?: number; twistDeadzoneDeg?: number; twistSpeed?: number;
   };
   /** quest log HUD tuning (§3 quest system) — no magic numbers in game/quests.ts or ui.ts */
-  quests: { toastDurationSeconds: number; completedLogLimit: number };
+  /** `side` paces side quests (game/quests.ts); absent fields use DEFAULT_SIDE_QUESTS. */
+  quests: { toastDurationSeconds?: number; completedLogLimit: number; side?: Partial<import('./quests').SideQuestTuning> };
   /** PROJECT_CONTEXT.md §7.20 B3-6: which data/visas.json id the visa state machine starts on.
    *  Optional so pre-existing tuning fixtures/tests stay valid (same precedent as `interaction?`/
    *  `doors?` above); game/main.ts falls back to "visitor" when absent. */
@@ -1065,7 +1070,8 @@ export interface TuningData {
    *  whenever a fire spawns (initial risk roll OR spread — see game/accidents.ts's onFireSpawned
    *  hook) before control returns to autonomy — same shape/precedent as `bladderFailure.
    *  durationSeconds` below. game/main.ts falls back to 3 when absent. */
-  fire?: { burnSeconds: number; spreadRadius: number; panicSeconds?: number };
+  /** `safeDays`: no action starts a fire up to and including this game day. */
+  fire?: { burnSeconds: number; spreadRadius: number; panicSeconds?: number; safeDays?: number };
   /** Optional so pre-existing tuning fixtures/tests stay valid (same precedent as `fire?` above).
    *  ROADMAP_NEXT item 10 (garbage/tidying): autoTidyRadius (meters) = how close a non-full garbage
    *  can must be to the sim for the sim to walk over and deposit waste itself rather than dropping
@@ -1177,6 +1183,8 @@ export interface GameData {
   title?: TitleConfig;
   /** Achievements + endings (game/progress.ts). Optional: without it nothing can be earned. */
   progress?: import('./progress').ProgressData;
+  /** The opening, step by step (game/guide.ts). Optional: without it a new life starts unguided. */
+  guide?: import('./guide').GuideData;
 }
 
 /** Runtime-save policy only; authored data remains outside save envelopes. */
@@ -1219,6 +1227,7 @@ const FILES = {
   save: '/data/save.json',
   title: '/data/title.json',
   progress: '/data/progress.json',
+  guide: '/data/guide.json',
 } as const;
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -1280,7 +1289,7 @@ export async function loadAll(): Promise<GameData> {
     if (fallbackId === homeId) throw err;
     map = await fetchJson<MapData>(`/data/maps/${fallbackId}.json`);
   }
-  const [stats, interactions, assets, quests, visas, jobs, bills, finance, happiness, loading, notifications, behavior, theme, npcs, social, save, title, events, progress] = await Promise.all([
+  const [stats, interactions, assets, quests, visas, jobs, bills, finance, happiness, loading, notifications, behavior, theme, npcs, social, save, title, events, progress, guide] = await Promise.all([
     fetchJson<StatsData>(FILES.stats),
     fetchJson<InteractionsData>(FILES.interactions),
     fetchJson<AssetsData>(FILES.assets),
@@ -1300,8 +1309,9 @@ export async function loadAll(): Promise<GameData> {
     fetchOptionalJson<TitleConfig>(FILES.title),
     fetchOptionalJson<EventsData>(FILES.events),
     fetchOptionalJson<import('./progress').ProgressData>(FILES.progress),
+    fetchOptionalJson<import('./guide').GuideData>(FILES.guide),
   ]);
-  return { stats, interactions, assets, map, tuning, simstate, quests, visas, jobs, bills, finance, happiness, loading, notifications, behavior, theme, npcs, social, save, title, events, progress };
+  return { stats, interactions, assets, map, tuning, simstate, quests, visas, jobs, bills, finance, happiness, loading, notifications, behavior, theme, npcs, social, save, title, events, progress, guide };
 }
 
 async function fetchOptionalJson<T>(url: string): Promise<T | undefined> {

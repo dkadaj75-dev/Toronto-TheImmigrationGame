@@ -41,6 +41,7 @@ export class TouchCamera {
   private pointers = new Map<number, { x: number; y: number; button: number }>();
   private lastPinchDist = 0;
   private lastTwistAngleDeg = 0;
+  private glide: { x: number; z: number } | null = null;
 
   constructor(aspect: number, tuning: TuningData['camera'], map: MapData) {
     this.tuning = tuning;
@@ -117,6 +118,26 @@ export class TouchCamera {
   private pinchAngle(): number {
     const [a, b] = [...this.pointers.values()];
     return twoTouchAngleDeg(a.x, a.y, b.x, b.y);
+  }
+
+  /** Moves the view to look at a spot; any gesture of the player takes over at once. */
+  glideTo(x: number, z: number) { this.glide = { x, z }; }
+
+  /** True when the spot is comfortably on screen, clear of the HUD along the edges. */
+  sees(point: THREE.Vector3): boolean {
+    const { x, y } = point.clone().project(this.camera);
+    return Math.abs(x) < 0.8 && y > -0.6 && y < 0.55;
+  }
+
+  update(dt: number) {
+    if (!this.glide) return;
+    if (this.pointers.size) { this.glide = null; return; }
+    const ease = 1 - Math.exp(-dt * 3.5);
+    this.target.x += (this.glide.x - this.target.x) * ease;
+    this.target.z += (this.glide.z - this.target.z) * ease;
+    if (Math.hypot(this.glide.x - this.target.x, this.glide.z - this.target.z) < 0.02) this.glide = null;
+    this.clampAll();
+    this.apply();
   }
 
   private rotateBy(deltaDeg: number) {

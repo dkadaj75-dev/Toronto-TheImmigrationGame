@@ -5,7 +5,7 @@ import type { Runtime } from './runtime';
 import type { Hud } from './ui';
 import type { QuestRunner } from './quests';
 import { decideRepoSeizure, type FinanceState } from './bills';
-import { isSelectableForSell, type BuyModeController } from './buymode';
+import { isSellable, type BuyModeController } from './buymode';
 
 export interface DebtFlowDeps {
   hud: Hud;
@@ -28,7 +28,7 @@ export function createDebtFlow(rt: Runtime, deps: DebtFlowDeps) {
     const instances = new Map(buyMode.instances().map((instance) => [instance.key, instance]));
     const decision = decideRepoSeizure(quests.funds, [...instances.values()].flatMap((instance) => {
       const def = rt.asset(instance.asset);
-      return def && isSelectableForSell(def)
+      return def && isSellable(def)
         ? [{ key: instance.key, name: def.name, sellPrice: def.sellPrice, survivalImportance: def.survivalImportance }]
         : [];
     }));

@@ -24,6 +24,7 @@ export const SAVE_SYSTEM_IDS = {
   lifeStats: 'lifeStats',
   randomEvents: 'randomEvents',
   progress: 'progress',
+  guide: 'guide',
   homeMap: 'homeMap',
 } as const;
 
@@ -60,6 +61,7 @@ export interface RuntimeSaveSystems {
   lifeStats: Saveable;
   randomEvents: Saveable;
   progress: Saveable;
+  guide: Saveable;
   homeMap: HomeMapAccess;
 }
 
@@ -147,7 +149,8 @@ export function registerRuntimeSaveSystems(registry: SaveRegistry, systems: Runt
   const stats = createStatsSaveable(systems.stats);
   const clock = createClockSaveable(systems.clock);
   const homeMap = createHomeMapSaveable(systems.homeMap);
-  const entries: [RuntimeSystemId, Saveable, boolean][] = [
+  /** Third: the state to use when a save lacks this system. `true` = as it is on a fresh start. */
+  const entries: [RuntimeSystemId, Saveable, unknown][] = [
     [SAVE_SYSTEM_IDS.simStats, stats, true],
     [SAVE_SYSTEM_IDS.clock, clock, true],
     [SAVE_SYSTEM_IDS.quests, systems.quests, true],
@@ -168,6 +171,7 @@ export function registerRuntimeSaveSystems(registry: SaveRegistry, systems: Runt
     [SAVE_SYSTEM_IDS.lifeStats, systems.lifeStats, true],
     [SAVE_SYSTEM_IDS.randomEvents, systems.randomEvents, true],
     [SAVE_SYSTEM_IDS.progress, systems.progress, true],
+    [SAVE_SYSTEM_IDS.guide, systems.guide, { over: true }], // nobody mid-game needs the tour
     // The envelope map remains the fallback if this payload is missing/corrupt.
     [SAVE_SYSTEM_IDS.homeMap, homeMap, false],
   ];
@@ -175,7 +179,7 @@ export function registerRuntimeSaveSystems(registry: SaveRegistry, systems: Runt
     registry.registerSaveable(id, withDefaults ? {
       serialize: () => saveable.serialize(),
       restore: (payload) => saveable.restore(payload),
-      defaults: snapshotDefault(saveable),
+      defaults: withDefaults === true ? snapshotDefault(saveable) : withDefaults,
     } : saveable);
   }
 }

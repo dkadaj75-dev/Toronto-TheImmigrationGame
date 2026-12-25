@@ -725,6 +725,12 @@ function renderEditor() {
   buyableCb.checked = a.buyable !== false; // absent = true (§7.1)
   buyableCb.addEventListener('change', () => { if (buyableCb.checked) delete a.buyable; else a.buyable = false; markDirty(); });
   card1.appendChild(frow('buyable (offered in the Buy/Sell catalog)', buyableCb));
+  const sellableCb = document.createElement('input');
+  sellableCb.type = 'checkbox';
+  sellableCb.dataset.path = 'sellable';
+  sellableCb.checked = a.sellable !== false;
+  sellableCb.addEventListener('change', () => { if (sellableCb.checked) delete a.sellable; else a.sellable = false; markDirty(); });
+  card1.appendChild(frow('sellable (off = nobody pays for it; give it an action under “Got rid of by”)', sellableCb));
   const questGateCb = document.createElement('input');
   questGateCb.type = 'checkbox';
   questGateCb.dataset.path = 'requiresQuestUnlock';
@@ -1090,37 +1096,36 @@ function renderEditor() {
   root.appendChild(connections);
   root.appendChild(renderStatesCard(a));
 
-  // --- accidents (§7.3): transient-category assets get ONLY the clearedBy multi-select
-  // ("nothing special... beyond the clearedBy action multi-select" — spec verbatim); every
-  // other asset gets the risk-config section instead. Never both on the same asset.
-  if (a.category === 'transient') {
-    const cardCleared = document.createElement('div');
-    cardCleared.className = 'card';
-    cardCleared.innerHTML = '<h2>Cleanup</h2><div class="hint">Which of this accident\'s own interactions (above), once completed on it, despawn it.</div>';
-    const clearedChecks = document.createElement('div');
-    clearedChecks.className = 'checks';
-    for (const actId of a.interactions) {
-      const act = state.interactions.actions.find((x) => x.id === actId);
-      if (!act) continue;
-      const lab = document.createElement('label');
-      const cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.dataset.path = 'clearedBy:' + act.id;
-      cb.checked = !!a.clearedBy?.includes(act.id);
-      cb.addEventListener('change', () => {
-        const list = a.clearedBy ? [...a.clearedBy] : [];
-        if (cb.checked) { if (!list.includes(act.id)) list.push(act.id); }
-        else { const i = list.indexOf(act.id); if (i >= 0) list.splice(i, 1); }
-        if (list.length) a.clearedBy = list; else delete a.clearedBy;
-        markDirty();
-      });
-      lab.append(cb, document.createTextNode(act.name));
-      clearedChecks.appendChild(lab);
-    }
-    if (!a.interactions.length) clearedChecks.innerHTML = '<span class="hint">Add an interaction above first (e.g. "extinguish", "mop") — clearedBy can only reference this asset\'s own actions.</span>';
-    cardCleared.appendChild(clearedChecks);
-    appendFeatureCard(root, cardCleared, a, 'plumbing', ['clearedBy']);
+  // --- removal and accidents (§7.3, §7.86): any asset can be got rid of by its own actions; only
+  // non-transient ones carry a risk of causing accidents.
+  const cardCleared = document.createElement('div');
+  cardCleared.className = 'card';
+  cardCleared.innerHTML = '<h2>Got rid of by</h2><div class="hint">Completing one of these actions on it removes it for good: mopping a puddle, unpacking a box.</div>';
+  const clearedChecks = document.createElement('div');
+  clearedChecks.className = 'checks';
+  for (const actId of a.interactions) {
+    const act = state.interactions.actions.find((x) => x.id === actId);
+    if (!act) continue;
+    const lab = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.dataset.path = 'clearedBy:' + act.id;
+    cb.checked = !!a.clearedBy?.includes(act.id);
+    cb.addEventListener('change', () => {
+      const list = a.clearedBy ? [...a.clearedBy] : [];
+      if (cb.checked) { if (!list.includes(act.id)) list.push(act.id); }
+      else { const i = list.indexOf(act.id); if (i >= 0) list.splice(i, 1); }
+      if (list.length) a.clearedBy = list; else delete a.clearedBy;
+      markDirty();
+    });
+    lab.append(cb, document.createTextNode(act.name));
+    clearedChecks.appendChild(lab);
+  }
+  if (!a.interactions.length) clearedChecks.innerHTML = '<span class="hint">Add an interaction above first (e.g. "mop"): only this asset\'s own actions can remove it.</span>';
+  cardCleared.appendChild(clearedChecks);
+  appendFeatureCard(root, cardCleared, a, 'plumbing', ['clearedBy']);
 
+  if (a.category === 'transient') {
     // B4-2: only transient assets can be carried food. Sparse as usual: clearing both fields
     // removes the whole block, so ordinary fire/puddle/ash fixtures stay unchanged.
     const cardFood = document.createElement('div');

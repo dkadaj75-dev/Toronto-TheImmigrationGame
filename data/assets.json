@@ -2125,16 +2125,25 @@
       "name": "Boxes you will never unpack",
       "category": "decor",
       "mesh": "models/kit/boxes.glb",
-      "buyPrice": 5,
-      "sellPrice": 4,
-      "environmentScore": -1,
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": -4,
       "footprint": [
         1.04,
         0.73
       ],
-      "interactions": [],
+      "interactions": [
+        "unpack_boxes",
+        "toss_boxes"
+      ],
       "icon": "icons/kit/boxes.png",
-      "useHeight": 0.5
+      "useHeight": 0.5,
+      "buyable": false,
+      "sellable": false,
+      "clearedBy": [
+        "unpack_boxes",
+        "toss_boxes"
+      ]
     },
     {
       "id": "raccoon",

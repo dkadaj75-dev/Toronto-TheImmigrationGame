@@ -92,8 +92,11 @@ export const HUD_CSS = `
   color: #93a3c0; margin: 8px 0 4px; }
 #quest-panel .quest-section-title:first-child { margin-top: 0; }
 .quest-item { margin: 4px 0; }
-.quest-item .qname { font-size: 13px; font-weight: 600; }
-.quest-item .qdesc { font-size: 11px; color: #b7c1d6; }
+.quest-item .qname { display: block; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; font-size: 13px; font-weight: 600; cursor: pointer; }
+.quest-item button.qname::after { content: ' ▸'; opacity: .5; }
+.quest-item.open button.qname::after { content: ' ▾'; }
+.quest-item .qdesc { display: none; font-size: 11px; color: #b7c1d6; margin-top: 3px; white-space: pre-line; }
+.quest-item.open .qdesc { display: block; }
 .quest-item .qhint { font-size: 11px; margin-top: 2px; padding-left: 8px; border-left: 2px solid var(--theme-accent, #f0b9e7); opacity: .85; }
 .quest-item .qprogress { height: 4px; margin-top: 4px; border-radius: 2px; background: rgba(255,255,255,.14); overflow: hidden; }
 .quest-item .qprogress span { display: block; height: 100%; background: var(--theme-accent, #f0b9e7); }
@@ -394,6 +397,8 @@ export const HUD_CSS = `
   display: grid; place-items: center; font-size: 16px; font-weight: 700; color: rgba(0,0,0,.55); }
 .buy-card .name { font-size: 11px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .buy-card .price { font-size: 11px; color: #e0c26f; display: block; }
+.buy-card .effect { font-size: 10px; color: #9fd08c; display: block; min-height: 13px; }
+.buy-card .effect.bad { color: #e59a8a; }
 .buy-empty { font-size: 12px; color: #6d7996; font-style: italic; padding: 8px; }
 
 #buy-ghost-controls, #buy-selection-chips { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
@@ -405,6 +410,7 @@ export const HUD_CSS = `
 #buy-ghost-controls button.gc-confirm, #buy-selection-chips button.sc-sell { background: rgba(90,190,110,.35); }
 #buy-ghost-controls button.gc-cancel, #buy-selection-chips button.sc-cancel { background: transparent; color: #93a3c0; }
 #buy-ghost-controls button.active { background: rgba(90,120,190,.7); color: #fff; }
+#buy-selection-chips button:disabled { opacity: .4; cursor: default; }
 #buy-selection-chips .sel-name { font-size: 12px; color: #93a3c0; padding: 0 4px; white-space: nowrap; }
 
 .theme-accordion { pointer-events: auto; display: grid; gap: 6px; min-width: 136px; z-index: 1; }

@@ -377,6 +377,7 @@ function renderNeeds() {
     }
     g.appendChild(fieldRow('participates in autonomy', `need.${need.id}.autonomy`, () => need.autonomy, (v) => { need.autonomy = v; }, file, 'checkbox'));
     g.appendChild(fieldRow('bar color', `need.${need.id}.color`, () => need.color, (v) => { need.color = v; }, file, 'color'));
+    g.appendChild(fieldRow('hide the bar while it is exactly', `need.${need.id}.hideAt`, () => need.hideAt ?? '', (v) => { if (v === undefined || v === '') delete need.hideAt; else need.hideAt = v; }, file));
     const del = document.createElement('button');
     del.className = 'row-delete';
     del.textContent = 'Delete need';
@@ -416,6 +417,7 @@ function renderSkills() {
     g.appendChild(fieldRow('default', `skill.${skill.id}.default`, () => skill.default, (v) => { skill.default = v ?? 0; }, file));
     g.appendChild(fieldRow('max', `skill.${skill.id}.max`, () => skill.max, (v) => { skill.max = v ?? 10; }, file));
     g.appendChild(fieldRow('bar color', `skill.${skill.id}.color`, () => skill.color, (v) => { skill.color = v; }, file, 'color'));
+    g.appendChild(fieldRow('hide the bar while it is exactly', `skill.${skill.id}.hideAt`, () => skill.hideAt ?? '', (v) => { if (v === undefined || v === '') delete skill.hideAt; else skill.hideAt = v; }, file));
     const del = document.createElement('button');
     del.className = 'row-delete';
     del.textContent = 'Delete skill';

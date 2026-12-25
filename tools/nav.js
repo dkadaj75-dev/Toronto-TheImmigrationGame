@@ -37,6 +37,7 @@
       { id: 'map', label: 'Map', href: '/tools/map.html' },
       { id: 'animations', label: 'Animations', href: '/tools/animations.html' },
       { id: 'quests', label: 'Quests', href: '/tools/quests.html' },
+      { id: 'guide', label: 'First Steps', href: '/tools/guide.html' },
       { id: 'career', label: 'Career', href: '/tools/career.html' },
       { id: 'finance', label: 'Finance', href: '/tools/finance.html' },
       { id: 'behavior', label: 'Behavior', href: '/tools/behavior.html' },

@@ -3355,11 +3355,60 @@
           "body": "Band 8. You may now officially say \"sorry\". Finance jobs and Permanent Residence just got closer."
         }
       ]
+    },
+    {
+      "id": "event_unpacked",
+      "name": "Boxes unpacked",
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 12
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": 8
+        },
+        {
+          "type": "funds",
+          "at": "sim",
+          "amount": 20
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "You unpacked",
+          "body": "Three sweaters for a climate that will laugh at them, a photo of abuela, and C$20 in a coat pocket. The room can breathe again."
+        }
+      ]
+    },
+    {
+      "id": "event_tossed",
+      "name": "Boxes thrown out",
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": -8
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Gone",
+          "body": "You will remember exactly what was in there at 3 a.m., for the rest of your life."
+        }
+      ]
     }
   ],
   "schedule": {
     "minHours": 9,
     "maxHours": 20,
-    "graceHours": 14
+    "graceHours": 30
   }
 }

@@ -15,17 +15,17 @@
   "stackCap": 5,
   "events": {
     "questReceived": {
-      "tier": "modal",
+      "tier": "card",
       "icon": "/icons/beginquest.png",
       "sound": "questStarted"
     },
     "questStarted": {
-      "tier": "modal",
+      "tier": "card",
       "icon": "/icons/beginquest.png",
       "sound": "questStarted"
     },
     "questCompleted": {
-      "tier": "modal",
+      "tier": "card",
       "icon": "/icons/quest.png",
       "sound": "questCompleted"
     },

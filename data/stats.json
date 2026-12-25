@@ -74,7 +74,8 @@
       "default": 100,
       "decayPerTick": -0.06,
       "autonomy": false,
-      "_note": "Alcohol effect slice: INVERTED need - full bar = sober, drinks apply negative needGains, and the negative decayPerTick makes it refill toward 100 over sim time (sobering up). autonomy:false so sims never seek it; effects ride ordinary hooks (happiness component, duration modifiers, stove accident modifier, leave_for_work condition)."
+      "_note": "Alcohol effect slice: INVERTED need - full bar = sober, drinks apply negative needGains, and the negative decayPerTick makes it refill toward 100 over sim time (sobering up). autonomy:false so sims never seek it; effects ride ordinary hooks (happiness component, duration modifiers, stove accident modifier, leave_for_work condition).",
+      "hideAt": 100
     }
   ],
   "skills": [
@@ -84,35 +85,40 @@
       "color": "#2980b9",
       "default": 5,
       "max": 100,
-      "_note": "Signature mechanic — language-learning angle."
+      "_note": "Signature mechanic — language-learning angle.",
+      "hideAt": 5
     },
     {
       "id": "charisma",
       "name": "Charisma",
       "color": "#8e44ad",
       "default": 0,
-      "max": 100
+      "max": 100,
+      "hideAt": 0
     },
     {
       "id": "cooking",
       "name": "Cooking",
       "color": "#d35400",
       "default": 10,
-      "max": 100
+      "max": 100,
+      "hideAt": 10
     },
     {
       "id": "engineering",
       "name": "Engineering",
       "color": "#7f8c8d",
       "default": 10,
-      "max": 100
+      "max": 100,
+      "hideAt": 10
     },
     {
       "id": "finance",
       "name": "Finance",
       "color": "#27ae60",
       "default": 5,
-      "max": 100
+      "max": 100,
+      "hideAt": 5
     },
     {
       "id": "french",
@@ -121,7 +127,8 @@
       "default": 0,
       "max": 100,
       "enabled": true,
-      "_note": "Planned — disabled until Phase 4 decision (open decision #4)."
+      "_note": "Planned — disabled until Phase 4 decision (open decision #4).",
+      "hideAt": 0
     },
     {
       "id": "intelligence",
@@ -129,14 +136,16 @@
       "color": "#f39c12",
       "default": 0,
       "max": 100,
-      "_note": "ROADMAP_NEXT B2-5 — drives extinguish's duration modifier (smarter sims extinguish fires faster). No gain activity maps to it yet; designer edits later."
+      "_note": "ROADMAP_NEXT B2-5 — drives extinguish's duration modifier (smarter sims extinguish fires faster). No gain activity maps to it yet; designer edits later.",
+      "hideAt": 0
     },
     {
       "id": "fitness",
       "name": "Fitness",
       "color": "#16a085",
       "default": 5,
-      "max": 100
+      "max": 100,
+      "hideAt": 5
     },
     {
       "id": "alcoholism",
@@ -144,7 +153,8 @@
       "color": "#8e44ad",
       "default": 0,
       "max": 100,
-      "_note": "Alcohol effect slice: addiction level 0-100, fed by drink skillGains, reduced by the quit_drinking action. Threshold events at 25/50/75 announce the levels; behavior rules make sims 40+ crave autonomous drinks; the repeatable sober_up quest triggers at 60."
+      "_note": "Alcohol effect slice: addiction level 0-100, fed by drink skillGains, reduced by the quit_drinking action. Threshold events at 25/50/75 announce the levels; behavior rules make sims 40+ crave autonomous drinks; the repeatable sober_up quest triggers at 60.",
+      "hideAt": 0
     }
   ],
   "personality": [

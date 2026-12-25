@@ -73,6 +73,21 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('progress: edits are saved whole', t.puts['progress.json'].achievements[0].name === 'Hairnet!' && t.puts['progress.json'].achievements.length === data('progress.json').achievements.length);
   check('progress: no page errors', !t.errors.length, t.errors[0]);
 }
+// ---- first steps
+{
+  const t = await open('guide'); const tool = t.window.GuideEditor;
+  for (const id of ['welcome', 'screen', 'pace', ...tool.state.guide.steps.map((step) => step.id)]) tool.select(id);
+  check('guide: rendering everything leaves both files untouched', same(tool.state.guide, data('guide.json')) && same(tool.state.tuning, data('tuning.json')));
+  tool.select('eat'); t.set('step.title', 'Eat!'); tool.select('screen'); t.set('reveal.buy-button', 'eat'); tool.select('pace'); t.set('side.gapHours', '9');
+  await tool.save();
+  check('guide: a step, a HUD part and the pace are saved in their files', t.puts['guide.json']?.steps[1].title === 'Eat!'
+    && t.puts['guide.json'].reveal.some((entry) => entry.ui === 'buy-button' && entry.step === 'eat') && t.puts['tuning.json']?.quests.side.gapHours === 9);
+  tool.select('eat'); t.click('#delete');
+  check('guide: deleting a step never leaves a HUD part waiting for it', tool.state.guide.reveal.every((entry) => !entry.step || tool.state.guide.steps.some((step) => step.id === entry.step)));
+  t.click('#newStep'); await tool.save();
+  check('guide: a step without a condition is refused', /needs at least one/.test(t.doc.querySelector('#status').textContent));
+  check('guide: no page errors', !t.errors.length, t.errors[0]);
+}
 // ---- social
 {
   const t = await open('social'); const tool = t.window.SocialTool;

@@ -458,6 +458,7 @@ export class AccidentsController {
     for (const risk of def.accidents) {
       if (risk.trigger !== 'onUse') continue; // only trigger implemented today (§7.3)
       if (!this.registry.canSpawn(risk.accidentId, baseKey)) continue;
+      if (risk.accidentId === 'fire' && ctx.time.day <= (this.getData().tuning?.fire?.safeDays ?? 0)) continue; // let them learn to cook first
       const chance = computeAccidentChance(risk, ctx, stats);
       if (!rollAccident(chance, rng)) continue;
       this.spawn(risk, targetObj, baseKey, now, rng);

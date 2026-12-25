@@ -179,7 +179,7 @@ export function createActionFlow(rt: Runtime, deps: ActionFlowDeps) {
       if (def?.category === 'transient' && !def.food) cleanupAround(a);
       if (items.beginContainerTransfer(a)) return;
     }
-    if (def?.category === 'transient') cleanTarget(a, def);
+    if (def && (def.category === 'transient' || shouldRemovePlacedOnCleanup(true, a.action.id, def.clearedBy))) cleanTarget(a, def);
     else if (def && !a.action.duration) rollAccidents(a, def);
     if (a.action.producesWaste) items.handleProducedWaste(a.action.producesWaste);
   };

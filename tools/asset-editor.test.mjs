@@ -726,7 +726,8 @@ const useY = doc.querySelector('input[data-path="usePose.use.y"]');
 useY.value = '0.05';
 useY.dispatchEvent(new window.Event('input', { bubbles: true }));
 assert(doc.querySelector('select[data-path^="accidents."]') === null, 'no risk rows yet — stove has no accidents[] to start');
-assert(doc.querySelector('input[data-path^="clearedBy:"]') === null, 'normal asset never shows the Cleanup clearedBy checklist');
+assert([...doc.querySelectorAll('input[data-path^="clearedBy:"]')].every((box) => !box.checked), 'furniture may be got rid of by its own actions, but nothing is ticked by default');
+assert(doc.querySelector('input[data-path="sellable"]').checked, 'everything is sellable unless told otherwise');
 
 const addRiskBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent === '+ Add accident risk');
 assert(addRiskBtn, '"+ Add accident risk" button present on a normal asset');
@@ -758,7 +759,7 @@ doc.querySelector('[data-asset-id="stove"]').click();
 emitsEventSel = doc.querySelector('select[data-path="accidents.0.emitsEvent"]');
 assert(emitsEventSel.value === 'legacy_event' && [...emitsEventSel.options].some((o) => o.value === 'legacy_event' && o.textContent === 'legacy_event (unknown)'), 'risk emits-event preserves an authored unknown event id');
 emitsEventSel.value = 'sink_leak'; emitsEventSel.dispatchEvent(new window.Event('change', { bubbles: true }));
-assert(doc.querySelector('[data-feature-category="plumbing"]')?.textContent.includes('A plumbing leak = an onUse accident that spawns water_puddle AND emits a  event.'), 'Accidents card renders the plumbing leak hint');
+assert([...doc.querySelectorAll('[data-feature-category="plumbing"]')].some((card) => card.textContent.includes('A plumbing leak = an onUse accident that spawns water_puddle AND emits a  event.')), 'Accidents card renders the plumbing leak hint');
 
 // placement starts "on" — no adjacentRange fields until switched to "adjacent"
 assert(doc.querySelector('input[data-path="accidents.0.adjacentRange.0"]') === null, 'adjacentRange hidden while placement is "on"');

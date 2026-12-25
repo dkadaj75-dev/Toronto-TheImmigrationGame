@@ -22,7 +22,7 @@ import { seatLocationCandidates } from './facing';
 import { computeEnvironmentScore, SimStats } from './stats';
 import { Hud } from './ui';
 import { Autonomy } from './autonomy';
-import { QuestRunner, type EvalContext } from './quests';
+import { DEFAULT_SIDE_QUESTS, QuestRunner, sideQuestSlots, type EvalContext } from './quests';
 import { VisaMachine } from './visas';
 import { FinanceState } from './bills';
 import { WorkTracker, jobLevelNumber, weekdayName } from './work';
@@ -57,6 +57,8 @@ import { NotificationCenter } from './notifications';
 import { PauseStack, type PauseToken } from './interruptions';
 import { PendingMoveTracker } from './rental';
 import { LIFE_COUNTERS, LifeStats } from './lifestats';
+import { GuideRunner, type GuideStep } from './guide';
+import { GuideView } from './guideview';
 import { conditionProgress, ENGINE_ENDINGS, findEnding, ProgressTracker } from './progress';
 import { HomeStateKeeper } from './homestate';
 import { isLotOpen, travelPhrase } from './travel';
@@ -170,6 +172,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   const pendingMove = new PendingMoveTracker();
   const eventFiring = new EventFiringRegistry();
   const randomEvents = new RandomEventScheduler(() => data.events);
+  const guide = new GuideRunner(() => data.guide);
   const assetStates = new AssetStateRegistry();
   const hydro = new HydroMeter();
   const occupancy = new OccupancyRegistry();        // seats and beds
@@ -243,6 +246,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   };
   const renderNotifications = () => hud.renderNotifications(notifications.stack, notifications.currentModal, Date.now());
   const notify = (eventId: string, title: string, body?: string) => {
+    if (guide.isQuiet(eventId)) return;
     const item = notifications.post(eventId, { title, ...(body ? { body } : {}) }, Date.now());
     if (item.sound) playSfx(item.sound);
     if (item.tier === 'modal') pause('notification:modal');
@@ -532,6 +536,30 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     if (canContinue) saves.autosaveOnEvent('ending');
   }
 
+  // ---------------------------------------------------------------- the opening
+  quests.pacing = () => {
+    const side = { ...DEFAULT_SIDE_QUESTS, ...data.tuning.quests.side };
+    return { hold: guide.phase !== 'over', slots: sideQuestSlots(gameDay, side), gapHours: side.gapHours, nowHour: rt.hourNow() };
+  };
+  const guideView = new GuideView({
+    hud: document.getElementById('hud')!,
+    guide, scene,
+    find: (assetIds) => [...world.children, ...doors.group.children].filter((object) => assetIds.includes(rt.assetOf(object)?.id ?? '')),
+    near: () => sim.position,
+    show: (point) => { if (!cam.sees(point)) cam.glideTo(point.x, point.z); },
+    isBusy: () => pauses.isPaused() || away.isAway() || ended || boot.active || mapSwitching,
+    onSkip: () => { guide.skip(); guideMoved(); },
+  });
+  /** After every step; when the last one is done, the ordinary quest log takes over. */
+  function guideMoved(finished?: GuideStep): void {
+    if (finished) { guideView.completed(finished); playSfx('questCompleted'); }
+    guideView.syncHud();
+    refreshQuestLog();
+    if (guide.phase !== 'over') return;
+    const goal = data.quests.quests.find((quest) => quest.main && quests.quests[quest.id] === 'active');
+    if (goal) notify('questStarted', `Next: ${goal.name}`, goal.hint ?? goal.description);
+  }
+
   // ---------------------------------------------------------------- free will
   /** [] = available now, steps = unlock first (open the murphy bed), null = unreachable. */
   const statePlan = (action: ActionDef, object: THREE.Object3D, asset: AssetDef): string[] | null => {
@@ -661,7 +689,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     buyModeTap: (hit) => { if (buyMode.active) shopping.handleTap(hit); return buyMode.active; },
     select: setSelected,
     onPlayerOrder: () => { autonomy.notePlayerCommand(); items.cancelCarry(); },
-    onMoveOrdered: () => playSfx('moveOrder'),
+    onMoveOrdered: () => { life.add(LIFE_COUNTERS.walks); playSfx('moveOrder'); },
     openTravel: () => phone.openAt('travel'),
     goHome: () => hud.onPhoneTravel?.(null),
   }), stage.people);
@@ -783,6 +811,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     refreshVisaChip();
     refreshQuestLog();
     phone.refresh();
+    guideView.syncHud(); // applyTheme rebuilds the accordions
   }
   watchData(applyFreshData);
 
@@ -890,7 +919,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   // ---------------------------------------------------------------- saves
   const registry = new SaveRegistry();
   registerRuntimeSaveSystems(registry, {
-    stats, quests, visa, work, hydro, social, visitAway, pendingMove, eventFiring, randomEvents, progress,
+    stats, quests, visa, work, hydro, social, visitAway, pendingMove, eventFiring, randomEvents, progress, guide,
     finance: bills,
     lifeStats: life,
     npcVisit: stage.guest,
@@ -954,7 +983,9 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     const ctx = evalContext();
     quests.tick(ctx.needs, ctx.skills, ctx.time, ctx);
     progress.tick(ctx);
-    if (hud.overlays.isOpen('dilemma')) return;
+    const step = guide.tick(ctx);
+    if (step) guideMoved(step);
+    if (guide.phase !== 'over' || hud.overlays.isOpen('dilemma')) return;
     const event = randomEvents.tick(rt.hourNow(), () => ({
       place: work.isAtWork ? 'work' : isHome() ? 'home' : 'lot',
       mapId: data.map.id,
@@ -1118,7 +1149,9 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     advanceWorld(sdt);
     cue.update(dt);
     overlays.update(dt, sdt, actions.timing, actions.progress);
+    cam.update(dt);
     updateView(dt);
+    guideView.update(dt);
     renderer.render(scene, cam.camera);
   });
 
@@ -1133,11 +1166,18 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   boot.active = false;
   audio.setMusicContext('map', data.map);
   bootScreen.finish();
+  if (shell.debug && !new URLSearchParams(location.search).has('guide')) guide.skip(); // ?dev&guide tests the opening
+  guideView.syncHud();
+  if (guide.phase === 'welcome' && data.guide) {
+    pause('guide');
+    const done = (go: () => void) => () => { go(); resume('guide'); guideMoved(); };
+    guideView.welcome(data.guide, done(() => guide.begin()), done(() => guide.skip()));
+  }
   decisionGrace();
 
   if (shell.debug) {
     (window as unknown as { CondoDebug: unknown }).CondoDebug = {
-      rt, agent, stats, quests, visa, bills, work, social, life, progress, events, items, stage, away, phone, hud, buyMode, accidents, garbage, assetStates, parts, survival, saves, scene, cam,
+      rt, agent, stats, quests, visa, bills, work, social, life, progress, guide, events, items, stage, away, phone, hud, buyMode, accidents, garbage, assetStates, parts, survival, saves, scene, cam,
       evalContext, travelTo, moveHouse, endGame,
       clock: () => ({ day: gameDay, hour: gameSeconds / 3600, sim: simClockSeconds }),
       busy: () => mapSwitching || ended || boot.active,

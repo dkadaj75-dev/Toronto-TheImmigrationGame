@@ -23,6 +23,7 @@ import { PendingMoveTracker } from '../game/rental';
 import { applyEnvelope, assembleEnvelope, SaveRegistry } from '../game/save';
 import { LifeStats } from '../game/lifestats';
 import { RandomEventScheduler } from '../game/randomevents';
+import { GuideRunner } from '../game/guide';
 import { ProgressTracker } from '../game/progress';
 import { homeMapIdFromEnvelope, registerRuntimeSaveSystems, SAVE_SYSTEM_IDS } from '../game/savewiring';
 
@@ -67,6 +68,7 @@ function makeRuntime() {
   const lifeStats = new LifeStats();
   const randomEvents = new RandomEventScheduler(() => undefined);
   const progress = new ProgressTracker(undefined);
+  const guide = new GuideRunner(() => ({ welcome: { title: '', body: '', startLabel: '', skipLabel: '' }, steps: [{ id: 'one', title: '', text: '', done: { all: [] } }] }));
   let simClockSeconds = 0;
   let homeMap = 'condo';
   registerRuntimeSaveSystems(registry, {
@@ -76,7 +78,7 @@ function makeRuntime() {
       setSimClockSeconds: (value) => { simClockSeconds = value; },
     },
     quests, visa, work, finance, hydro, buyMode, assetStates, garbage, food, accidents,
-    social, npcVisit, visitAway, pendingMove, eventFiring, lifeStats, randomEvents, progress,
+    social, npcVisit, visitAway, pendingMove, eventFiring, lifeStats, randomEvents, progress, guide,
     homeMap: {
       getMapId: () => homeMap,
       setMapId: (mapId) => { homeMap = mapId; },
@@ -84,7 +86,7 @@ function makeRuntime() {
   });
   return {
     registry, stats, quests, visa, work, finance, hydro, buyMode, assetStates, garbage,
-    food, accidents, social, npcVisit, visitAway, pendingMove, eventFiring, lifeStats, randomEvents, progress,
+    food, accidents, social, npcVisit, visitAway, pendingMove, eventFiring, lifeStats, randomEvents, progress, guide,
     getClock: () => simClockSeconds,
     setClock: (value: number) => { simClockSeconds = value; },
     getHome: () => homeMap,
@@ -145,6 +147,14 @@ check('E4 event-firing throttle round-trips (onceOnly stays spent, cooldown timi
   && !target.eventFiring.canFire({ id: 'leak', cooldownSeconds: 60 }, 930)
   && target.eventFiring.canFire({ id: 'leak', cooldownSeconds: 60 }, 1000));
 check('envelope mapId and homeMap payload agree', envelope.mapId === 'apartment' && homeMapIdFromEnvelope(envelope) === 'apartment' && target.getHome() === 'apartment');
+
+{
+  const older = structuredClone(envelope);
+  delete older.systems[SAVE_SYSTEM_IDS.guide];
+  const loaded = makeRuntime();
+  applyEnvelope(loaded.registry, older);
+  check('a save from before the guided opening skips the tour', source.guide.phase === 'welcome' && loaded.guide.phase === 'over');
+}
 
 console.log('save-wiring.test — corrupt payload isolation');
 const corrupt = structuredClone(envelope);

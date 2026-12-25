@@ -64,9 +64,14 @@
     "_source": "PROJECT_CONTEXT.md §7.24 F3. Score changes are signed deltas. Debt windows scale linearly from the low-score factor at min to the high-score factor at max."
   },
   "quests": {
-    "toastDurationSeconds": 3,
-    "completedLogLimit": 5,
-    "_source": "Quest system slice (PROJECT_CONTEXT.md §3) — toast on-screen time and how many completed quests the HUD log keeps."
+    "completedLogLimit": 3,
+    "side": {
+      "slots": 1,
+      "daysPerExtraSlot": 4,
+      "maxSlots": 4,
+      "gapHours": 5
+    },
+    "_source": "Quest pacing (PROJECT_CONTEXT.md §7.85): the main story never waits; side quests fill `slots`, one more every daysPerExtraSlot days up to maxSlots, at least gapHours apart. completedLogLimit = finished quests the HUD log keeps."
   },
   "visa": {
     "startStatus": "visitor",
@@ -125,7 +130,8 @@
     "burnSeconds": 30,
     "spreadRadius": 2,
     "panicSeconds": 3,
-    "_source": "ROADMAP_NEXT item 6 (fire destruction + spreading, PROJECT_CONTEXT.md §7.3 follow-on). burnSeconds = how long an unextinguished 'fire' instance burns before destroying its base object (replaced by a 'pile of ash' transient — see assets.json's ash row); spreadRadius is meters, independent from map gridSize, and controls how far a live fire scans each tick for AssetDef.combustibility-bearing neighbors to roll spread onto. Sim-time seconds, same clock as needs decay/gains/doors. panicSeconds (ROADMAP_NEXT B2-5) = how long the sim plays the 'panic' animation state whenever ANY fire spawns (initial risk roll or spread) before autonomy resumes — see game/accidents.ts's onFireSpawned hook + game/main.ts's triggerPanic."
+    "_source": "ROADMAP_NEXT item 6 (fire destruction + spreading, PROJECT_CONTEXT.md §7.3 follow-on). burnSeconds = how long an unextinguished 'fire' instance burns before destroying its base object (replaced by a 'pile of ash' transient — see assets.json's ash row); spreadRadius is meters, independent from map gridSize, and controls how far a live fire scans each tick for AssetDef.combustibility-bearing neighbors to roll spread onto. Sim-time seconds, same clock as needs decay/gains/doors. panicSeconds (ROADMAP_NEXT B2-5) = how long the sim plays the 'panic' animation state whenever ANY fire spawns (initial risk roll or spread) before autonomy resumes — see game/accidents.ts's onFireSpawned hook + game/main.ts's triggerPanic. safeDays = no action can start a fire up to and including this game day (new players burn enough things later).",
+    "safeDays": 2
   },
   "garbage": {
     "autoTidyRadius": 5,

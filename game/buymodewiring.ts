@@ -11,7 +11,7 @@ import type { TapInput, TapResult } from './input';
 import type { TouchCamera } from './camera';
 import type { QuestRunner } from './quests';
 import type { AudioManager } from './audio';
-import { BuyModeController, catalogCategories, filterCatalog, isAffordable, iconFallbackColor, iconFallbackInitials, isSelectableForSell } from './buymode';
+import { BuyModeController, catalogCategories, filterCatalog, isAffordable, iconFallbackColor, iconFallbackInitials, isSelectableForSell, isSellable, roomEffect } from './buymode';
 import { BuyModeDrag } from './buydrag';
 import { normalizeMeshUrl } from './world';
 
@@ -42,7 +42,8 @@ export function wireBuyMode(rt: Runtime, deps: BuyModeWiringDeps) {
   const currencyName = () => rt.data.tuning.economy.currencyName;
   const showSelection = () => {
     if (buyMode.selection?.kind !== 'selected') return;
-    hud.showSelectionChips(buyMode.selection.def.name, buyMode.selection.def.sellPrice, currencyName());
+    const { def } = buyMode.selection;
+    hud.showSelectionChips(def.name, isSellable(def) ? `${currencyName()}${def.sellPrice.toLocaleString()}` : null, roomEffect(def));
   };
 
   // --- Buy/Sell mode HUD wiring (§7.6) ---
@@ -58,7 +59,7 @@ export function wireBuyMode(rt: Runtime, deps: BuyModeWiringDeps) {
     if (!categories.includes(buyActiveCategory)) buyActiveCategory = categories[0] ?? '';
     const items = filterCatalog(rt.data.assets.assets, buyIsUnlocked, { category: buyActiveCategory, search: buySearchQuery })
       .map((a) => ({
-        id: a.id, name: a.name, price: a.buyPrice, affordable: isAffordable(a, quests.funds),
+        id: a.id, name: a.name, price: a.buyPrice, affordable: isAffordable(a, quests.funds), effect: roomEffect(a),
         icon: a.icon ? normalizeMeshUrl(a.icon) : undefined,
         fallbackColor: iconFallbackColor(a.category), fallbackInitials: iconFallbackInitials(a.name),
       }));
@@ -134,9 +135,7 @@ export function wireBuyMode(rt: Runtime, deps: BuyModeWiringDeps) {
     const wasMoving = buyMode.selection?.kind === 'moving';
     buyMode.cancel();
     hud.hideGhostControls();
-    if (wasMoving && buyMode.selection?.kind === 'selected') {
-      hud.showSelectionChips(buyMode.selection.def.name, buyMode.selection.def.sellPrice, currencyName());
-    }
+    if (wasMoving) showSelection();
   };
   hud.onSelectionMove = () => {
     buyMode.beginMoveSelected();
@@ -149,7 +148,7 @@ export function wireBuyMode(rt: Runtime, deps: BuyModeWiringDeps) {
   };
   hud.onSelectionSell = () => {
     const refund = buyMode.sellSelected();
-    if (refund > 0) {
+    if (refund !== null) {
       buyModeChangedSomething = true;
       quests.funds += refund;
       hud.setFunds(quests.funds, currencyName());

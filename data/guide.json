@@ -1,0 +1,109 @@
+{
+  "_comment": "The opening: one step at a time (PROJECT_CONTEXT.md §7.85). Edit in tools/guide.html. `done` uses the quest condition namespace; `reveal` hides HUD parts until their step.",
+  "welcome": {
+    "title": "Welcome to Toronto",
+    "body": "One suitcase. One tourist visa. One basement that already smells like somebody else's soup.\n\nWe will take this one step at a time. Abuela would have wanted it that way.",
+    "icon": "icons/kit/boxes.png",
+    "startLabel": "Show me around",
+    "skipLabel": "I know how to live"
+  },
+  "steps": [
+    {
+      "id": "walk",
+      "title": "Stretch your legs",
+      "text": "{Tap} the floor to walk there. Drag to look around, {zoom} to zoom.",
+      "praise": "Look at you, walking around like a local.",
+      "done": {
+        "var": "counters.walks",
+        "gte": 1
+      }
+    },
+    {
+      "id": "eat",
+      "title": "Eat something",
+      "text": "{Tap} the fridge and heat up an arepa. Your needs are at the top left: keep them out of the red.",
+      "praise": "Calories acquired. Some of them were food.",
+      "assets": [
+        "stinky_fridge",
+        "fridge"
+      ],
+      "done": {
+        "var": "counters.action.consume_food",
+        "gte": 1
+      }
+    },
+    {
+      "id": "unpack",
+      "title": "Unpack your life",
+      "text": "{Tap} the boxes by the bed. A messy room makes everybody sadder.",
+      "praise": "Three sweaters, one arepa pan, zero winter boots.",
+      "assets": [
+        "boxes"
+      ],
+      "done": {
+        "var": "counters.action.unpack_boxes",
+        "gte": 1
+      }
+    },
+    {
+      "id": "job",
+      "title": "Find a job",
+      "text": "{Tap} the phone, open Jobs and apply for anything. Your tourist visa runs out in a few days.",
+      "praise": "Welcome to the economy. Your hairnet is on its way.",
+      "ui": "phone-button",
+      "done": {
+        "var": "vars.job",
+        "eq": true
+      }
+    },
+    {
+      "id": "shift",
+      "title": "Go to work",
+      "text": "The phone shows your hours. When it is time, {tap} the front door and leave for work. Until then: eat, wash, sleep.",
+      "praise": "You survived a shift. That is the whole trick. Repeat until citizen.",
+      "assets": [
+        "door_exterior"
+      ],
+      "done": {
+        "var": "counters.shifts",
+        "gte": 1
+      }
+    }
+  ],
+  "reveal": [
+    {
+      "ui": "needs-panel",
+      "step": "eat"
+    },
+    {
+      "ui": "phone-button",
+      "step": "job"
+    },
+    {
+      "ui": "visa-chip",
+      "step": "job"
+    },
+    {
+      "ui": "funds-chip",
+      "step": "job"
+    },
+    {
+      "ui": "skills-panel",
+      "step": "shift"
+    },
+    {
+      "ui": "buy-button"
+    },
+    {
+      "ui": "quest-panel"
+    },
+    {
+      "ui": "goal-chip"
+    }
+  ],
+  "quiet": [
+    "questStarted",
+    "questCompleted",
+    "questReceived"
+  ]
+}

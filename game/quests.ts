@@ -117,6 +117,29 @@ export interface QuestSaveState {
   unlockedAssets: string[];
   /** completed-quest ids, in completion order — used to rebuild the HUD's "recently completed" log */
   completedLog: string[];
+  /** Absolute game hour the last side quest started; absent in older saves. */
+  lastSideStart?: number;
+}
+
+/** How fast side quests may arrive. The main story never waits. */
+export interface QuestPacing {
+  /** No new side quests at all (the opening guide is running). */
+  hold: boolean;
+  /** Side quests that may be open at once. */
+  slots: number;
+  /** Hours between two of them. */
+  gapHours: number;
+  nowHour: number;
+}
+
+export interface SideQuestTuning { slots: number; daysPerExtraSlot: number; maxSlots: number; gapHours: number }
+export const DEFAULT_SIDE_QUESTS: SideQuestTuning = { slots: 1, daysPerExtraSlot: 4, maxSlots: 4, gapHours: 5 };
+
+/** One side quest at first, more as the days go by. */
+export function sideQuestSlots(day: number, tuning: Partial<SideQuestTuning> = {}): number {
+  const { slots, daysPerExtraSlot, maxSlots } = { ...DEFAULT_SIDE_QUESTS, ...tuning };
+  const extra = daysPerExtraSlot > 0 ? Math.floor(Math.max(0, day - 1) / daysPerExtraSlot) : 0;
+  return Math.min(Math.max(slots, maxSlots), slots + extra);
 }
 
 /**
@@ -142,7 +165,11 @@ export class QuestRunner {
   /** completed-quest ids in completion order (repeat entries allowed for repeatable quests) */
   completedLog: string[] = [];
 
-  /** fired when a quest transitions locked → active ("quest started" toast) */
+  /** Absent = every triggered quest starts at once. */
+  pacing: (() => QuestPacing) | null = null;
+  private lastSideStart = -Infinity;
+
+  /** fired when a quest transitions locked → active, unless it is already as good as done */
   onQuestStarted: ((q: QuestDef) => void) | null = null;
   /** fired when a quest transitions active → done, AFTER rewards have been applied */
   onQuestCompleted: ((q: QuestDef) => void) | null = null;
@@ -197,11 +224,21 @@ export class QuestRunner {
   ) {
     const ctx: EvalContext = { needs, skills, funds: this.funds, time, vars: this.vars, quests: this.quests, ...live };
 
+    const pacing = this.pacing?.();
+    let openSlots = pacing ? pacing.slots - this.questDefs.filter((q) => !q.main && this.quests[q.id] === 'active').length : Infinity;
     for (const q of this.questDefs) {
-      if (this.quests[q.id] === 'locked' && evaluate(q.trigger, ctx)) {
-        this.quests[q.id] = 'active';
-        this.onQuestStarted?.(q);
+      if (this.quests[q.id] !== 'locked' || !evaluate(q.trigger, ctx)) continue;
+      const alreadyMet = evaluate(q.completion, ctx); // done before anybody asked: straight to the reward
+      if (pacing && !q.main) {
+        if (pacing.hold) continue;
+        if (!alreadyMet) {
+          if (openSlots <= 0 || pacing.nowHour - this.lastSideStart < pacing.gapHours) continue;
+          openSlots--;
+          this.lastSideStart = pacing.nowHour;
+        }
       }
+      this.quests[q.id] = 'active';
+      if (!alreadyMet) this.onQuestStarted?.(q);
     }
     for (const q of this.questDefs) {
       if (this.quests[q.id] === 'active' && evaluate(q.completion, ctx)) {
@@ -239,6 +276,7 @@ export class QuestRunner {
       funds: this.funds,
       unlockedAssets: [...this.unlockedAssets],
       completedLog: [...this.completedLog],
+      ...(Number.isFinite(this.lastSideStart) ? { lastSideStart: this.lastSideStart } : {}),
     };
   }
 
@@ -250,6 +288,7 @@ export class QuestRunner {
     this.funds = s.funds;
     this.unlockedAssets = new Set(s.unlockedAssets);
     this.completedLog = [...s.completedLog];
+    this.lastSideStart = typeof s.lastSideStart === 'number' ? s.lastSideStart : -Infinity;
   }
 }
 

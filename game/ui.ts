@@ -209,6 +209,8 @@ export class Hud implements PhoneHost {
   private workChip: HTMLElement;
   private questPanel: HTMLElement;
   private questBody: HTMLElement;
+  /** Quests whose story is unfolded; survives the hourly rebuild of the log. */
+  private openQuests = new Set<string>();
   private goalChip: HTMLButtonElement;
   private notificationStack: HTMLElement;
   private notificationModal: HTMLElement;
@@ -221,6 +223,7 @@ export class Hud implements PhoneHost {
   private feedbackItems: { el: HTMLElement; elapsed: number }[] = [];
   private fills = new Map<string, HTMLElement>();
   private barValues = new Map<string, HTMLElement>(); // ITEM 4: in-bar "value/max" text elements
+  private emptySkills: HTMLElement | null = null;
   private happinessState: HTMLElement;
   private happinessIcon: HTMLImageElement;
   private happinessLabel: HTMLElement;
@@ -543,6 +546,8 @@ export class Hud implements PhoneHost {
     };
     build(this.needsPanel, this.stats.needDefs, 'need');
     build(this.skillsPanel, this.stats.skillDefs, 'skill');
+    this.emptySkills = textEl('quest-empty', 'You have learned nothing here yet.');
+    this.skillsPanel.querySelector('.bars')!.append(this.emptySkills);
     this.refresh();
   }
 
@@ -555,19 +560,23 @@ export class Hud implements PhoneHost {
       const v = this.stats.needs.get(def.id) ?? 0;
       fill.style.width = `${v}%`;
       fill.classList.toggle('low', v < 20);
+      showBar(fill, def, v);
       const text = this.barValues.get(`need:${def.id}`);
       if (text) text.textContent = `${Math.round(v)}/${NEED_MAX}`;
     }
     // Skills use each stat's real max from stats.json (e.g. charisma 10, cooking 100) → "value/max".
+    let learned = false;
     for (const def of this.stats.skillDefs) {
       const fill = this.fills.get(`skill:${def.id}`);
       if (!fill) continue;
       const max = def.max || 100;
       const v = this.stats.skills.get(def.id) ?? 0;
       fill.style.width = `${(v / max) * 100}%`;
+      learned = showBar(fill, def, v) || learned;
       const text = this.barValues.get(`skill:${def.id}`);
       if (text) text.textContent = `${Math.round(v)}/${max}`;
     }
+    if (this.emptySkills) this.emptySkills.hidden = learned;
   }
 
   setHappiness(value: number, data?: Pick<HappinessData, 'states' | 'stateDisplay'>) {
@@ -789,7 +798,11 @@ export class Hud implements PhoneHost {
     const section = (title: string, entries: readonly QuestLogEntry[]) => {
       if (!entries.length) return;
       rows.push(textEl('quest-section-title', title));
-      for (const entry of entries) rows.push(questRow(entry));
+      for (const entry of entries) {
+        rows.push(questRow(entry, this.openQuests.has(entry.name), () => {
+          if (!this.openQuests.delete(entry.name)) this.openQuests.add(entry.name);
+        }));
+      }
     };
     section('The plan', active.filter((quest) => quest.main));
     section('Side hustles', active.filter((quest) => !quest.main));
@@ -1001,7 +1014,7 @@ export class Hud implements PhoneHost {
   renderCatalog(
     categories: { id: string; label: string }[],
     activeCategory: string,
-    items: { id: string; name: string; price: number; affordable: boolean; icon?: string; fallbackColor: string; fallbackInitials: string }[],
+    items: { id: string; name: string; price: number; affordable: boolean; effect?: string; icon?: string; fallbackColor: string; fallbackInitials: string }[],
     currencyName: string,
   ) {
     this.buyTabsEl.innerHTML = '';
@@ -1039,7 +1052,10 @@ export class Hud implements PhoneHost {
       const price = document.createElement('span');
       price.className = 'price';
       price.textContent = `${currencyName}${item.price.toLocaleString()}`;
-      card.append(name, price);
+      const effect = document.createElement('span');
+      effect.className = `effect${item.effect?.includes('−') ? ' bad' : ''}`;
+      effect.textContent = item.effect ?? '';
+      card.append(name, price, effect);
       // Tap-and-slide (2026-07-25): dragging a card up past the bar's top edge starts a live
       // placement drag; the ghost then follows the finger in main.ts. Horizontal drags are left
       // to the row's native pan-x scrolling (the browser fires pointercancel when it takes the
@@ -1093,9 +1109,13 @@ export class Hud implements PhoneHost {
   }
   hideGhostControls() { this.ghostControls.classList.remove('open'); }
 
-  showSelectionChips(name: string, sellPrice: number, currencyName: string) {
-    this.selNameEl.textContent = name;
-    this.selSellPriceEl.textContent = `${currencyName}${sellPrice.toLocaleString()}`;
+  /** `price` null = nobody buys this. */
+  showSelectionChips(name: string, price: string | null, effect: string) {
+    this.selNameEl.textContent = effect ? `${name} · ${effect}` : name;
+    this.selSellPriceEl.textContent = price ?? '';
+    const sell = this.selectionChips.querySelector<HTMLButtonElement>('[data-sc="sell"]')!;
+    sell.disabled = price === null;
+    sell.title = price === null ? 'Nobody is paying for this' : '';
     this.selectionChips.classList.add('open');
   }
   hideSelectionChips() { this.selectionChips.classList.remove('open'); }
@@ -1116,10 +1136,26 @@ function textEl(className: string, text: string): HTMLElement {
   return el;
 }
 
-function questRow(quest: QuestLogEntry): HTMLElement {
-  const item = textEl('quest-item', '');
-  item.append(textEl('qname', quest.name), textEl('qdesc', quest.description));
+/** Bars at their resting value (`hideAt`) stay off the screen. Returns whether it is shown. */
+function showBar(fill: HTMLElement, def: { hideAt?: number }, value: number): boolean {
+  const shown = def.hideAt === undefined || Math.round(value) !== def.hideAt;
+  const row = fill.closest<HTMLElement>('.bar-row');
+  if (row) row.hidden = !shown;
+  return shown;
+}
+
+/** Name and what to do; the story behind it opens on tap. */
+function questRow(quest: QuestLogEntry, open: boolean, onToggle: () => void): HTMLElement {
+  const item = textEl(`quest-item${open ? ' open' : ''}`, '');
+  const name = document.createElement('button');
+  name.type = 'button';
+  name.className = 'qname';
+  name.textContent = quest.name;
+  name.setAttribute('aria-expanded', String(open));
+  name.addEventListener('click', () => { name.setAttribute('aria-expanded', String(item.classList.toggle('open'))); onToggle(); });
+  item.append(name);
   if (quest.hint) item.append(textEl('qhint', quest.hint));
+  item.append(textEl('qdesc', quest.description));
   if (quest.progress !== undefined && quest.progress > 0 && quest.progress < 1) {
     const track = textEl('qprogress', '');
     const fill = document.createElement('span');

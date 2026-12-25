@@ -1992,6 +1992,35 @@
         "assetId": "donut",
         "bone": "mixamorigRightHand"
       }
+    },
+    {
+      "id": "unpack_boxes",
+      "name": "Unpack, for real this time",
+      "needGains": {
+        "energy": -0.3
+      },
+      "skillGains": {},
+      "animation": "lift",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 12
+      },
+      "emitsEvent": "event_unpacked",
+      "_note": "§7.86: clearedBy on the boxes removes them when this completes."
+    },
+    {
+      "id": "toss_boxes",
+      "name": "Throw it all out",
+      "needGains": {},
+      "skillGains": {},
+      "animation": "pickup",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 5
+      },
+      "emitsEvent": "event_tossed"
     }
   ]
 }
