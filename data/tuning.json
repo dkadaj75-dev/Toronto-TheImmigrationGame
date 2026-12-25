@@ -249,7 +249,11 @@
       "pet": "Idle",
       "warm": "Idle",
       "dj": "Idle",
-      "pickup": "Idle"
+      "pickup": "Idle",
+      "hug": "Idle",
+      "salute": "Idle",
+      "look_up": "Idle",
+      "lean": "Idle"
     },
     "animationPaths": [],
     "marker": {
@@ -1100,6 +1104,76 @@
             0.08,
             0.02,
             0
+          ]
+        ]
+      },
+      "hug": {
+        "seconds": 3.2,
+        "leanDeg": 5,
+        "nodDeg": 12,
+        "from": "chest",
+        "right": [
+          [
+            0,
+            0.09,
+            0.08,
+            0.36
+          ],
+          [
+            0.5,
+            0.07,
+            0.1,
+            0.37
+          ]
+        ],
+        "left": [
+          [
+            0,
+            0.09,
+            -0.05,
+            0.36
+          ],
+          [
+            0.5,
+            0.07,
+            -0.03,
+            0.37
+          ]
+        ]
+      },
+      "salute": {
+        "seconds": 4,
+        "nodDeg": -8,
+        "from": "chest",
+        "right": [
+          [
+            0,
+            -0.02,
+            -0.09,
+            0.1
+          ],
+          [
+            0.5,
+            -0.02,
+            -0.08,
+            0.105
+          ]
+        ]
+      },
+      "look_up": {
+        "seconds": 5,
+        "nodDeg": -14
+      },
+      "lean": {
+        "seconds": 5,
+        "leanDeg": 7,
+        "nodDeg": -12,
+        "right": [
+          [
+            0,
+            0.03,
+            0.02,
+            0.02
           ]
         ]
       }

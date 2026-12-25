@@ -1109,6 +1109,29 @@ An asset can author MULTIPLE sit/lie locations; any character (player or NPC) cl
 - **Slower trouble**: random events start `schedule.graceHours` (30) after the tour; no action can start a fire up to day `tuning.fire.safeDays`.
 - **Boxes** can be unpacked or thrown out, and are worth nothing (see §7.86). Tests: `test/guide.test.ts`, `test/quests.test.ts`, `test/tool-forms.test.mjs`.
 
+## 7.86 Every object does something — as-built (2026-12-25)
+
+Designer rule: *every asset, other than the building layout itself, is interactive or adds/removes something, and
+nothing is stuck there for ever.* `test/content.test.ts` now enforces it on the live data: apart from the `door` and
+`window` categories, every object has at least one interaction, and can be sold, got rid of (`clearedBy`), held in a
+hand, or belongs to a public place (a map with `lot`). An object added in the Asset Manager without either fails the test.
+
+- **What was only decoration now does something**: paintings, posters and flags (admire, salute, nod at the raccoon), rug
+  (lie on the floor about it), nightstand and filing cabinet (search the drawer: it opens), tables (dominoes against
+  yourself, newspaper), counters (chop onions, blame the onions), trees, lamp posts and pond (hug, lean, feed the ducks,
+  which is illegal), menu board, number screen, blackboard, bottles, string lights and neon (switchable). They still
+  add or remove room comfort through `environmentScore`; the number screen and the filing cabinet now lower it.
+- **Rubbish from the start** (boxes): not for sale, `sellable: false`, lowers the room, and leaves for good through
+  either of its two interactions (`clearedBy`). The buy panel shows what an object gives or takes ("Room +3").
+- **Surprises**: a *Fire another event* effect may list several (`or: [ids]`, Event Editor: *or, at random*); one of them
+  is picked each time (`eventOptions`, `pickEvent` in `game/events.ts`). Cycle check, rename and the "fired by" list follow
+  all of them. Used for the drawer, the file, Gordon the plaster deer, photos for mamá and so on.
+- **18 more things to buy**: leather sofa and armchair, futon, recliner, beanbag, gaming chair, metal bed, tripod lamp,
+  neon pineapple, portable AC, clock, Gordon, corkboard, bar cart, kitchen cart (a surface), wardrobe (doors open),
+  toaster (four slots, one dream), succulent. Comfort differs by price, not only looks (`needMultipliers`).
+- **Poses**: `standBack` may be negative: walk up as usual, then step in (hug a tree). New gestures `hug`, `salute`, `lean`,
+  `look_up` in `tuning.character.gestures`; hand-held `smartphone` and `newspaper` through `carriedAsset`.
+
 ## 7.87 Real furniture, real sizes, real light — as-built (2026-12-25)
 
 - **The 3D set was rebuilt** (`scripts/models`, its README explains how): scanned furniture, surface photos and Blender recipes instead of plain boxes. Sources and licences: `CREDITS.md`; the short version is `thanks` in `data/title.json` (title → Options → Credits; System editor → *who made the models*).

@@ -561,7 +561,8 @@ export interface EventEffectRelationshipDelta extends EventEffectBase { type: 'r
 export interface EventEffectSpawnTransient extends EventEffectBase { type: 'spawnTransient'; asset: string; }
 export interface EventEffectAssetState extends EventEffectBase { type: 'assetState'; state: string; }
 export interface EventEffectSound extends EventEffectBase { type: 'sound'; sound: string; }
-export interface EventEffectFireEvent extends EventEffectBase { type: 'fireEvent'; event: string; }
+/** With `or`, one of them all is picked at random: "you find a coin / a coupon / someone's tooth". */
+export interface EventEffectFireEvent extends EventEffectBase { type: 'fireEvent'; event: string; or?: string[]; }
 export interface EventEffectGrantContact extends EventEffectBase { type: 'grantContact'; npc: string; }
 /** Bumps a designer counter readable as `counters.<id>` (see game/lifestats.ts). */
 export interface EventEffectCounter extends EventEffectBase { type: 'counter'; counter: string; amount: number; }

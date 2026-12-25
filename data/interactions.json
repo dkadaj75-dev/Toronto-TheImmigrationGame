@@ -2027,6 +2027,442 @@
         "baseSeconds": 5
       },
       "emitsEvent": "event_tossed"
+    },
+    {
+      "id": "admire_art",
+      "name": "Pretend to understand it",
+      "needGains": {
+        "fun": 1.4
+      },
+      "skillGains": {
+        "intelligence": 0.04
+      },
+      "animation": "look_up",
+      "autonomyEligible": true,
+      "primaryNeed": "fun",
+      "duration": {
+        "baseSeconds": 9
+      },
+      "standBack": 0.55,
+      "emitsEvent": "event_art"
+    },
+    {
+      "id": "floor_time",
+      "name": "Lie on the floor about it",
+      "needGains": {
+        "comfort": 1.6,
+        "energy": 0.7
+      },
+      "skillGains": {},
+      "animation": "lie_sleep",
+      "autonomyEligible": true,
+      "primaryNeed": "comfort"
+    },
+    {
+      "id": "sing_anthem",
+      "name": "Sing the anthem, all eleven verses",
+      "needGains": {
+        "fun": 1,
+        "social": 0.7,
+        "comfort": 0.4
+      },
+      "skillGains": {
+        "charisma": 0.04
+      },
+      "animation": "salute",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 18
+      },
+      "emitsEvent": "event_anthem",
+      "standBack": 0.3
+    },
+    {
+      "id": "practise_anthem",
+      "name": "Learn the anthem (the humming part)",
+      "needGains": {
+        "fun": -0.2,
+        "social": 0.3
+      },
+      "skillGains": {
+        "english": 0.08,
+        "french": 0.04
+      },
+      "animation": "salute",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 14
+      },
+      "standBack": 0.2
+    },
+    {
+      "id": "practise_sorry",
+      "name": "Practise saying sorry",
+      "needGains": {
+        "social": 0.5,
+        "fun": 0.2
+      },
+      "skillGains": {
+        "english": 0.05,
+        "charisma": 0.08
+      },
+      "animation": "Talking",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 12
+      },
+      "emitsEvent": "event_sorry",
+      "standBack": 0.3
+    },
+    {
+      "id": "nod_raccoon",
+      "name": "Nod at the raccoon. He gets it.",
+      "needGains": {
+        "fun": 1.6,
+        "comfort": 0.8
+      },
+      "skillGains": {},
+      "animation": "look_up",
+      "autonomyEligible": true,
+      "primaryNeed": "fun",
+      "duration": {
+        "baseSeconds": 6
+      },
+      "standBack": 0.3
+    },
+    {
+      "id": "rummage_drawer",
+      "name": "Look for money in the drawer",
+      "needGains": {
+        "fun": 0.3
+      },
+      "skillGains": {},
+      "animation": "stand_use",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 5
+      },
+      "emitsEvent": "event_drawer"
+    },
+    {
+      "id": "play_dominoes",
+      "name": "Play dominoes against yourself",
+      "needGains": {
+        "fun": 1.7,
+        "social": 0.1
+      },
+      "skillGains": {
+        "intelligence": 0.03
+      },
+      "animation": "sit_write",
+      "autonomyEligible": true,
+      "primaryNeed": "fun",
+      "duration": {
+        "baseSeconds": 26
+      },
+      "seatAware": true,
+      "seatSearch": "nearest",
+      "emitsEvent": "event_dominoes"
+    },
+    {
+      "id": "read_newspaper",
+      "name": "Read yesterday's newspaper",
+      "needGains": {
+        "fun": 0.6,
+        "comfort": 0.6
+      },
+      "skillGains": {
+        "english": 0.08,
+        "intelligence": 0.03
+      },
+      "animation": "Reading",
+      "autonomyEligible": true,
+      "primaryNeed": "fun",
+      "duration": {
+        "baseSeconds": 20
+      },
+      "pose": "sit",
+      "seatAware": true,
+      "seatSearch": "nearest",
+      "faceTarget": false,
+      "carriedAsset": {
+        "assetId": "newspaper",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
+      },
+      "emitsEvent": "event_newspaper"
+    },
+    {
+      "id": "chop_onions",
+      "name": "Chop onions, blame the onions",
+      "needGains": {
+        "comfort": 0.9,
+        "hygiene": -0.3
+      },
+      "skillGains": {
+        "cooking": 0.09
+      },
+      "animation": "cook",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 14
+      },
+      "emitsEvent": "event_onions"
+    },
+    {
+      "id": "read_menu",
+      "name": "Read the menu out loud",
+      "needGains": {
+        "hunger": -0.3,
+        "fun": 0.4
+      },
+      "skillGains": {
+        "english": 0.09
+      },
+      "animation": "Talking",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 10
+      },
+      "emitsEvent": "event_menu",
+      "standBack": 0.5
+    },
+    {
+      "id": "photo_for_mama",
+      "name": "Take a photo for mamá",
+      "needGains": {
+        "social": 1.4,
+        "fun": 1
+      },
+      "skillGains": {},
+      "animation": "phone_text",
+      "autonomyEligible": true,
+      "primaryNeed": "social",
+      "duration": {
+        "baseSeconds": 7
+      },
+      "emitsEvent": "event_photo",
+      "standBack": 0.6,
+      "carriedAsset": {
+        "assetId": "smartphone",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
+      }
+    },
+    {
+      "id": "hug_tree",
+      "name": "Hug it. It asks for no papers.",
+      "needGains": {
+        "comfort": 2,
+        "social": 1
+      },
+      "skillGains": {},
+      "animation": "hug",
+      "autonomyEligible": true,
+      "primaryNeed": "social",
+      "duration": {
+        "baseSeconds": 9
+      },
+      "emitsEvent": "event_tree",
+      "standBack": -0.52
+    },
+    {
+      "id": "lean_lamppost",
+      "name": "Lean on it, dramatically",
+      "needGains": {
+        "fun": 1.5
+      },
+      "skillGains": {
+        "charisma": 0.05
+      },
+      "animation": "lean",
+      "autonomyEligible": true,
+      "primaryNeed": "fun",
+      "duration": {
+        "baseSeconds": 8
+      },
+      "emitsEvent": "event_lamppost",
+      "standBack": -0.12
+    },
+    {
+      "id": "feed_ducks",
+      "name": "Feed the ducks (illegal)",
+      "needGains": {
+        "fun": 2,
+        "social": 0.7
+      },
+      "skillGains": {},
+      "animation": "serve",
+      "autonomyEligible": true,
+      "primaryNeed": "fun",
+      "duration": {
+        "baseSeconds": 11
+      },
+      "cost": 1,
+      "emitsEvent": "event_ducks"
+    },
+    {
+      "id": "stare_at_number",
+      "name": "Stare at the number",
+      "needGains": {
+        "fun": -0.4,
+        "comfort": -0.2
+      },
+      "skillGains": {
+        "intelligence": 0.02
+      },
+      "animation": "look_up",
+      "autonomyEligible": true,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 10
+      },
+      "emitsEvent": "event_number_back",
+      "standBack": 0.6
+    },
+    {
+      "id": "find_your_file",
+      "name": "Look for your own file",
+      "needGains": {
+        "fun": -0.2
+      },
+      "skillGains": {
+        "intelligence": 0.04
+      },
+      "animation": "stand_use",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 9
+      },
+      "emitsEvent": "event_file"
+    },
+    {
+      "id": "write_lines",
+      "name": "Write \"I will network\" fifty times",
+      "needGains": {
+        "fun": -0.4,
+        "comfort": -0.2
+      },
+      "skillGains": {
+        "english": 0.09,
+        "intelligence": 0.04
+      },
+      "animation": "press",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 16
+      },
+      "emitsEvent": "event_lines"
+    },
+    {
+      "id": "read_labels",
+      "name": "Read the labels like a sommelier",
+      "needGains": {
+        "fun": 1
+      },
+      "skillGains": {
+        "french": 0.05
+      },
+      "animation": "press",
+      "autonomyEligible": true,
+      "primaryNeed": "fun",
+      "duration": {
+        "baseSeconds": 9
+      },
+      "emitsEvent": "event_labels"
+    },
+    {
+      "id": "cool_down",
+      "name": "Stand in the only cold air in the building",
+      "needGains": {
+        "comfort": 2.6
+      },
+      "skillGains": {},
+      "animation": "warm",
+      "autonomyEligible": true,
+      "primaryNeed": "comfort",
+      "duration": {
+        "baseSeconds": 12
+      }
+    },
+    {
+      "id": "ask_gordon",
+      "name": "Ask Gordon for advice",
+      "needGains": {
+        "social": 0.6,
+        "fun": 0.6
+      },
+      "skillGains": {},
+      "animation": "Talking",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 8
+      },
+      "emitsEvent": "event_gordon"
+    },
+    {
+      "id": "red_string",
+      "name": "Connect everything with red string",
+      "needGains": {
+        "fun": 1
+      },
+      "skillGains": {
+        "intelligence": 0.08
+      },
+      "animation": "press",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 13
+      },
+      "emitsEvent": "event_string"
+    },
+    {
+      "id": "watch_clock",
+      "name": "Watch time pass, professionally",
+      "needGains": {
+        "comfort": 0.7,
+        "fun": -0.5
+      },
+      "skillGains": {},
+      "animation": "look_up",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 10
+      },
+      "emitsEvent": "event_clock",
+      "standBack": 0.4
+    },
+    {
+      "id": "make_toast",
+      "name": "Make toast, the national dish",
+      "needGains": {},
+      "skillGains": {},
+      "animation": "press",
+      "autonomyEligible": true,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 5
+      },
+      "cost": 2,
+      "food": {
+        "hungerGain": 14
+      },
+      "spawnsAsset": {
+        "assetId": "snack",
+        "actionId": "consume_food"
+      },
+      "faceTarget": false
     }
   ]
 }

@@ -3404,6 +3404,1275 @@
           "body": "You will remember exactly what was in there at 3 a.m., for the rest of your life."
         }
       ]
+    },
+    {
+      "id": "event_art",
+      "name": "Admiring the painting",
+      "chancePercent": 25,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_art_got_it",
+          "or": [
+            "event_art_upside_down"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_art_got_it",
+      "name": "Art: understood",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 6
+        },
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "intelligence",
+          "amount": 0.5
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "You got it",
+          "body": "It is about loss. Or a cow. You nod, in case someone is watching."
+        }
+      ]
+    },
+    {
+      "id": "event_art_upside_down",
+      "name": "Art: upside down",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 8
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "It was upside down",
+          "body": "You turn it around. Now it is worse, but correct."
+        }
+      ]
+    },
+    {
+      "id": "event_anthem",
+      "name": "Anthem sung",
+      "chancePercent": 60,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_anthem_neighbour",
+          "or": [
+            "event_anthem_ceiling",
+            "event_anthem_tear"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_anthem_neighbour",
+      "name": "Anthem: a second voice",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "social",
+          "amount": 12
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "The neighbour joined in",
+          "body": "From upstairs, a second voice. Then a third. Nobody here has ever met. Nobody will."
+        }
+      ]
+    },
+    {
+      "id": "event_anthem_ceiling",
+      "name": "Anthem: the broom",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": -3
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 6
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "The ceiling replied",
+          "body": "Three knocks with a broom. In tempo, to be fair."
+        }
+      ]
+    },
+    {
+      "id": "event_anthem_tear",
+      "name": "Anthem: something in your eye",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": 7
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Something in your eye",
+          "body": "It is the onions. There are no onions."
+        }
+      ]
+    },
+    {
+      "id": "event_sorry",
+      "name": "Practising sorry",
+      "chancePercent": 35,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_sorry_forgiven",
+          "or": [
+            "event_sorry_chain"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_sorry_forgiven",
+      "name": "Sorry: forgiven",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": 6
+        },
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "charisma",
+          "amount": 1
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "The poster forgave you",
+          "body": "You did not do anything. That is the advanced level."
+        }
+      ]
+    },
+    {
+      "id": "event_sorry_chain",
+      "name": "Sorry: chain reaction",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "social",
+          "amount": 10
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "A stranger apologised back",
+          "body": "Through the wall. You apologised for that. It went on for eleven minutes."
+        }
+      ]
+    },
+    {
+      "id": "event_drawer",
+      "name": "Rummaging in the drawer",
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_drawer_coins",
+          "or": [
+            "event_drawer_sleep",
+            "event_drawer_note",
+            "event_drawer_tooth",
+            "event_drawer_nothing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_drawer_coins",
+      "name": "Drawer: coins",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "funds",
+          "at": "sim",
+          "amount": 3
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 3
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "C$3 and a button",
+          "body": "You keep the button. It feels like the start of something."
+        }
+      ]
+    },
+    {
+      "id": "event_drawer_sleep",
+      "name": "Drawer: melatonin",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "energy",
+          "amount": 7
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Melatonin, best before 2016",
+          "body": "It is a vitamin now, probably."
+        }
+      ]
+    },
+    {
+      "id": "event_drawer_note",
+      "name": "Drawer: a note",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 6
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "A note from the last tenant",
+          "body": "\"Do not open the other drawer.\" There is no other drawer."
+        }
+      ]
+    },
+    {
+      "id": "event_drawer_tooth",
+      "name": "Drawer: a tooth",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "hygiene",
+          "amount": -5
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 4
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "A tooth",
+          "body": "Not yours. You counted. Twice."
+        }
+      ]
+    },
+    {
+      "id": "event_drawer_nothing",
+      "name": "Drawer: nothing",
+      "cooldownSeconds": 300,
+      "effects": [
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Nothing",
+          "body": "You close the drawer. You open it again. Still nothing. This is called hope."
+        }
+      ]
+    },
+    {
+      "id": "event_dominoes",
+      "name": "Dominoes alone",
+      "chancePercent": 35,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_dominoes_cheat",
+          "or": [
+            "event_dominoes_lost"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_dominoes_cheat",
+      "name": "Dominoes: cheating",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 6
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "You caught yourself cheating",
+          "body": "You looked at your own tiles. You no longer trust you."
+        }
+      ]
+    },
+    {
+      "id": "event_dominoes_lost",
+      "name": "Dominoes: lost",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": -3
+        },
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "intelligence",
+          "amount": 0.5
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "You lost",
+          "body": "To yourself. There will be a rematch. There will be words."
+        }
+      ]
+    },
+    {
+      "id": "event_newspaper",
+      "name": "Reading the newspaper",
+      "chancePercent": 45,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_newspaper_rent",
+          "or": [
+            "event_newspaper_stars",
+            "event_newspaper_crossword"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_newspaper_rent",
+      "name": "News: rent",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": -4
+        },
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "finance",
+          "amount": 0.5
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "\"Rent up 9%, experts baffled\"",
+          "body": "The expert is a landlord. He is baffled from a boat."
+        }
+      ]
+    },
+    {
+      "id": "event_newspaper_stars",
+      "name": "News: horoscope",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 6
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Your horoscope",
+          "body": "\"Today a letter will change your life.\" It is a flyer for duct cleaning."
+        }
+      ]
+    },
+    {
+      "id": "event_newspaper_crossword",
+      "name": "News: crossword",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": -3
+        },
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "english",
+          "amount": 1
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Seven across",
+          "body": "Five letters, \"place you miss\". You write the wrong answer in pen."
+        }
+      ]
+    },
+    {
+      "id": "event_onions",
+      "name": "Chopping onions",
+      "chancePercent": 45,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_onions_cry",
+          "or": [
+            "event_onions_finger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_onions_cry",
+      "name": "Onions: a good cry",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": 12
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "A good cry",
+          "body": "Onions: C$1.49 a kilo. Therapy: C$180 an hour."
+        }
+      ]
+    },
+    {
+      "id": "event_onions_finger",
+      "name": "Onions: the finger",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": -6
+        },
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "cooking",
+          "amount": 1
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Almost a finger",
+          "body": "You still have ten. You count them in Spanish, to be sure."
+        }
+      ]
+    },
+    {
+      "id": "event_menu",
+      "name": "Reading the menu aloud",
+      "chancePercent": 35,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_menu_ordered",
+          "or": [
+            "event_menu_applause"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_menu_ordered",
+      "name": "Menu: you ordered",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "funds",
+          "at": "sim",
+          "amount": -4
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "hunger",
+          "amount": 14
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "You ordered by accident",
+          "body": "Reading aloud near a cashier is legally an order. It was soup."
+        }
+      ]
+    },
+    {
+      "id": "event_menu_applause",
+      "name": "Menu: applause",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "english",
+          "amount": 2
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "social",
+          "amount": 6
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "You said \"Worcestershire\"",
+          "body": "Correctly. A man took off his hat."
+        }
+      ]
+    },
+    {
+      "id": "event_photo",
+      "name": "Photo for mamá",
+      "chancePercent": 55,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_photo_eating",
+          "or": [
+            "event_photo_fridge",
+            "event_photo_group"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_photo_eating",
+      "name": "Photo: are you eating",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "social",
+          "amount": 10
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Mamá: \"Are you eating?\"",
+          "body": "You send a heart. You are not eating."
+        }
+      ]
+    },
+    {
+      "id": "event_photo_fridge",
+      "name": "Photo: on the fridge",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "social",
+          "amount": 8
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 4
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "She printed it",
+          "body": "You are on the fridge in Bogotá, next to your cousin the dentist. Slightly lower."
+        }
+      ]
+    },
+    {
+      "id": "event_photo_group",
+      "name": "Photo: the family group",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "social",
+          "amount": 14
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "energy",
+          "amount": -3
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "47 relatives reacted",
+          "body": "One asked if you can bring back an iPhone. One asked who you are."
+        }
+      ]
+    },
+    {
+      "id": "event_tree",
+      "name": "Hugging a tree",
+      "chancePercent": 30,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_tree_sap",
+          "or": [
+            "event_tree_jogger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_tree_sap",
+      "name": "Tree: sap",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "hygiene",
+          "amount": -8
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 5
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Maple syrup, early version",
+          "body": "It is on your sleeve. It is part of the sleeve now."
+        }
+      ]
+    },
+    {
+      "id": "event_tree_jogger",
+      "name": "Tree: a jogger",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "social",
+          "amount": 10
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "A jogger nodded at you",
+          "body": "In this city that is basically a marriage."
+        }
+      ]
+    },
+    {
+      "id": "event_lamppost",
+      "name": "Leaning on the lamp post",
+      "chancePercent": 30,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_lamppost_directions",
+          "or": [
+            "event_lamppost_gum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_lamppost_directions",
+      "name": "Lamp post: directions",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "social",
+          "amount": 8
+        },
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "charisma",
+          "amount": 0.5
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "\"Excuse me, where is Union Station?\"",
+          "body": "You point confidently. They will see a lot of the city today."
+        }
+      ]
+    },
+    {
+      "id": "event_lamppost_gum",
+      "name": "Lamp post: gum",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "hygiene",
+          "amount": -7
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Gum",
+          "body": "Several generations of it."
+        }
+      ]
+    },
+    {
+      "id": "event_ducks",
+      "name": "Feeding the ducks",
+      "chancePercent": 60,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_ducks_fine",
+          "or": [
+            "event_ducks_love",
+            "event_ducks_goose"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_ducks_fine",
+      "name": "Ducks: the fine",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "funds",
+          "at": "sim",
+          "amount": -40
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": -8
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "By-law 608: C$40",
+          "body": "The officer was in the reeds. He has been there since May."
+        }
+      ]
+    },
+    {
+      "id": "event_ducks_love",
+      "name": "Ducks: elected",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "social",
+          "amount": 10
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 4
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "You are their president now",
+          "body": "There is no salary, and one of them is already plotting."
+        }
+      ]
+    },
+    {
+      "id": "event_ducks_goose",
+      "name": "Ducks: the goose saw that",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": -7
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "The goose saw that",
+          "body": "It did not get bread. It has written down your jacket."
+        }
+      ]
+    },
+    {
+      "id": "event_number_back",
+      "name": "Number goes backwards",
+      "chancePercent": 40,
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": -4
+        },
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "intelligence",
+          "amount": 0.5
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "It went backwards",
+          "body": "C-847. C-846. C-845. Time is a federal jurisdiction."
+        }
+      ]
+    },
+    {
+      "id": "event_file",
+      "name": "Looking for your file",
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_file_other_you",
+          "or": [
+            "event_file_sandwich",
+            "event_file_pending"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_file_other_you",
+      "name": "File: another you",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": -6
+        },
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "intelligence",
+          "amount": 1
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Found it!",
+          "body": "Same name, same birthday, approved in 2011. He lives in Oakville. He has a boat."
+        }
+      ]
+    },
+    {
+      "id": "event_file_sandwich",
+      "name": "File: a sandwich",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "hunger",
+          "amount": 14
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "hygiene",
+          "amount": -4
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "A sandwich, filed under S",
+          "body": "From the previous government. Still better than the cafeteria."
+        }
+      ]
+    },
+    {
+      "id": "event_file_pending",
+      "name": "File: pending",
+      "cooldownSeconds": 300,
+      "effects": [
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Filed under P",
+          "body": "P for Pending. The drawer is four metres deep and somewhere it is raining."
+        }
+      ]
+    },
+    {
+      "id": "event_lines",
+      "name": "Writing lines",
+      "chancePercent": 40,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_lines_student",
+          "or": [
+            "event_lines_network"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_lines_student",
+      "name": "Lines: a student",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "charisma",
+          "amount": 1
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "social",
+          "amount": 5
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "A student took notes",
+          "body": "She paid C$19,000 for this semester. You feel you owe her a better sentence."
+        }
+      ]
+    },
+    {
+      "id": "event_lines_network",
+      "name": "Lines: networking",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "social",
+          "amount": 8
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "It worked",
+          "body": "At line forty-one somebody handed you a business card. It is for duct cleaning."
+        }
+      ]
+    },
+    {
+      "id": "event_labels",
+      "name": "Reading labels",
+      "chancePercent": 35,
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 6
+        },
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "french",
+          "amount": 1
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Notes of plum and regret",
+          "body": "You say \"terroir\" out loud. The bartender looks away, out of respect or pity."
+        }
+      ]
+    },
+    {
+      "id": "event_gordon",
+      "name": "Gordon speaks",
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_gordon_hamilton",
+          "or": [
+            "event_gordon_silence",
+            "event_gordon_cosign",
+            "event_gordon_blink"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_gordon_hamilton",
+      "name": "Gordon: Hamilton",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "finance",
+          "amount": 0.5
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 3
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Gordon says: Hamilton",
+          "body": "Everyone says Hamilton. Nobody says why."
+        }
+      ]
+    },
+    {
+      "id": "event_gordon_silence",
+      "name": "Gordon: silence",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "comfort",
+          "amount": 7
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Gordon says nothing",
+          "body": "The best advice you have had all year."
+        }
+      ]
+    },
+    {
+      "id": "event_gordon_cosign",
+      "name": "Gordon: never co-sign",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "finance",
+          "amount": 1
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Gordon says: never co-sign",
+          "body": "He has seen things. He was a wedding present."
+        }
+      ]
+    },
+    {
+      "id": "event_gordon_blink",
+      "name": "Gordon: blinked",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 9
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "energy",
+          "amount": -4
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Gordon blinked",
+          "body": "He is made of plaster. You sleep with the light on now."
+        }
+      ]
+    },
+    {
+      "id": "event_string",
+      "name": "Red string",
+      "chancePercent": 45,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_string_connected",
+          "or": [
+            "event_string_you"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_string_connected",
+      "name": "String: all connected",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "intelligence",
+          "amount": 1
+        },
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 5
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "It is all connected",
+          "body": "Rent. Geese. Your cousin's crypto. You take it down before anybody visits."
+        }
+      ]
+    },
+    {
+      "id": "event_string_you",
+      "name": "String: it was you",
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 8
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "Every string leads to you",
+          "body": "You sit down for a minute. Then you add a photo of the landlord and feel better."
+        }
+      ]
+    },
+    {
+      "id": "event_clock",
+      "name": "Watching the clock",
+      "chancePercent": 40,
+      "cooldownSeconds": 1500,
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 5
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "It is set to Paris",
+          "body": "You have been six hours early for everything. This explains the looks."
+        }
+      ]
     }
   ],
   "schedule": {

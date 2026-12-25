@@ -3,7 +3,7 @@
 // ordering/scope defaulting, never-throw degradation, the composition depth guard, and cycle
 // detection. Run: npx tsx test/events.test.ts
 
-import { EventFiringRegistry, MAX_EVENT_DEPTH, canFireAtDepth, eventCycles, findEvent, reachableEvents, resolveEvent } from '../game/events';
+import { EventFiringRegistry, MAX_EVENT_DEPTH, canFireAtDepth, eventCycles, findEvent, reachableEvents, eventOptions, pickEvent, resolveEvent } from '../game/events';
 import type { EventsData } from '../game/data';
 import type { EvalContext } from '../game/quests';
 
@@ -110,6 +110,17 @@ check('an event that fires nothing reaches nothing', reachableEvents(data, 'chai
   check('a restored cooldown still throttles', !reg2.canFire(cooldownDef, 130) && reg2.canFire(cooldownDef, 200));
   reg2.restore(undefined);
   check('restoring undefined clears the throttle', reg2.canFire(onceDef, 0) && reg2.canFire(cooldownDef, 130));
+}
+
+// one of several outcomes: searching a drawer
+{
+  const effect = { type: 'fireEvent' as const, event: 'coins', or: ['tooth', 'nothing'] };
+  check('all outcomes are known', eventOptions(effect).join() === 'coins,tooth,nothing');
+  check('each outcome gets its share', [0, 0.34, 0.99].map((roll) => pickEvent(effect, () => roll)).join() === 'coins,tooth,nothing');
+  check('a roll of exactly 1 is still an outcome', pickEvent(effect, () => 1) === 'nothing');
+  check('without alternatives it is simply the next event', pickEvent({ type: 'fireEvent', event: 'coins' }) === 'coins');
+  const drawer: EventsData = { events: [{ id: 'drawer', effects: [effect] }, { id: 'coins', effects: [] }, { id: 'tooth', effects: [{ type: 'fireEvent', event: 'drawer' }] }, { id: 'nothing', effects: [] }] };
+  check('a loop through an alternative is noticed', eventCycles(drawer, 'drawer') && reachableEvents(drawer, 'coins').length === 0);
 }
 
 if (failures > 0) { console.error(`\n${failures} FAILURE(S)`); process.exit(1); }

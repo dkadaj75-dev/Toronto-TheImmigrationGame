@@ -168,6 +168,7 @@ export async function finish(doc, out, { tris = 6000, tex = 512, normalTex = tex
   root.listExtensionsUsed().filter((e) => /meshopt|draco/i.test(e.extensionName)).forEach((e) => e.dispose());
   for (const m of root.listMaterials()) {
     m.setOcclusionTexture(null); // the game's light has no use for a second UV fetch
+    if (m.getAlphaMode() === 'BLEND' && !/glass/i.test(m.getName())) m.setAlphaMode('OPAQUE').setDoubleSided(true); // some scans call solid wood see-through
     if (dropNormal) m.setNormalTexture(null);
     for (const e of m.listExtensions()) if (!/transmission|emissive|unlit|clearcoat/i.test(e.extensionName)) m.setExtension(e.extensionName, null);
   }

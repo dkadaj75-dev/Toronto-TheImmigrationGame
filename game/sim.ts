@@ -187,13 +187,15 @@ export class SimAgent {
       const { grid } = this;
       const reached = reachableFrom(grid, [this.object.position.x, this.object.position.z]);
       const back = action.standBack ?? 0;
-      const spots = back ? [...standSpotsFor(instance, def, this.tuning, back), ...standSpotsFor(instance, def, this.tuning)] : standSpotsFor(instance, def, this.tuning);
-      for (const { pos } of spots) {
+      const usual = standSpotsFor(instance, def, this.tuning);
+      const spots = back > 0 ? [...standSpotsFor(instance, def, this.tuning, back), ...usual] : usual;
+      const close = back < 0 ? standSpotsFor(instance, def, this.tuning, back) : null; // walk up as usual, then step in
+      for (const [i, { pos }] of spots.entries()) {
         const cell = worldToCell(grid, pos[0], pos[1]);
         if (!isWalkable(grid, cell) || !reached[cell.row * grid.cols + cell.col] || wallBetween(grid, pos, instance.pos)) continue;
         // Walk through the safe cell centre, then act from the exact spot in front of the asset.
         const [sx, sz] = cellCenter(grid, cell);
-        if (this.route(sx, sz, pos)) return true;
+        if (this.route(sx, sz, close?.[i]?.pos ?? pos)) return true;
       }
       for (const [x, z] of standCellsNear(grid, instance.pos)) {
         const cell = worldToCell(grid, x, z);

@@ -366,7 +366,9 @@
         0.75,
         0.75
       ],
-      "interactions": [],
+      "interactions": [
+        "chop_onions"
+      ],
       "combustibility": {
         "chancePercent": 10,
         "delaySeconds": 20
@@ -383,7 +385,8 @@
       "icon": "icons/kit/counter.png",
       "meshFit": {
         "realSize": true
-      }
+      },
+      "useHeight": 0.93
     },
     {
       "id": "dining_table",
@@ -397,7 +400,9 @@
         1.5,
         0.75
       ],
-      "interactions": [],
+      "interactions": [
+        "play_dominoes"
+      ],
       "surfaceSockets": [
         {
           "offset": [
@@ -751,7 +756,9 @@
         0.8,
         0.06
       ],
-      "interactions": [],
+      "interactions": [
+        "admire_art"
+      ],
       "wallMounted": {
         "heightY": 1.75
       },
@@ -1924,11 +1931,23 @@
         2.3,
         1.5
       ],
-      "interactions": [],
+      "interactions": [
+        "floor_time"
+      ],
       "icon": "icons/kit/rug.png",
       "blocksNav": false,
       "meshFit": {
         "realSize": true
+      },
+      "usePose": {
+        "lie": {
+          "offset": [
+            0,
+            0
+          ],
+          "y": -0.87,
+          "facingDeg": 90
+        }
       }
     },
     {
@@ -2088,7 +2107,9 @@
         1,
         0.06
       ],
-      "interactions": [],
+      "interactions": [
+        "sing_anthem"
+      ],
       "icon": "icons/kit/flag_colombia.png",
       "wallMounted": {
         "heightY": 2
@@ -2110,7 +2131,9 @@
         0.6,
         0.03
       ],
-      "interactions": [],
+      "interactions": [
+        "practise_sorry"
+      ],
       "icon": "icons/kit/poster_canada.png",
       "wallMounted": {
         "heightY": 1.6
@@ -2132,7 +2155,9 @@
         0.6,
         0.03
       ],
-      "interactions": [],
+      "interactions": [
+        "nod_raccoon"
+      ],
       "icon": "icons/kit/poster_raccoon.png",
       "wallMounted": {
         "heightY": 1.6
@@ -2154,7 +2179,10 @@
         1.5,
         0.06
       ],
-      "interactions": [],
+      "interactions": [
+        "turn_on",
+        "turn_off"
+      ],
       "icon": "icons/kit/party_lights.png",
       "wallMounted": {
         "heightY": 2.25
@@ -2287,7 +2315,9 @@
         0.5,
         0.5
       ],
-      "interactions": [],
+      "interactions": [
+        "rummage_drawer"
+      ],
       "icon": "icons/kit/nightstand.png",
       "movingParts": [
         {
@@ -2298,7 +2328,8 @@
             0.18
           ]
         }
-      ]
+      ],
+      "useHeight": 0.42
     },
     {
       "id": "boxes",
@@ -2423,7 +2454,9 @@
         0.8,
         0.8
       ],
-      "interactions": [],
+      "interactions": [
+        "read_newspaper"
+      ],
       "icon": "icons/kit/cafe_table.png",
       "surfaceSockets": [
         {
@@ -2487,7 +2520,9 @@
         1.5,
         0.06
       ],
-      "interactions": [],
+      "interactions": [
+        "read_menu"
+      ],
       "icon": "icons/kit/menu_board.png",
       "wallMounted": {
         "heightY": 1.9
@@ -2495,7 +2530,8 @@
       "blocksNav": false,
       "meshFit": {
         "realSize": true
-      }
+      },
+      "useHeight": 0
     },
     {
       "id": "bar_counter",
@@ -2533,11 +2569,14 @@
         2,
         0.43
       ],
-      "interactions": [],
+      "interactions": [
+        "read_labels"
+      ],
       "icon": "icons/kit/bar_shelf.png",
       "meshFit": {
         "realSize": true
-      }
+      },
+      "useHeight": 1.2
     },
     {
       "id": "dance_floor",
@@ -2614,7 +2653,7 @@
           ]
         }
       ],
-      "useHeight": 1.0,
+      "useHeight": 1,
       "meshFit": {
         "realSize": true
       }
@@ -2631,7 +2670,11 @@
         1.6,
         0.06
       ],
-      "interactions": [],
+      "interactions": [
+        "photo_for_mama",
+        "turn_on",
+        "turn_off"
+      ],
       "icon": "icons/kit/neon_rumba.png",
       "wallMounted": {
         "heightY": 2
@@ -2661,12 +2704,16 @@
         0.8,
         0.8
       ],
-      "interactions": [],
+      "interactions": [
+        "hug_tree",
+        "photo_for_mama"
+      ],
       "icon": "icons/kit/maple_tree.png",
       "meshFit": {
         "realSize": true,
         "scale": 0.85
-      }
+      },
+      "useHeight": 1.1
     },
     {
       "id": "green_tree",
@@ -2680,12 +2727,15 @@
         0.8,
         0.8
       ],
-      "interactions": [],
+      "interactions": [
+        "hug_tree"
+      ],
       "icon": "icons/kit/green_tree.png",
       "meshFit": {
         "realSize": true,
         "scale": 0.9
-      }
+      },
+      "useHeight": 1.1
     },
     {
       "id": "park_bench",
@@ -2794,7 +2844,9 @@
         0.4,
         0.4
       ],
-      "interactions": [],
+      "interactions": [
+        "lean_lamppost"
+      ],
       "icon": "icons/kit/streetlamp.png",
       "light": {
         "color": "#ffe2a0",
@@ -2806,7 +2858,8 @@
       },
       "meshFit": {
         "realSize": true
-      }
+      },
+      "useHeight": 1.42
     },
     {
       "id": "pond",
@@ -2820,11 +2873,15 @@
         3.16,
         2.1
       ],
-      "interactions": [],
+      "interactions": [
+        "feed_ducks",
+        "photo_for_mama"
+      ],
       "icon": "icons/kit/pond.png",
       "meshFit": {
         "realSize": true
-      }
+      },
+      "useHeight": 0.3
     },
     {
       "id": "goose",
@@ -2918,7 +2975,8 @@
         1.5
       ],
       "interactions": [
-        "sit"
+        "sit",
+        "play_dominoes"
       ],
       "icon": "icons/kit/picnic_table.png",
       "seats": 2,
@@ -2969,7 +3027,7 @@
       "container": {
         "capacity": 20
       },
-      "useHeight": 1.0,
+      "useHeight": 1,
       "meshFit": {
         "realSize": true
       }
@@ -3207,12 +3265,14 @@
       "mesh": "models/kit/now_serving.glb",
       "buyPrice": 150,
       "sellPrice": 105,
-      "environmentScore": 0,
+      "environmentScore": -1,
       "footprint": [
         1.4,
         0.07
       ],
-      "interactions": [],
+      "interactions": [
+        "stare_at_number"
+      ],
       "icon": "icons/kit/now_serving.png",
       "wallMounted": {
         "heightY": 2
@@ -3242,7 +3302,10 @@
         0.35,
         0.35
       ],
-      "interactions": [],
+      "interactions": [
+        "practise_anthem",
+        "photo_for_mama"
+      ],
       "icon": "icons/kit/flag_canada.png",
       "meshFit": {
         "realSize": true
@@ -3271,17 +3334,19 @@
     },
     {
       "id": "filing_cabinet",
-      "name": "Filing cabinet (your file is not here)",
+      "name": "Filing cabinet",
       "category": "decor",
       "mesh": "models/kit/filing_cabinet.glb",
       "buyPrice": 170,
       "sellPrice": 119,
-      "environmentScore": 0,
+      "environmentScore": -1,
       "footprint": [
         1,
         0.5
       ],
-      "interactions": [],
+      "interactions": [
+        "find_your_file"
+      ],
       "icon": "icons/kit/filing_cabinet.png",
       "movingParts": [
         {
@@ -3310,7 +3375,9 @@
         2,
         0.08
       ],
-      "interactions": [],
+      "interactions": [
+        "write_lines"
+      ],
       "icon": "icons/kit/blackboard.png",
       "wallMounted": {
         "heightY": 1.55
@@ -3318,7 +3385,8 @@
       "blocksNav": false,
       "meshFit": {
         "realSize": true
-      }
+      },
+      "useHeight": 0
     },
     {
       "id": "school_desk",
@@ -3403,7 +3471,9 @@
         0.62,
         0.64
       ],
-      "interactions": [],
+      "interactions": [
+        "talk_to_plant"
+      ],
       "icon": "icons/kit/potted_palm.png",
       "meshFit": {
         "realSize": true
@@ -3549,6 +3619,742 @@
         "perishHours": 12,
         "rottenAssetId": "rotten_food"
       },
+      "meshFit": {
+        "realSize": true
+      }
+    },
+    {
+      "id": "sofa_leather",
+      "name": "Leather sofa (someone's divorce)",
+      "category": "seating",
+      "mesh": "models/kit/sofa_leather.glb",
+      "buyPrice": 780,
+      "sellPrice": 546,
+      "environmentScore": 4,
+      "footprint": [
+        1.95,
+        0.95
+      ],
+      "interactions": [
+        "sit",
+        "nap"
+      ],
+      "icon": "icons/kit/sofa_leather.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "seats": 2,
+      "seatTarget": true,
+      "featureCategories": [
+        "comfort"
+      ],
+      "needMultipliers": {
+        "comfort": 1.45
+      },
+      "combustibility": {
+        "chancePercent": 35,
+        "delaySeconds": 14
+      },
+      "usePose": {
+        "sit": {
+          "offset": [
+            -0.36,
+            0.05
+          ],
+          "y": 0.025
+        },
+        "lie": {
+          "offset": [
+            -0.09,
+            0.030000000000000002
+          ],
+          "y": -0.455,
+          "facingDeg": 90
+        }
+      },
+      "useLocations": {
+        "sit": [
+          {
+            "offset": [
+              -0.36,
+              0.05
+            ],
+            "y": 0.025
+          },
+          {
+            "offset": [
+              0.36,
+              0.05
+            ],
+            "y": 0.025
+          }
+        ]
+      }
+    },
+    {
+      "id": "futon",
+      "name": "Futon (temporary since 2019)",
+      "category": "seating",
+      "mesh": "models/kit/futon.glb",
+      "buyPrice": 190,
+      "sellPrice": 133,
+      "environmentScore": 1,
+      "footprint": [
+        1.95,
+        0.98
+      ],
+      "interactions": [
+        "sit",
+        "nap"
+      ],
+      "icon": "icons/kit/futon.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "seats": 2,
+      "seatTarget": true,
+      "featureCategories": [
+        "comfort"
+      ],
+      "needMultipliers": {
+        "comfort": 1.05,
+        "energy": 0.8
+      },
+      "combustibility": {
+        "chancePercent": 50,
+        "delaySeconds": 10
+      },
+      "usePose": {
+        "sit": {
+          "offset": [
+            -0.45,
+            0.03
+          ],
+          "y": 0.015
+        },
+        "lie": {
+          "offset": [
+            -0.09,
+            0.009999999999999998
+          ],
+          "y": -0.465,
+          "facingDeg": 90
+        }
+      },
+      "useLocations": {
+        "sit": [
+          {
+            "offset": [
+              -0.45,
+              0.03
+            ],
+            "y": 0.015
+          },
+          {
+            "offset": [
+              0.45,
+              0.03
+            ],
+            "y": 0.015
+          }
+        ]
+      }
+    },
+    {
+      "id": "armchair_leather",
+      "name": "Leather armchair (for monologues)",
+      "category": "seating",
+      "mesh": "models/kit/armchair_leather.glb",
+      "buyPrice": 360,
+      "sellPrice": 252,
+      "environmentScore": 3,
+      "footprint": [
+        1,
+        1
+      ],
+      "interactions": [
+        "sit"
+      ],
+      "icon": "icons/kit/armchair_leather.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "seatTarget": true,
+      "featureCategories": [
+        "comfort"
+      ],
+      "needMultipliers": {
+        "comfort": 1.4
+      },
+      "combustibility": {
+        "chancePercent": 35,
+        "delaySeconds": 12
+      },
+      "usePose": {
+        "sit": {
+          "offset": [
+            0,
+            0.05
+          ],
+          "y": 0.165
+        }
+      }
+    },
+    {
+      "id": "recliner",
+      "name": "Recliner (dad mode)",
+      "category": "seating",
+      "mesh": "models/kit/recliner.glb",
+      "buyPrice": 430,
+      "sellPrice": 301,
+      "environmentScore": 2,
+      "footprint": [
+        0.86,
+        0.94
+      ],
+      "interactions": [
+        "sit"
+      ],
+      "icon": "icons/kit/recliner.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "seatTarget": true,
+      "featureCategories": [
+        "comfort"
+      ],
+      "needMultipliers": {
+        "comfort": 1.6
+      },
+      "combustibility": {
+        "chancePercent": 35,
+        "delaySeconds": 12
+      },
+      "usePose": {
+        "sit": {
+          "offset": [
+            0,
+            0.08
+          ],
+          "y": 0.025
+        }
+      }
+    },
+    {
+      "id": "beanbag",
+      "name": "Beanbag (startup culture)",
+      "category": "seating",
+      "mesh": "models/kit/beanbag.glb",
+      "buyPrice": 60,
+      "sellPrice": 42,
+      "environmentScore": 1,
+      "footprint": [
+        1.05,
+        1.05
+      ],
+      "interactions": [
+        "sit"
+      ],
+      "icon": "icons/kit/beanbag.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "seatTarget": true,
+      "featureCategories": [
+        "comfort"
+      ],
+      "needMultipliers": {
+        "comfort": 1.1
+      },
+      "combustibility": {
+        "chancePercent": 60,
+        "delaySeconds": 8
+      },
+      "usePose": {
+        "sit": {
+          "offset": [
+            0,
+            0.1
+          ],
+          "y": 0.03
+        }
+      }
+    },
+    {
+      "id": "gaming_chair",
+      "name": "Gaming chair (for work, officially)",
+      "category": "seating",
+      "mesh": "models/kit/gaming_chair.glb",
+      "buyPrice": 180,
+      "sellPrice": 126,
+      "environmentScore": 1,
+      "footprint": [
+        0.62,
+        0.66
+      ],
+      "interactions": [
+        "sit"
+      ],
+      "icon": "icons/kit/gaming_chair.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "seatTarget": true,
+      "featureCategories": [
+        "comfort"
+      ],
+      "needMultipliers": {
+        "comfort": 1.2
+      },
+      "combustibility": {
+        "chancePercent": 35,
+        "delaySeconds": 12
+      },
+      "usePose": {
+        "sit": {
+          "offset": [
+            0,
+            0.02
+          ],
+          "y": 0.07
+        }
+      }
+    },
+    {
+      "id": "bed_metal",
+      "name": "Metal bed (squeaks in two languages)",
+      "category": "beds",
+      "mesh": "models/kit/bed_metal.glb",
+      "buyPrice": 460,
+      "sellPrice": 322,
+      "environmentScore": 2,
+      "footprint": [
+        1.65,
+        2.16
+      ],
+      "interactions": [
+        "sleep"
+      ],
+      "icon": "icons/kit/bed_metal.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "survivalImportance": 100,
+      "needMultipliers": {
+        "comfort": 1.2
+      },
+      "combustibility": {
+        "chancePercent": 30,
+        "delaySeconds": 15
+      },
+      "usePose": {
+        "lie": {
+          "offset": [
+            0,
+            -0.13
+          ],
+          "y": -0.22
+        },
+        "sit": {
+          "offset": [
+            0.36,
+            0.1
+          ],
+          "y": 0.255,
+          "facingDeg": 90
+        }
+      },
+      "useLocations": {
+        "sit": [
+          {
+            "offset": [
+              0.36,
+              0.1
+            ],
+            "y": 0.255,
+            "facingDeg": 90
+          },
+          {
+            "offset": [
+              -0.36,
+              0.1
+            ],
+            "y": 0.255,
+            "facingDeg": 270
+          }
+        ],
+        "lie": [
+          {
+            "offset": [
+              -0.36,
+              -0.13
+            ],
+            "y": -0.22
+          },
+          {
+            "offset": [
+              0.36,
+              -0.13
+            ],
+            "y": -0.22
+          }
+        ]
+      }
+    },
+    {
+      "id": "tripod_lamp",
+      "name": "Tripod lamp (influencer grade)",
+      "category": "decor",
+      "mesh": "models/kit/tripod_lamp.glb",
+      "buyPrice": 150,
+      "sellPrice": 105,
+      "environmentScore": 3,
+      "footprint": [
+        0.5,
+        0.5
+      ],
+      "interactions": [
+        "turn_on",
+        "turn_off"
+      ],
+      "icon": "icons/kit/tripod_lamp.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "light": {
+        "color": "#fff0bf",
+        "intensity": 2.4,
+        "distance": 5,
+        "yOffset": 1.35,
+        "defaultOn": false,
+        "environmentBonus": 3
+      },
+      "power": {
+        "ratePerHour": 0.1
+      },
+      "needMultipliers": {
+        "environment": 1.2
+      },
+      "useHeight": 1.05
+    },
+    {
+      "id": "pineapple_neon",
+      "name": "Neon pineapple",
+      "category": "decor",
+      "mesh": "models/kit/pineapple_neon.glb",
+      "buyPrice": 45,
+      "sellPrice": 31,
+      "environmentScore": 3,
+      "footprint": [
+        0.2,
+        0.14
+      ],
+      "interactions": [
+        "turn_on",
+        "turn_off"
+      ],
+      "icon": "icons/kit/pineapple_neon.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "placeableOnSurface": true,
+      "useHeight": 0.12,
+      "light": {
+        "color": "#ffd65a",
+        "intensity": 1,
+        "distance": 2.6,
+        "yOffset": 0.2,
+        "defaultOn": true,
+        "environmentBonus": 2
+      },
+      "power": {
+        "ratePerHour": 0.03
+      }
+    },
+    {
+      "id": "portable_ac",
+      "name": "Portable AC (one room, one hope)",
+      "category": "electronics",
+      "mesh": "models/kit/portable_ac.glb",
+      "buyPrice": 300,
+      "sellPrice": 210,
+      "environmentScore": 1,
+      "footprint": [
+        0.47,
+        0.43
+      ],
+      "interactions": [
+        "cool_down"
+      ],
+      "icon": "icons/kit/portable_ac.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "featureCategories": [
+        "comfort"
+      ],
+      "power": {
+        "ratePerHour": 0.4
+      },
+      "useHeight": 0.78
+    },
+    {
+      "id": "wall_clock",
+      "name": "Big clock",
+      "category": "decor",
+      "mesh": "models/kit/wall_clock.glb",
+      "buyPrice": 30,
+      "sellPrice": 21,
+      "environmentScore": 2,
+      "footprint": [
+        0.6,
+        0.05
+      ],
+      "interactions": [
+        "watch_clock"
+      ],
+      "icon": "icons/kit/wall_clock.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "wallMounted": {
+        "heightY": 1.75
+      },
+      "blocksNav": false
+    },
+    {
+      "id": "deer_head",
+      "name": "Gordon, a plaster deer",
+      "category": "decor",
+      "mesh": "models/kit/deer_head.glb",
+      "buyPrice": 70,
+      "sellPrice": 49,
+      "environmentScore": 2,
+      "footprint": [
+        0.2,
+        0.24
+      ],
+      "interactions": [
+        "ask_gordon"
+      ],
+      "icon": "icons/kit/deer_head.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "placeableOnSurface": true,
+      "useHeight": 0.3
+    },
+    {
+      "id": "corkboard",
+      "name": "Corkboard (conspiracy-ready)",
+      "category": "decor",
+      "mesh": "models/kit/corkboard.glb",
+      "buyPrice": 40,
+      "sellPrice": 28,
+      "environmentScore": 1,
+      "footprint": [
+        0.92,
+        0.05
+      ],
+      "interactions": [
+        "red_string"
+      ],
+      "icon": "icons/kit/corkboard.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "wallMounted": {
+        "heightY": 1.5
+      },
+      "blocksNav": false,
+      "useHeight": 0
+    },
+    {
+      "id": "bar_cart",
+      "name": "Bar cart (for adults, allegedly)",
+      "category": "decor",
+      "mesh": "models/kit/bar_cart.glb",
+      "buyPrice": 230,
+      "sellPrice": 161,
+      "environmentScore": 3,
+      "footprint": [
+        0.82,
+        0.42
+      ],
+      "interactions": [
+        "pour_a_glass_of_wine",
+        "grab_a_beer",
+        "read_labels"
+      ],
+      "icon": "icons/kit/bar_cart.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "useHeight": 0.85
+    },
+    {
+      "id": "kitchen_cart",
+      "name": "Kitchen cart",
+      "category": "surfaces",
+      "mesh": "models/kit/kitchen_cart.glb",
+      "buyPrice": 130,
+      "sellPrice": 91,
+      "environmentScore": 1,
+      "footprint": [
+        0.68,
+        0.48
+      ],
+      "interactions": [
+        "chop_onions"
+      ],
+      "icon": "icons/kit/kitchen_cart.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "surfaceSockets": [
+        {
+          "offset": [
+            0,
+            0
+          ],
+          "y": 0.89
+        }
+      ],
+      "useHeight": 0.9,
+      "combustibility": {
+        "chancePercent": 15,
+        "delaySeconds": 18
+      }
+    },
+    {
+      "id": "wardrobe",
+      "name": "Wardrobe (survived three moves)",
+      "category": "decor",
+      "mesh": "models/kit/wardrobe.glb",
+      "buyPrice": 290,
+      "sellPrice": 203,
+      "environmentScore": 3,
+      "footprint": [
+        1,
+        0.62
+      ],
+      "interactions": [
+        "change_outfit"
+      ],
+      "icon": "icons/kit/wardrobe.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "useHeight": 1.05,
+      "movingParts": [
+        {
+          "node": "door_left",
+          "angleDeg": -95,
+          "openSeconds": 0.6,
+          "holdSeconds": 2
+        },
+        {
+          "node": "door_right",
+          "angleDeg": 95,
+          "openSeconds": 0.7,
+          "holdSeconds": 1.8
+        }
+      ]
+    },
+    {
+      "id": "toaster",
+      "name": "Toaster (four slots, one dream)",
+      "category": "electronics",
+      "mesh": "models/kit/toaster.glb",
+      "buyPrice": 28,
+      "sellPrice": 20,
+      "environmentScore": 1,
+      "footprint": [
+        0.3,
+        0.34
+      ],
+      "interactions": [
+        "make_toast"
+      ],
+      "icon": "icons/kit/toaster.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "featureCategories": [
+        "electronics",
+        "kitchen"
+      ],
+      "placeableOnSurface": true,
+      "useHeight": 0.18
+    },
+    {
+      "id": "succulent",
+      "name": "Succulent (unkillable, we will see)",
+      "category": "decor",
+      "mesh": "models/kit/succulent.glb",
+      "buyPrice": 12,
+      "sellPrice": 8,
+      "environmentScore": 1,
+      "footprint": [
+        0.2,
+        0.2
+      ],
+      "interactions": [
+        "talk_to_plant"
+      ],
+      "icon": "icons/kit/succulent.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "placeableOnSurface": true,
+      "useHeight": 0.2
+    },
+    {
+      "id": "smartphone",
+      "name": "Smartphone (cracked)",
+      "category": "transient",
+      "mesh": "models/kit/smartphone.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.08,
+        0.12
+      ],
+      "interactions": [
+        "photo_for_mama"
+      ],
+      "buyable": false,
+      "carryHandle": [
+        -0.03,
+        -0.035,
+        -0.03
+      ],
+      "meshFit": {
+        "realSize": true
+      }
+    },
+    {
+      "id": "newspaper",
+      "name": "Yesterday's newspaper",
+      "category": "transient",
+      "mesh": "models/kit/newspaper.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.3,
+        0.28
+      ],
+      "interactions": [
+        "read_newspaper"
+      ],
+      "buyable": false,
+      "carryHandle": [
+        -0.12,
+        -0.08,
+        -0.075
+      ],
       "meshFit": {
         "realSize": true
       }

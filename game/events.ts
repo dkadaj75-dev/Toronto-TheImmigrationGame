@@ -11,7 +11,7 @@
 // Headless-testable: no DOM, no three.js. Malformed data degrades to "no effects" instead of
 // throwing, matching resolveVar's never-throw precedent.
 
-import type { EventDef, EventEffect, EventsData } from './data';
+import type { EventDef, EventEffect, EventEffectFireEvent, EventsData } from './data';
 import { evaluate, type EvalContext } from './quests';
 
 /** Where an effect applies. `target` = the asset instance that fired the event, `sim` = the player
@@ -88,6 +88,16 @@ export function canFireAtDepth(depth: number): boolean {
   return Number.isFinite(depth) && depth >= 0 && depth < MAX_EVENT_DEPTH;
 }
 
+/** All events a `fireEvent` effect may lead to. */
+export function eventOptions(effect: EventEffectFireEvent): string[] {
+  return [effect.event, ...(effect.or ?? [])].map((id) => id?.trim()).filter(Boolean);
+}
+/** The one it leads to this time. */
+export function pickEvent(effect: EventEffectFireEvent, rng: () => number = Math.random): string {
+  const options = eventOptions(effect);
+  return options[Math.min(options.length - 1, Math.floor(rng() * options.length))] ?? '';
+}
+
 /** Every event id this event can reach, following `fireEvent` effects. Pure graph walk used by the
  *  Event Editor to warn about cycles BEFORE the designer ships one. Cycles terminate. */
 export function reachableEvents(data: EventsData | undefined, id: string): string[] {
@@ -100,11 +110,12 @@ export function reachableEvents(data: EventsData | undefined, id: string): strin
     if (!def) continue;
     for (const effect of def.effects ?? []) {
       if (effect?.type !== 'fireEvent') continue;
-      const next = effect.event?.trim();
-      if (!next || seen.has(next)) continue;
-      seen.add(next);
-      out.push(next);
-      queue.push(next);
+      for (const next of eventOptions(effect)) {
+        if (seen.has(next)) continue;
+        seen.add(next);
+        out.push(next);
+        queue.push(next);
+      }
     }
   }
   return out;

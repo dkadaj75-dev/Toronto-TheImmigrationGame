@@ -10,7 +10,7 @@ import type { NpcsData } from '../game/npc';
 import type { SocialData } from '../game/social';
 import { ENGINE_ENDINGS, type ProgressData } from '../game/progress';
 import { LIFE_COUNTERS } from '../game/lifestats';
-import { MAX_EVENT_DEPTH } from '../game/events';
+import { MAX_EVENT_DEPTH, eventOptions } from '../game/events';
 import { placeSettingFor } from '../game/surfaces';
 
 let failures = 0;
@@ -54,13 +54,13 @@ check('every effect points at something real', effects.flatMap(([where, e]) => {
     case 'skillDelta': return bad(A.skill.has(e.skill), e.skill);
     case 'relationshipDelta': return bad(!e.npc || A.npc.has(e.npc), e.npc ?? '');
     case 'grantContact': return bad(A.npc.has(e.npc), e.npc);
-    case 'fireEvent': return bad(A.event.has(e.event), e.event);
+    case 'fireEvent': return bad(eventOptions(e).length > 0 && eventOptions(e).every((id) => A.event.has(id)), eventOptions(e).join());
     case 'ending': return bad(A.ending.has(e.ending), e.ending);
     default: return [];
   }
 }));
 const depth = (id: string, seen: string[] = []): number => seen.includes(id) ? Infinity
-  : 1 + Math.max(0, ...effects.flatMap(([where, e]) => (where === id && e.type === 'fireEvent' ? [depth(e.event, [...seen, id])] : [])));
+  : 1 + Math.max(0, ...effects.flatMap(([where, e]) => (where === id && e.type === 'fireEvent' ? eventOptions(e).map((next) => depth(next, [...seen, id])) : [])));
 check('no event chain loops or outruns the depth cap', events.events.filter((def) => depth(def.id) > MAX_EVENT_DEPTH).map((def) => def.id));
 check('dilemmas offer 2–4 answers and at least one is always available', events.events.filter((def) => def.choices)
   .filter((def) => def.choices!.length < 2 || def.choices!.length > 4 || def.choices!.every((choice) => choice.conditions)).map((def) => def.id));
@@ -115,7 +115,7 @@ const granted = new Set(['visitor', ...visas.visas.filter((x) => x.obtainedVia =
 check('every visa can be obtained', visas.visas.filter((x) => !granted.has(x.id)).map((x) => x.id));
 const reachable = new Set<string>([...actions.actions.flatMap((x) => x.emitsEvent ?? []), ...social.interactions.flatMap((x) => x.emitsEvent ?? []), ...events.events.filter((x) => x.random).map((x) => x.id),
   ...quests.quests.flatMap((x) => x.rewards.flatMap((r) => (r.type === 'event' ? [r.event] : []))), ...assets.assets.flatMap((x) => (x.accidentRisks ?? []).flatMap((r) => r.emitsEvent ?? []))]);
-for (let grew = true; grew;) { grew = false; for (const [where, e] of effects) if (e.type === 'fireEvent' && reachable.has(where) && !reachable.has(e.event)) { reachable.add(e.event); grew = true; } }
+for (let grew = true; grew;) { grew = false; for (const [where, e] of effects) if (e.type === 'fireEvent' && reachable.has(where)) for (const next of eventOptions(e)) if (!reachable.has(next)) { reachable.add(next); grew = true; } }
 check('every event can happen', events.events.filter((x) => !reachable.has(x.id)).map((x) => x.id));
 check('there is a way to win', effects.some(([where, e]) => e.type === 'ending' && reachable.has(where) && progress.endings.find((x) => x.id === e.ending)?.kind === 'win') ? [] : ['no reachable winning ending']);
 check('every quest completes on something and says how', quests.quests.filter((x) => ('all' in x.completion && !x.completion.all.length) || !x.description || !x.hint).map((x) => x.id));
@@ -136,6 +136,17 @@ for (const file of readdirSync(join(root, 'data')).filter((name) => name.endsWit
 maps.forEach((map) => collect(map));
 check(`${new Set(mentioned).size} pictures, models and sounds exist`, mentioned.filter((path) => !present.has(path)));
 check('tuning names a real start', [A.map.has(tuning.game?.activeMap ?? 'condo') ? '' : 'activeMap', A.visa.has(tuning.visa?.startStatus ?? '') ? '' : 'startStatus'].filter(Boolean));
+
+// The designer's rule: apart from the building itself, every object does something or changes the room,
+// and nothing is there for ever: it can be sold, got rid of, or belongs to a public place.
+{
+  const objects = assets.assets.filter((def) => def.category !== 'door' && def.category !== 'window');
+  check('every object can be used', objects.filter((def) => !def.interactions.length).map((def) => def.id));
+  const inPublic = new Set(maps.filter((map) => map.lot).flatMap((map) => map.placedObjects.map((object) => object.asset)));
+  const inHand = new Set(actions.actions.flatMap((action) => action.carriedAsset?.assetId ?? []));
+  check('every object can be sold, got rid of, or belongs to a public place', objects.filter((def) => !(def.buyable !== false && def.sellable !== false)
+    && !def.clearedBy?.length && !inPublic.has(def.id) && !inHand.has(def.id)).map((def) => def.id));
+}
 
 // People sit where they can use the table, and every home can cope with its own dishes.
 {

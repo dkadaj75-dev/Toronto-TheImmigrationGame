@@ -12,7 +12,7 @@ import type { QuestRunner } from './quests';
 import type { AccidentsController } from './accidents';
 import type { AssetStateRegistry } from './assetstate';
 import type { SocialRuntime } from './socialruntime';
-import { EventFiringRegistry, MAX_EVENT_DEPTH, canFireAtDepth, findEvent, resolveEvent } from './events';
+import { EventFiringRegistry, MAX_EVENT_DEPTH, canFireAtDepth, findEvent, pickEvent, resolveEvent } from './events';
 import { LIFE_COUNTERS, type LifeStats } from './lifestats';
 
 export interface EventSource { object?: THREE.Object3D; assetDef?: AssetDef; npcId?: string }
@@ -93,7 +93,7 @@ export function createEventEffects(rt: Runtime, deps: EventEffectsDeps) {
           if (effect.sound) deps.playSound(effect.sound);
           break;
         case 'fireEvent':
-          fire(effect.event, source, depth + 1);
+          fire(pickEvent(effect), source, depth + 1);
           break;
         case 'loseJob':
           deps.onLoseJob();

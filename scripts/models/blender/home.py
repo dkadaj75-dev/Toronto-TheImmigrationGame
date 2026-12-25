@@ -411,4 +411,41 @@ def paint_page(s_):
     for i in range(20): d.rectangle((28, 44 + i * 16, 28 + (r.randint(150, 200) if i % 6 != 5 else 90), 47 + i * 16), fill='#7d7565')
     ctext(d, 128, 26, 'CAPÍTULO 7' if s_ > 0 else 'winter, again', font('playfair-display-400', 16), '#4a4438'); return put(im, 'page' + str(s_))
 
-MODELS += [hammock, treadmill, shrine, flag_colombia, flag_canada, poster_canada, poster_raccoon, canvas_, party_lights, boxes, raccoon, wardrobe, counter, bar_cart, corkboard, phone, book]
+def handheld(obs):
+    """Stood up facing the camera → turned to the person who holds it, screen up at 45 degrees."""
+    turn(obs, (0, 180, 0)); turn(obs, (45, 0, 0))
+def smartphone():
+    W, H = .074, .152; case = mat('case', '#15171c', .35, 0); a = [prism(rrect(W, H, .011), .008, case, r=.002, seg=2)]
+    a.append(card((0, 0, .0043), W - .005, H - .005, picture('chat', paint_chat(), .15, .55))); a.append(prism(rrect(.030, .034, .007, (.018, .052)), .0025, case, at=-.0052, r=.0008))
+    for y in (.044, .060): a.append(cyl((.018, y, -.0068), .0055, .0014, black(.1), axis='z', n=16))
+    handheld(a); finish(128)
+def paint_chat():
+    im, d = canvas('chat', 220, 456, '#e9dfd3'); d.rectangle((0, 0, 220, 52), fill='#0b6156'); d.ellipse((12, 12, 40, 40), fill='#d9b28a'); d.text((50, 26), 'Mamá', font=font('roboto-condensed-700', 24), fill='#ffffff', anchor='lm')
+    y = 70
+    for s_, mine in (('¿Ya comiste?', 0), ('Sí mamá', 1), ('¿QUÉ comiste?', 0), ('comida', 1), ('Abrígate', 0), ('Son 24 grados', 1), ('ABRÍGATE', 0)):
+        f = font('roboto-condensed-400', 21); w = d.textlength(s_, font=f) + 22; x = 208 - w if mine else 12; d.rounded_rectangle((x, y, x + w, y + 36), 9, fill='#d6f5c3' if mine else '#ffffff'); d.text((x + 11, y + 18), s_, font=f, fill='#20242a', anchor='lm'); y += 50
+    return put(im, 'chat')
+def newspaper():
+    W, H = .29, .37; pg = mat('newsprint', '#e8e3d6', .9, 0); a = []
+    for k, side in ((-1, -1), (1, 1)):
+        a.append(modify(prism([(-W / 2, -H / 2), (W / 2, -H / 2), (W / 2, H / 2), (-W / 2, H / 2)], .004, pg, at=k * .003, r=.0006, seg=1), 'TRIANGULATE'))
+    a.append(card((0, 0, .0065), W - .004, H - .004, picture('front_page', paint_news(True), .9))); a.append(card((0, 0, -.0065), W - .004, H - .004, picture('back_page', paint_news(False), .9), '-z'))
+    handheld(a); finish(128)
+def paint_news(front):
+    W, H = 440, 560; im, d = canvas('np', W, H, '#efe9da'); r = random.Random(3 + front); ink = '#26241f'
+    if front:
+        ctext(d, W / 2, 40, 'The Toronto Stair', font('playfair-display-700', 46), ink); d.line((16, 72, W - 16, 72), ink, 3); ctext(d, W / 2, 86, 'going up since 1892  ·  C$4.50 (was C$2)', font('playfair-display-400', 15), ink); d.line((16, 100, W - 16, 100), ink, 1)
+        ctext(d, W / 2, 138, 'RENT UP 9%', font('oswald-700', 62), ink); ctext(d, W / 2, 186, 'Experts baffled. Landlords less so.', font('playfair-display-700', 21), ink); d.rectangle((16, 212, 268, 372), fill='#a9a596'); d.polygon([(30, 372), (30, 300), (70, 300), (70, 262), (110, 262), (110, 320), (150, 320), (150, 240), (158, 226), (166, 240), (166, 372)], fill='#4c4a43'); d.ellipse((196, 290, 246, 372), fill='#5d5a51')
+        cols = ((282, 212, 6),); y0 = 392
+    else:
+        ctext(d, W / 2, 34, 'CROSSWORD', font('oswald-700', 34), ink); n = 11; k = 26; ox = (W - n * k) / 2
+        for i in range(n):
+            for j in range(n): d.rectangle((ox + i * k, 62 + j * k, ox + i * k + k, 62 + j * k + k), fill=ink if r.random() < .22 else '#fbf8ef', outline=ink)
+        cols = (); y0 = 372
+    def column(x, y, w, n):
+        for i in range(n): d.rectangle((x, y + i * 11, x + (w if i % 7 != 6 else w * .5), y + i * 11 + 4), fill='#8b8678')
+    if front: column(282, 214, 142, 14)
+    for c in range(3): column(16 + c * 140, y0, 126, int((H - y0 - 14) / 11))
+    return put(im, 'news' + str(int(front)))
+
+MODELS += [hammock, treadmill, shrine, flag_colombia, flag_canada, poster_canada, poster_raccoon, canvas_, party_lights, boxes, raccoon, wardrobe, counter, bar_cart, corkboard, phone, book, smartphone, newspaper]

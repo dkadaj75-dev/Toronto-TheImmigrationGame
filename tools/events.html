@@ -89,7 +89,7 @@ const EFFECT_TYPES = [
   { type: 'spawnTransient', label: 'Spawn transient (fire, puddle…)', fields: ['asset'] },
   { type: 'assetState', label: 'Set asset state', fields: ['state'] },
   { type: 'sound', label: 'Play sound', fields: ['sound'] },
-  { type: 'fireEvent', label: 'Fire another event', fields: ['event'] },
+  { type: 'fireEvent', label: 'Fire another event', fields: ['event', 'or'] },
   { type: 'grantContact', label: 'Give phone number of', fields: ['npc'] },
   { type: 'counter', label: 'Count something', fields: ['counter', 'amount'] },
   { type: 'ending', label: 'Show an ending', fields: ['ending'] },
@@ -216,7 +216,10 @@ function renderEditor() {
     const next = v.trim();
     if (!next || (next !== event.id && (state.events.events).some((e) => e.id === next))) return;
     // Follow references so a rename never orphans a trigger.
-    for (const other of state.events.events) for (const eff of other.effects ?? []) if (eff.type === 'fireEvent' && eff.event === event.id) eff.event = next;
+    for (const other of state.events.events) for (const eff of other.effects ?? []) if (eff.type === 'fireEvent') {
+      if (eff.event === event.id) eff.event = next;
+      if (eff.or) eff.or = eff.or.map((id) => (id === event.id ? next : id));
+    }
     for (const action of state.interactions?.actions ?? []) if (action.emitsEvent === event.id) action.emitsEvent = next;
     state.selected = next; event.id = next;
   }, 'event.id')));
@@ -241,7 +244,7 @@ function renderEditor() {
   triggers.className = 'card';
   const firing = (state.interactions?.actions ?? []).filter((a) => a.emitsEvent === event.id).map((a) => a.name || a.id);
   const questNames = (state.quests?.quests ?? []).filter((q) => (q.rewards ?? []).some((r) => r.type === 'event' && r.event === event.id)).map((q) => q.name || q.id);
-  const firedBy = (state.events?.events ?? []).filter((e) => (e.effects ?? []).some((eff) => eff.type === 'fireEvent' && eff.event === event.id)).map((e) => e.name || e.id);
+  const firedBy = (state.events?.events ?? []).filter((e) => (e.effects ?? []).some((eff) => eff.type === 'fireEvent' && [eff.event, ...(eff.or ?? [])].includes(event.id))).map((e) => e.name || e.id);
   triggers.innerHTML = '<h2>Fired by</h2>';
   const list = document.createElement('div');
   list.className = 'trigger-list';
@@ -323,6 +326,15 @@ function renderEditor() {
       else if (field === 'statusId') add('visa status', selectInput((state.visas?.visas ?? []).map((v) => [v.id, v.name]), effect.statusId, set, path, '— pick a visa —'));
       else if (field === 'event' && effect.type === 'notification') add('notification event', selectInput(notificationIds().map((id) => [id, id]), effect.event, set, path, '— pick an event id —'));
       else if (field === 'event') add('event', selectInput(eventIds(event.id), effect.event, set, path, '— pick an event —'));
+      else if (field === 'or') {
+        // Several possible outcomes: one of them all is picked at random.
+        (effect.or ?? []).forEach((id, at) => add('or', selectInput(eventIds(event.id), id, (v) => {
+          if (v) effect.or[at] = v; else effect.or.splice(at, 1);
+          if (!effect.or.length) delete effect.or;
+          renderEditor();
+        }, `${path}.${at}`, '— remove —')));
+        add((effect.or ?? []).length ? 'or' : 'or, at random', selectInput(eventIds(event.id), '', (v) => { if (v) { (effect.or ??= []).push(v); renderEditor(); } }, path, '— add another possibility —'));
+      }
       else if (field === 'ending') add('ending', selectInput(endingIds(), effect.ending, set, path, '— pick an ending —'));
       else if (field === 'value') add('value', textInput(effect.value, (v) => { effect.value = v; }, path));
       else add(field, textInput(effect[field], set, path));
@@ -371,11 +383,13 @@ function cycles(id) {
     const current = queue.shift();
     const def = (state.events?.events ?? []).find((e) => e.id === current);
     for (const eff of def?.effects ?? []) {
-      if (eff.type !== 'fireEvent' || !eff.event) continue;
-      if (eff.event === id) return true;
-      if (seen.has(eff.event)) continue;
-      seen.add(eff.event);
-      queue.push(eff.event);
+      if (eff.type !== 'fireEvent') continue;
+      for (const next of [eff.event, ...(eff.or ?? [])]) {
+        if (next === id) return true;
+        if (!next || seen.has(next)) continue;
+        seen.add(next);
+        queue.push(next);
+      }
     }
   }
   return false;
