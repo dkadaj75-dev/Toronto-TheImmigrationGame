@@ -180,11 +180,12 @@ export function crossedNightWindowBoundary(
     !== isNightHour(currentHour, nightStartHour, nightEndHour);
 }
 
-/** Nearest active light/sound source wins, giving stable and useful blocker feedback. */
+/** Nearest active light/sound source wins, giving stable and useful blocker feedback. What has no
+ *  switch keeps nobody awake: a heater glows all night, and a candle for the Virgin stays lit. */
 export function sleepBlockDecision(matches: readonly AmbienceMatch[], enabled = true): SleepBlockDecision {
   if (!enabled) return { blocked: false, blocker: null, reason: null };
   const match = matches
-    .filter((candidate) => candidate.active)
+    .filter((candidate) => candidate.active && candidate.instance.def.interactions.includes('turn_off'))
     .sort((a, b) => a.distance - b.distance)[0];
   if (!match) return { blocked: false, blocker: null, reason: null };
   const reason = `Can't sleep - the ${match.instance.def.name} is on`;

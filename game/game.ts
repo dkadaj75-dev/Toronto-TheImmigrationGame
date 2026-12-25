@@ -581,10 +581,13 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     candidateAvailable: (action, object, asset) => !isRefusedByMood(action.happinessMod, happiness)
       && (action.cost ?? 0) <= Math.max(0, quests.funds)
       && items.requirementAvailable(action, object)
-      && (!isSleepAction(action) || !sleepNoise.decisionAt([object.position.x, object.position.z]).blocked)
       && statePlan(action, object, asset) !== null,
     resolveOrderAction: (action, object, asset) => rt.action(statePlan(action, object, asset)?.[0]) ?? action,
-    orderAction: (action, object, asset) => items.order(action, object, asset),
+    orderAction: (action, object, asset) => {
+      const bedside: [number, number] = [object.position.x, object.position.z];
+      if (isSleepAction(action) && sleepNoise.decisionAt(bedside).blocked) return sleepNoise.quieten(bedside);
+      return items.order(action, object, asset);
+    },
     extraCandidates: () => {
       if (!data.social || stage.session.active || phone.contactSession.active) return [];
       const socialCandidates = stage.autonomyCandidates();

@@ -74,19 +74,20 @@ export function createSleepNoise(rt: Runtime, deps: SleepNoiseDeps) {
     return agent.orderAction(pending.action, pending.target, null, rt.assetOf(pending.target), false);
   };
 
-  const orderNextShutdown = (): boolean => {
-    const match = matchesAt(simPos())
-      .filter((m) => m.active && m.instance.def.interactions.includes('turn_off'))
-      .sort((a, b) => a.distance - b.distance)[0];
+  /** Sends the sim to switch off the nearest thing that keeps people awake at this spot. */
+  const quieten = (position: [number, number]): boolean => {
+    const { blocker } = decisionAt(position);
     const action = rt.action('turn_off');
-    if (!match || !action) return false;
+    if (!blocker || !action) return false;
     let target: THREE.Object3D | null = null;
-    rt.world.traverse((obj) => { if (!target && obj.userData.assetStateKey === match.instance.key) target = obj; });
-    return !!target && agent.orderAction(action, target, null, match.instance.def, false);
+    rt.world.traverse((obj) => { if (!target && obj.userData.assetStateKey === blocker.key) target = obj; });
+    return !!target && agent.orderAction(action, target, null, blocker.def, false);
   };
+  const orderNextShutdown = (): boolean => quieten(simPos());
 
   return {
     decisionAt,
+    quieten,
     /** Night-time darkness/lamp share of the computed Environment need. */
     environmentContribution: () => nightEnvironmentContribution(
       rt.gameSeconds / 3600,

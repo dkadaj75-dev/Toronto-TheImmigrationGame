@@ -102,15 +102,17 @@ export function actionAfterSourceFetch<T extends TwoLegSeatAction>(action: T): T
   return secondLeg as T;
 }
 
-export interface CookHungerTuning { cookHungerAtSkill0: number; cookHungerAtSkillMax: number; }
+export interface CookHungerTuning { cookHungerAtSkill0?: number; cookHungerAtSkillMax?: number; }
 
 /** ROADMAP_NEXT B7-2: a COOKED meal's hunger fulfillment scales with the sim's cooking skill — a
  *  novice's meal barely fills, a master's overfills. Snacks (fridge) never call this. Pure lerp:
  *  factor = lerp(atSkill0, atSkillMax, clamp(cookingSkill/skillMax, 0..1)); effective = base * factor. */
-export function cookedMealHungerGain(baseHungerGain: number, cookingSkill: number, skillMax: number, tuning: CookHungerTuning): number {
+export function cookedMealHungerGain(
+  baseHungerGain: number, cookingSkill: number, skillMax: number,
+  { cookHungerAtSkill0 = 0.6, cookHungerAtSkillMax = 1.5 }: CookHungerTuning = {},
+): number {
   const t = skillMax > 0 ? Math.min(1, Math.max(0, cookingSkill / skillMax)) : 0;
-  const factor = tuning.cookHungerAtSkill0 + (tuning.cookHungerAtSkillMax - tuning.cookHungerAtSkill0) * t;
-  return baseHungerGain * factor;
+  return baseHungerGain * (cookHungerAtSkill0 + (cookHungerAtSkillMax - cookHungerAtSkill0) * t);
 }
 
 export class FoodRegistry {

@@ -106,6 +106,10 @@ check('ordinary hour advancement does not request a recompute', !crossedNightWin
 const blocked = sleepBlockDecision([nearby, tvMatch]);
 check('sleep is blocked by active emitter', blocked.blocked && blocked.blocker?.def.id === 'tv');
 check('sleep blocker names the nearest device', blocked.reason === "Can't sleep - the TV is on");
+const heater = asset('heater', { light: { defaultOn: true }, interactions: ['warm_up'] });
+check('something without a switch keeps nobody awake', !sleepBlockDecision([
+  inspectAmbience([0, 0], instance(heater, [1, 0]), new AssetStateRegistry(), { walls: [], doors: [] }, 3),
+]).blocked);
 check('master switch disables sleep blocking', !sleepBlockDecision([tvMatch], false).blocked);
 check('inactive candidates do not block sleep', !sleepBlockDecision([{ ...tvMatch, active: false }]).blocked);
 

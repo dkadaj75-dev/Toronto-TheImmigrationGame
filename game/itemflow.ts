@@ -334,14 +334,10 @@ export function createItemFlow(rt: Runtime, deps: ItemFlowDeps) {
     if (def.food) {
       let config = resolveFoodConfig(def.food, source.food);
       if (rule.applyCookingSkill) {
-        const tuning = rt.data.tuning.food;
         const skillMax = rt.data.stats.skills.find((skill) => skill.id === 'cooking')?.max ?? 100;
         config = {
           ...config,
-          hungerGain: cookedMealHungerGain(config.hungerGain, stats.skills.get('cooking') ?? 0, skillMax, {
-            cookHungerAtSkill0: tuning?.cookHungerAtSkill0 ?? 0.6,
-            cookHungerAtSkillMax: tuning?.cookHungerAtSkillMax ?? 1.5,
-          }),
+          hungerGain: cookedMealHungerGain(config.hungerGain, stats.skills.get('cooking') ?? 0, skillMax, rt.data.tuning.food),
         };
       }
       food.startCarrying(rec.key, rule.assetId, config, simPos());

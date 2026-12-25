@@ -11,10 +11,11 @@
   },
   "autonomy": {
     "seekBelowThreshold": 30,
+    "startBelowThreshold": 85,
     "stopAtThreshold": 95,
     "postPlayerCommandCooldownSeconds": 10,
     "decisionGraceSeconds": 5,
-    "_source": "seek/stop from roadmap §2; cooldown PLACEHOLDER — verify vs CLAUDE.md. decisionGraceSeconds (B13-7): sim-time grace window suppressing AUTONOMOUS decisions right after a 'fresh start' moment (boot, map switch, return from work, return from a visit) so the Sim doesn't act before the player gets their bearings; default 5 sim-seconds, PLACEHOLDER pending designer tuning. Player-issued orders are never affected."
+    "_source": "seek/stop from roadmap §2; cooldown PLACEHOLDER — verify vs CLAUDE.md. decisionGraceSeconds (B13-7): sim-time grace window suppressing AUTONOMOUS decisions right after a 'fresh start' moment (boot, map switch, return from work, return from a visit) so the Sim doesn't act before the player gets their bearings; default 5 sim-seconds, PLACEHOLDER pending designer tuning. Player-issued orders are never affected. startBelowThreshold: free will begins nothing for a need that is already this full (85), and carries on until stopAtThreshold."
   },
   "time": {
     "secondsPerGameDay": 200,

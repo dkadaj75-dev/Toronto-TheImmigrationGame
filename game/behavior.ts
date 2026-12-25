@@ -3,12 +3,14 @@
 
 import type { ActionDef, AssetDef, BehaviorData } from './data';
 import { evaluate, type EvalContext } from './quests';
-import { effectiveNeedGain } from './stats';
+import { expectationOf, type Foresight } from './foresight';
 
 export interface BehaviorScoreContext {
   behavior: BehaviorData;
   eval: EvalContext;
   distance: number;
+  /** With it, an action also counts for what it leads to: heating an arepa for eating one. */
+  foresight?: Foresight;
 }
 
 export interface BehaviorCandidate<T = unknown> {
@@ -33,19 +35,22 @@ function finite(value: number | undefined, fallback = 0): number {
  * distance, plus matching condition-gated rule bonuses. personalityAffinity scales the rule term.
  * The multiplied asset is the candidate's own asset: for seat-target assets (sofa/bed/chair) the
  * sit/sleep action targets the asset itself, which is also the perched seat, so scorer and sim
- * tick credit the very same asset's multipliers. */
+ * tick credit the very same asset's multipliers. With `foresight`, the gains of what the action
+ * leads to are in it too (game/foresight.ts). */
 export function scoreCandidate(asset: AssetDef, action: ActionDef, ctx: BehaviorScoreContext): number {
   const needScale = finite(ctx.behavior.weights?.needDeficit);
+  const urgency = finite(ctx.behavior.weights?.urgency);
   const distanceScale = finite(ctx.behavior.weights?.distance);
   const affinityScale = finite(ctx.behavior.weights?.personalityAffinity);
   let needUtility = 0;
 
-  for (const [needId, rawGain] of Object.entries(action.needGains ?? {})) {
+  for (const [needId, gain] of Object.entries(expectationOf(action, asset, ctx.foresight).gains)) {
     const current = ctx.eval.needs[needId];
     if (!Number.isFinite(current)) continue;
     const deficit = Math.max(0, 100 - current);
     const needWeight = finite(ctx.behavior.needWeights?.[needId], 1);
-    needUtility += deficit * needWeight * effectiveNeedGain(needId, finite(rawGain), asset.needMultipliers);
+    // An empty need shouts; one that is merely down a bit does not.
+    needUtility += deficit * (1 + urgency * (deficit / 100) ** 3) * needWeight * gain;
   }
 
   let ruleBonus = 0;

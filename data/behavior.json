@@ -1,6 +1,7 @@
 {
   "weights": {
     "needDeficit": 0.1,
+    "urgency": 2,
     "distance": 1,
     "personalityAffinity": 2
   },

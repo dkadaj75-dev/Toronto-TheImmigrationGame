@@ -73,6 +73,14 @@ check(
   scoreCandidate({ ...sofa, id: 'drain', needMultipliers: { energy: -1 } }, nap, { behavior, eval: evalCtx, distance: 0 }) < 0,
 );
 
+// --- urgency: the emptier the need, the more it outweighs one that is merely down a bit
+{
+  const urgent = { ...behavior, weights: { ...behavior.weights, urgency: 2 } };
+  const worth = (energy: number, using: BehaviorData) => scoreCandidate(bed, sleep, { behavior: using, eval: { ...evalCtx, needs: { energy } }, distance: 0 });
+  check('an empty need counts up to 1 + urgency times', worth(0, urgent) === 3 * worth(0, behavior));
+  check('a need that is merely down a bit hardly changes', worth(80, urgent) < 1.02 * worth(80, behavior));
+}
+
 const ruleBehavior: BehaviorData = {
   ...behavior,
   rules: [{

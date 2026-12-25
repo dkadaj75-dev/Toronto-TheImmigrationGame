@@ -565,7 +565,8 @@ export interface BehaviorRule {
   enabled: boolean;
 }
 export interface BehaviorData {
-  weights: { needDeficit: number; distance: number; personalityAffinity: number };
+  /** `urgency` makes a nearly empty need count for up to 1 + urgency times as much; absent = all alike. */
+  weights: { needDeficit: number; urgency?: number; distance: number; personalityAffinity: number };
   decisionThreshold: number;
   needWeights?: Record<string, number>;
   rules: BehaviorRule[];
@@ -1013,7 +1014,9 @@ export interface TuningData {
   /** B5-1 global positive skill-gain taper. 0 preserves linear gains; larger values make gains
    *  progressively harder near each skill's max. Optional for old fixtures; stats.ts defaults 1.5. */
   skills?: { growthCurveExp?: number };
-  autonomy: { seekBelowThreshold: number; stopAtThreshold: number; postPlayerCommandCooldownSeconds: number; decisionGraceSeconds?: number };
+  /** `startBelowThreshold`: free will begins nothing for a need that is at least this full, so it does
+   *  not hop back to a book for one point of fun. Absent = `stopAtThreshold`. */
+  autonomy: { seekBelowThreshold: number; startBelowThreshold?: number; stopAtThreshold: number; postPlayerCommandCooldownSeconds: number; decisionGraceSeconds?: number };
   time: { secondsPerGameDay: number; nightStartHour: number; nightEndHour: number };
   /** B13-9/B13-10/B13-14 shared room-aware light/sound range and feature gates. The night
    *  Environment penalty is a signed delta (normally negative); absent preserves old fixtures. */

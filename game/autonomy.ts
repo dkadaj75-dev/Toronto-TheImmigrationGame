@@ -12,6 +12,7 @@ import { firstLegSeatAware } from './food';
 import type { AccidentsController } from './accidents';
 import { isActionAvailable, type EvalContext } from './quests';
 import { pickBest, type BehaviorCandidate } from './behavior';
+import { expectationOf, foresightOver, worthStarting } from './foresight';
 import { canAffordActionCost } from './actioncost';
 
 /** The small state surface autonomy actually reads. SimStats implements it, and visitors can
@@ -112,10 +113,10 @@ export class Autonomy {
     const lowest = behavior ? null : this.stats.lowestAutonomyNeed();
     if (!behavior && (!lowest || lowest.value >= data.tuning.autonomy.seekBelowThreshold)) return null;
 
-    const actionsById = new Map(data.interactions.actions.map((a) => [a.id, a]));
+    const foresight = foresightOver(data, this.stats.skills.get('cooking') ?? 0);
+    const { startBelowThreshold = data.tuning.autonomy.stopAtThreshold } = data.tuning.autonomy;
     const allowed = this.options.allowedActionIds?.();
     const allowedSet = allowed ? new Set(allowed) : null;
-    const assetsById = new Map(data.assets.assets.map((a) => [a.id, a]));
     const simPos = this.agent.object.position;
     const evalCtx = this.getEvalContext?.();
 
@@ -124,15 +125,16 @@ export class Autonomy {
     for (const obj of this.getWorld().children) {
       const assetId = obj.userData?.assetId as string | undefined;
       if (!assetId) continue;
-      const def = assetsById.get(assetId);
+      const def = foresight.asset(assetId);
       if (!def) continue;
       if (this.accidents?.isBlocked(obj, def)) continue; // §7.3: skip a base asset blocked by an accident
       for (const actionId of def.interactions) {
         if (allowedSet && !allowedSet.has(actionId)) continue;
-        const action = actionsById.get(actionId);
+        const action = foresight.action(actionId);
         if (!action || !action.autonomyEligible) continue;
         if (this.options.candidateAvailable && !this.options.candidateAvailable(action, obj, def)) continue;
         if (!behavior && action.primaryNeed !== lowest!.def.id) continue;
+        if (behavior && !worthStarting(action, expectationOf(action, def, foresight), evalCtx?.needs ?? {}, startBelowThreshold)) continue;
         // ROADMAP_NEXT B2-1: unmet conditions make this action ineligible for autonomy, same as
         // it being hidden from the tap menu — evaluated from one fresh snapshot per autonomy scan
         // (this loop already runs once per needs-decay tick, not per frame).
@@ -177,7 +179,7 @@ export class Autonomy {
       // orderAction path-checks. If the best candidate is unreachable, remove it and score the
       // remainder so utility mode preserves the legacy "nearest reachable" resilience.
       while (remaining.length) {
-        const best = pickBest(remaining, { behavior, eval: scoringCtx });
+        const best = pickBest(remaining, { behavior, eval: scoringCtx, foresight });
         if (!best) return null;
         const c = best.candidate.value!;
         const ordered = c.order ? c.action : (this.options.resolveOrderAction?.(c.action, c.obj, c.def) ?? c.action);
