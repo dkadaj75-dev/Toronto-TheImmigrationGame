@@ -187,4 +187,22 @@ def diploma_printer():
     sign('dlogo', .52, .10, [('DIPLOMATIC 3000', 'anton-400', .66, '#fbf6ec', .5)], '#7a1f2b', (-.05, .975, .1765)); node('diploma', (-.05, .81, .20)); im, d = paint(700, 500, '#f8f0da'); d.rectangle((16, 16, 684, 484), outline='#b08a3a', width=10); d.rectangle((32, 32, 668, 468), outline='#b08a3a', width=3); ctext(d, 350, 92, 'Maple Leaf College*', font('great-vibes-400', 74), '#3a2a0c'); ctext(d, 350, 165, 'hereby confirms the payment of', font('playfair-display-400', 27), '#3a2a0c'); ctext(d, 350, 235, 'You, probably', font('great-vibes-400', 86), '#1f3f7a'); ctext(d, 350, 310, 'MASTER OF BEING OVERQUALIFIED', font('playfair-display-700', 31), '#3a2a0c'); ctext(d, 350, 440, '*not a real college, very real invoice', font('playfair-display-400', 20), '#8a7a50'); d.ellipse((560, 350, 640, 430), fill='#b3261e')
     o = card((-.05, .822, .275), .42, .30, picture('dipl', put(im, 'dipl'), .7), 'y'); turn(o, (10, 0, 0), (0, .81, .20)); move(o, (0, .012, 0)); node('body'); finish(768)
 
-MODELS = [espresso_machine, punching_bag, weight_rack, dumbbell, bench_press, service_desk, ticket_machine, waiting_chairs, now_serving, water_cooler, filing_cabinet, blackboard, desk, school_desk, study_desk, diploma_printer]
+def park_gate():
+    """The way into High Park: two stone pillars, an iron arch and a gate nobody ever oiled."""
+    ir = iron('#20282a'); st = mat('pillar', '#f1ead9', .85, 0, tex='wall_stone', size=1.1, mix=.6, grime=.3); cp = mat('capstone', '#d9d3c4', .8, 0, tex='floor_concrete', size=.9, mix=.35, grime=.2)
+    for x in (-.75, .75):
+        box((x, .06, 0), (.42, .12, .42), cp, .015, 3); box((x, .80, 0), (.36, 1.40, .36), st, .012, 3); box((x, 1.535, 0), (.45, .07, .45), cp, .016, 3); box((x, 1.59, 0), (.34, .05, .34), cp, .014, 3); sphere((x, 1.73, 0), .125, cp, n=28, k=16)
+    arch = lambda r, k: [(-.75 + 1.5 * i / 24, 1.86 + r + k * math.sin(math.pi * i / 24), 0) for i in range(25)]
+    for x in (-.75, .75): tube([(x, 1.80, 0), (x, 2.0, 0)], .018, ir, 10)
+    tube(arch(.08, .46), .017, ir, 10); tube(arch(0, .30), .013, ir, 10)
+    for i in range(1, 12): x = -.75 + 1.5 * i / 12; k = math.sin(math.pi * i / 12); tube([(x, 1.86 + .30 * k, 0), (x, 1.94 + .46 * k, 0)], .008, ir, 6, smooth=False)
+    box((0, 2.205, .022), (.86, .20, .022), ir, .006); sign('hp', .82, .165, [('HIGH PARK', 'anton-400', .80, '#f4ecd6', .5)], '#1f4a35', (0, 2.205, .0345))
+    sign('geese', .27, .36, [('BY-LAW 608', 'oswald-700', .13, '#1b1c1f', .12), ('NO FEEDING', 'anton-400', .20, '#b3261e', .33), ('THE GEESE', 'anton-400', .20, '#b3261e', .54), ('THEY KNOW WHERE', 'oswald-700', .11, '#1b1c1f', .75), ('YOU LIVE', 'oswald-700', .11, '#1b1c1f', .88)], '#f7f2e4', (.75, 1.12, .1825))
+    node('gate')
+    for x in (-.545, .545): box((x, .60, 0), (.04, 1.10, .04), ir, .004)
+    for y in (.12, .92): box((0, y, 0), (1.06, .025, .034), ir, .004)
+    top = lambda x: 1.13 + .13 * math.cos(math.pi * x / 1.09); tube([(-.545 + 1.09 * i / 20, top(-.545 + 1.09 * i / 20), 0) for i in range(21)], .013, ir, 8)
+    for i in range(1, 9): x = -.545 + 1.09 * i / 9; tube([(x, .09, 0), (x, top(x) + .03, 0)], .0085, ir, 6, smooth=False); cyl((x, top(x) + .06, 0), .018, .08, ir, r2=.001, b=0, n=8)
+    box((-.49, .92, .03), (.09, .10, .03), ir, .006); cyl((-.49, .92, .058), .018, .035, ir, axis='z', b=.003, n=16); finish(1024)
+
+MODELS = [espresso_machine, punching_bag, weight_rack, dumbbell, bench_press, service_desk, ticket_machine, waiting_chairs, now_serving, water_cooler, filing_cabinet, blackboard, desk, school_desk, study_desk, diploma_printer, park_gate]

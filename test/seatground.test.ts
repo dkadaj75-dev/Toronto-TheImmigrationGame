@@ -85,6 +85,7 @@ console.log('seatground.test — findSeatFor radius cutoff');
   const seat3 = findSeatFor(world3, gameData(), tv3);
   check('no seat placed → null', seat3 === null);
 
+  check('a book is taken to the nearest seat, however far', findSeatFor(world2, gameData(), tv2, 'nearest')?.userData.assetId === 'sofa');
   // custom (tighter) seatSearchRadius via tuning
   const tightTuning: GameData = { ...gameData(), tuning: { ...tuning, interaction: { ...tuning.interaction, seatSearchRadius: 2 } } };
   const { world: world4, tv: tv4 } = makeWorld([10, 7]); // 3m away

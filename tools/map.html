@@ -1415,10 +1415,10 @@ function renderInspector() {
     // ROADMAP_APT D3: wall kind. 'solid' (default) = an opaque wall; 'curtain wall' = transparent
     // glazing + mullions. Glazing has no texture (kind wins over texture), so the texture pickers
     // are HIDDEN while curtainWall is selected — sparse: solid deletes the key.
-    host.appendChild(field('kind', w.kind === 'curtainWall' ? 'curtain wall' : 'solid', edit((v) => {
-      if (v === 'curtain wall') w.kind = 'curtainWall'; else delete w.kind;
-    }), { options: ['solid', 'curtain wall'], data: 'wall.kind' }));
-    if (w.kind !== 'curtainWall') {
+    host.appendChild(field('kind', w.kind === 'curtainWall' ? 'curtain wall' : w.kind === 'fence' ? 'fence' : 'solid', edit((v) => {
+      if (v === 'curtain wall') w.kind = 'curtainWall'; else if (v === 'fence') w.kind = 'fence'; else delete w.kind;
+    }), { options: ['solid', 'curtain wall', 'fence'], data: 'wall.kind' }));
+    if (!w.kind || w.kind === 'solid') {
       host.appendChild(textureRow('wall', w.texture, (v) => { if (v) w.texture = v; else delete w.texture; }, w.textureScale, (v) => { if (v) w.textureScale = v; else delete w.textureScale; }, 'Texture (side A / both)'));
       host.appendChild(textureSideBRow(w.textureB, (v) => { if (v === '__none__') w.textureB = null; else if (v) w.textureB = v; else delete w.textureB; }));
     }

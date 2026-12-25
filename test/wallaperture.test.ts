@@ -1,5 +1,7 @@
 // wallaperture.test.ts — game/wallaperture.ts pure aperture/segment math (ROADMAP_APT D1).
 // Run: npx tsx test/wallaperture.test.ts
+import * as THREE from 'three';
+import { buildFence, resolveFence, stepsAlong } from '../game/fence';
 import {
   DEFAULT_APERTURE_HEIGHT, DEFAULT_APERTURE_WIDTH, ON_WALL_TOLERANCE,
   doorCutsWall, apertureSizeFor, doorAlongWall, aperturesForWall, wallSegments,
@@ -436,6 +438,15 @@ console.log('wallaperture.test — gapDoorLintel (gap-encoded door headers)');
     { from: [0.5, 1.5], to: [0.5, 0] },
   ];
   check('walls off the door line (> tolerance) => null', gapDoorLintel(entrance, offLine, def, WALL_H) === null);
+}
+
+{
+  console.log('wallaperture.test — park fence (game/fence.ts)');
+  check('bars are spread evenly from end to end', JSON.stringify(stepsAlong(1, 0.24)) === JSON.stringify([0, 0.25, 0.5, 0.75, 1]));
+  const style = resolveFence({ heightMeters: 0.9, barSpacingMeters: 0 });
+  check('blank or silly numbers fall back', style.heightMeters === 0.9 && style.barSpacingMeters > 0.05 && !!style.color);
+  const railing = buildFence(3, style, new THREE.MeshBasicMaterial()), box = new THREE.Box3().setFromObject(railing);
+  check('a railing is as long and as high as asked, and stands on the ground', Math.abs(box.max.x - 1.54) < 0.03 && Math.abs(box.min.x + 1.54) < 0.03 && Math.abs(box.min.y) < 0.02 && box.max.y > 0.9 && box.max.y < 1.02, JSON.stringify(box));
 }
 
 if (failures) { console.error(`${failures} failure(s)`); process.exit(1); }

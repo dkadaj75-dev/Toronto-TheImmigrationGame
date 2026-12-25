@@ -252,46 +252,90 @@
       ],
       "to": [
         0.5,
-        12.5
+        3
       ],
-      "texture": "textures/brick.jpg",
+      "texture": "textures/Tiling.jpg",
       "textureB": "textures/brick.jpg"
     },
     {
       "from": [
         0.5,
+        0.5
+      ],
+      "to": [
+        3.5,
+        0.5
+      ],
+      "texture": "textures/Tiling.jpg",
+      "textureB": "textures/brick.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        3
+      ],
+      "to": [
+        3.5,
+        3
+      ],
+      "texture": "textures/brick.jpg",
+      "textureB": "textures/Tiling.jpg"
+    },
+    {
+      "from": [
+        3.5,
+        0.5
+      ],
+      "to": [
+        3.5,
+        3
+      ],
+      "texture": "textures/brick.jpg",
+      "textureB": "textures/Tiling.jpg"
+    },
+    {
+      "from": [
+        0.5,
+        3
+      ],
+      "to": [
+        0.5,
+        12.5
+      ],
+      "kind": "fence"
+    },
+    {
+      "from": [
+        3.5,
         0.5
       ],
       "to": [
         16.5,
         0.5
       ],
-      "texture": "textures/brick.jpg",
-      "textureB": "textures/brick.jpg"
+      "kind": "fence"
+    },
+    {
+      "from": [
+        16.5,
+        0.5
+      ],
+      "to": [
+        16.5,
+        12.5
+      ],
+      "kind": "fence"
     },
     {
       "from": [
         0.5,
-        3
+        12.5
       ],
       "to": [
-        3.5,
-        3
+        16.5,
+        12.5
       ],
-      "texture": "textures/brick.jpg",
-      "textureB": "textures/Tiling.jpg"
-    },
-    {
-      "from": [
-        3.5,
-        0.5
-      ],
-      "to": [
-        3.5,
-        3
-      ],
-      "texture": "textures/brick.jpg",
-      "textureB": "textures/Tiling.jpg"
+      "kind": "fence"
     }
   ],
   "doors": [
@@ -301,7 +345,7 @@
         6
       ],
       "orientation": "vertical",
-      "assetId": "door_exterior"
+      "assetId": "park_gate"
     },
     {
       "at": [

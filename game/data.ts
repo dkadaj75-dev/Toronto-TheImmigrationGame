@@ -911,7 +911,7 @@ export interface MapData {
    *  texture pickers for it). It still composes with everything: D1 door apertures cut it (a
    *  balcony door is a normal door on a curtainWall, no special casing), the B10-1 black top face
    *  still applies, and the wall-cut view still scales it. See game/world.ts's wall loop. */
-  walls: { from: [number, number]; to: [number, number]; kind?: 'solid' | 'curtainWall'; texture?: string; textureB?: string | null; textureScale?: number }[];
+  walls: { from: [number, number]; to: [number, number]; kind?: 'solid' | 'curtainWall' | 'fence'; texture?: string; textureB?: string | null; textureScale?: number }[];
   /** TWO placement forms coexist (ROADMAP_APT D1 — both stay valid forever, no auto-migration):
    *  - GAP-ENCODED (legacy): the doorway is a real gap between two separate `walls[]` segments;
    *    the door's `at` sits in that gap, on no wall. Rendering/nav are exactly pre-D1.
@@ -1082,6 +1082,8 @@ export interface TuningData {
    *  `interaction?`/`doors?` above); game/wallaperture.ts's resolveMullionSpacing falls back to
    *  DEFAULT_MULLION_SPACING (1.2m) when absent/non-positive. */
   facade?: { mullionSpacingMeters?: number };
+  /** The iron railing drawn for `walls[].kind === 'fence'` (game/fence.ts). */
+  fence?: { heightMeters?: number; barSpacingMeters?: number; postSpacingMeters?: number; color?: string };
   /** rotate* fields optional so pre-existing tuning fixtures/tests stay valid (same precedent as
    *  `interaction?`/`doors?` above) — camera.ts falls back to sane defaults when absent.
    *  rotateSpeedDegPerPx: desktop right-drag mouse sensitivity (yaw degrees per pixel of drag).

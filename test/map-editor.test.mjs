@@ -391,6 +391,9 @@ console.log('map-editor.test — wall kind dropdown (solid / curtain wall, textu
   check('picking curtain wall sets walls[].kind', st.doc.walls[st.sel.index].kind === 'curtainWall');
   check('curtain wall hides the texture picker (kind wins over texture)', !doc.querySelector('select[data-field="wall.texture"]'));
   check('curtain wall hides the side-B texture picker', !doc.querySelector('select[data-field="wall.textureB"]'));
+  const fenceSel = doc.querySelector('select[data-field="wall.kind"]'); fenceSel.value = 'fence'; fenceSel.dispatchEvent(new window.Event('change', { bubbles: true }));
+  check('a wall can be a park fence, which has no texture either', st.doc.walls[st.sel.index].kind === 'fence' && !doc.querySelector('select[data-field="wall.texture"]'));
+  const backSel = doc.querySelector('select[data-field="wall.kind"]'); backSel.value = 'curtain wall'; backSel.dispatchEvent(new window.Event('change', { bubbles: true }));
   const kindSel2 = doc.querySelector('select[data-field="wall.kind"]');
   kindSel2.value = 'solid';
   kindSel2.dispatchEvent(new window.Event('change', { bubbles: true }));

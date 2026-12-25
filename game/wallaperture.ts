@@ -319,7 +319,7 @@ export function walkableSpans(apertures: Aperture[]): { start: number; end: numb
 export const DEFAULT_MULLION_SPACING = 1.2;
 
 /** True when a wall renders as a transparent glazed façade (D3). Absent/'solid' = opaque wall. */
-export function isCurtainWall(wall: { kind?: 'solid' | 'curtainWall' }): boolean {
+export function isCurtainWall(wall: { kind?: string }): boolean {
   return wall.kind === 'curtainWall';
 }
 

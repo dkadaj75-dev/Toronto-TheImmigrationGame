@@ -48,8 +48,8 @@ export interface ActiveAction {
  * This replaces the old "nearest seat regardless of side" heuristic and the TV-specific
  * RightVector exception the Unreal prototype needed (CLAUDE.md ANIMATION_PLAN Phase A) —
  * with per-asset facingDeg, any seat-aware asset gets the same treatment for free.
- * `strategy: nearest` skips only the facing/viewpoint rule and ranks by distance to the target;
- * it is for carried/self-contained activities such as reading whose target yaw has no meaning.
+ * `strategy: nearest` is for things one takes along, like a book or a drink: the nearest seat wins,
+ * wherever it faces and however far it is (in a big house the bookshelf has no sofa within 5 m).
  * Returns null when the home has no eligible seat within range — the caller
  * (sim.ts's orderAction) then falls back to sitting the sim on the ground (groundSit).
  */
@@ -82,7 +82,7 @@ export function findSeatFor(
     if (!def?.seatTarget) continue;
     if (strategy === 'targetFacing' && !isInFrontHalfSpace([obj.position.x, obj.position.z], targetInstance, targetDef)) continue;
     const distToTarget = Math.hypot(obj.position.x - targetInstance.pos[0], obj.position.z - targetInstance.pos[1]);
-    if (distToTarget > searchRadius) continue;
+    if (strategy === 'targetFacing' && distToTarget > searchRadius) continue;
     const d = Math.hypot(obj.position.x - viewPoint[0], obj.position.z - viewPoint[1]);
     if (d < bestDist) { bestDist = d; best = obj; }
   }

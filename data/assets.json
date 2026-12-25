@@ -5187,6 +5187,42 @@
       "meshFit": {
         "realSize": true
       }
+    },
+    {
+      "id": "park_gate",
+      "name": "Park gate",
+      "category": "door",
+      "mesh": "models/kit/park_gate.glb",
+      "buyPrice": 200,
+      "sellPrice": 150,
+      "environmentScore": 0,
+      "footprint": [
+        1.1,
+        0.25
+      ],
+      "interactions": [
+        "leave_for_work",
+        "go_out",
+        "go_home"
+      ],
+      "buyable": false,
+      "door": {
+        "hingeOffset": [
+          0.55,
+          0
+        ],
+        "exterior": true,
+        "openAngleDeg": 85,
+        "openSeconds": 0.6,
+        "closeSeconds": 0.8,
+        "paneNode": "gate",
+        "apertureWidth": 1.9,
+        "apertureHeight": 2.45
+      },
+      "meshFit": {
+        "realSize": true
+      },
+      "useHeight": 0.92
     }
   ]
 }

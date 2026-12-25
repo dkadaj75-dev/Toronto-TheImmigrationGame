@@ -197,6 +197,13 @@
     "mullionSpacingMeters": 1.2,
     "_source": "ROADMAP_APT D3. Spacing in meters between the vertical mullion posts drawn across a curtain-wall (walls[].kind === 'curtainWall') glazed facade. See game/wallaperture.ts resolveMullionSpacing (falls back to 1.2m when absent/non-positive)."
   },
+  "fence": {
+    "heightMeters": 1.1,
+    "barSpacingMeters": 0.13,
+    "postSpacingMeters": 2.4,
+    "color": "#20282a",
+    "_source": "The iron railing of a wall whose kind is 'fence' (Map Editor), like the one around High Park."
+  },
   "character": {
     "meshPath": "/models/Natalia.glb",
     "sharedClips": "/models/people/clips.glb",

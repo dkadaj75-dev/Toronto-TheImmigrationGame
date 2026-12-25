@@ -17,6 +17,7 @@ import { resolveAssetLight, defaultAssetOn, defaultStateId, LEGACY_ON, LEGACY_OF
 import { resolveMetersPerTile, effectiveMetersPerTile, textureRepeat, polygonBounds, pointInPolygon } from './textures';
 import { EXTERIOR_SKY_NIGHT_SCALE, makeFloorShade, resolveLighting } from './lighting';
 import { PuffView } from './puffs';
+import { buildFence, resolveFence } from './fence';
 import { whatStandsWhere, type StandingThing } from './surfaces';
 import { publicUrl } from './urls';
 import { aperturesForWall, wallSegments, gapDoorLintel, lintelVisibleUnderCut, isCurtainWall, resolveMullionSpacing, mullionPositions } from './wallaperture';
@@ -464,6 +465,8 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
   const MULLION_W = 0.06, MULLION_D = WALL_T + 0.02; // slightly proud of the glazing so it reads
   const mullionSpacing = resolveMullionSpacing(data.tuning.facade?.mullionSpacingMeters);
   const doorDefFor = (assetId: string | undefined) => (assetId ? byId.get(assetId) : undefined);
+  const fence = resolveFence(data.tuning.fence);
+  const fenceMat = new THREE.MeshStandardMaterial({ color: fence.color, roughness: 0.5, metalness: 0.45 });
   for (const wall of map.walls) {
     const [x1, z1] = wall.from, [x2, z2] = wall.to;
     const len = Math.hypot(x2 - x1, z2 - z1);
@@ -480,6 +483,16 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
     const horizontal = Math.abs(dx) >= Math.abs(dz);
     const localPlusZFacesA = horizontal ? ux > 0 : -uz > 0;
     const apertures = aperturesForWall(wall, map.doors, doorDefFor, WALL_H);
+    if (wall.kind === 'fence') { // low enough to look over: no black top, never cut away
+      for (const seg of wallSegments(len, WALL_H, apertures)) {
+        if (seg.kind === 'lintel') continue;
+        const railing = buildFence(seg.alongLength, fence, fenceMat);
+        railing.position.set(x1 + ux * seg.alongCenter, 0, z1 + uz * seg.alongCenter);
+        railing.rotation.y = -Math.atan2(dz, dx);
+        root.add(railing);
+      }
+      continue;
+    }
     for (const seg of wallSegments(len, WALL_H, apertures)) {
       const geo = new THREE.BoxGeometry(seg.alongLength, seg.height, WALL_T);
       if (curtain) {
