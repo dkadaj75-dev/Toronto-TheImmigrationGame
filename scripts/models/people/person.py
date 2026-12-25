@@ -173,7 +173,7 @@ class Person:
     # ---- result ----
     def finish(self, width, height):
         sheet = self.atlas.build(width, height); names = len(self.skeleton.names); allv = np.concatenate([p['v'] for p in self.parts])
-        lit, self.sky = openness(self.parts)
+        tuck(self.parts); lit, self.sky = openness(self.parts)
         for p in self.parts:
             uv = np.zeros_like(p['uv0'])
             for k in np.unique(p['patch']): sel = p['patch'] == k; uv[sel] = self.atlas.map(k, p['uv0'][sel])
@@ -184,13 +184,33 @@ class Person:
         self.parts = [p for p in self.parts if len(p['f'])]
         return self.parts, sheet, self.skeleton.place(self.lib, self.v)
 
+def tuck(parts, depth=.016, cell=.008):
+    """Skin right under cloth goes in a little, or a bent arm pokes through its sleeve. Far from any edge it goes altogether."""
+    cloth = np.concatenate([sprinkle(p, .00001, 400) for p in parts if p['name'] in ('outfit', 'scarf', 'shoes')])
+    low = cloth.min(0) - .06; size = ((cloth.max(0) + .06 - low) / cell).astype(int) + 1; full = np.zeros(size, bool); full[tuple(((cloth - low) / cell).astype(int).T)] = True
+    skin = [p for p in parts if p['name'] in ('head', 'hands', 'skin')]; under = []
+    for p in skin:
+        hit = np.zeros(len(p['v']), bool)
+        for t in np.arange(.003, .046, .004):
+            q = ((p['v'] + p['n'] * t - low) / cell).astype(int); ok = ((q >= 0) & (q < size)).all(1); hit[ok] |= full[tuple(q[ok].T)]
+        under.append(hit)
+    open_ = np.concatenate([p['v'][~hit] for p, hit in zip(skin, under)])
+    for p, hit in zip(skin, under):
+        deep = np.zeros(len(hit), bool); i = np.flatnonzero(hit)
+        for k in range(0, len(i), 500): deep[i[k:k + 500]] = ((p['v'][i[k:k + 500], None] - open_[None]) ** 2).sum(-1).min(1) > .035 ** 2
+        p['f'] = p['f'][~deep[p['f']].all(1)]; p['v'] = p['v'] - p['n'] * depth * hit[:, None]
+
+def sprinkle(p, area_each, most):
+    """Points all over a part."""
+    a, b, c = (p['v'][p['f'][:, i]] for i in range(3)); area = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2; idx = np.repeat(np.arange(len(a)), np.clip((area / area_each).astype(int), 1, most))
+    r = np.random.default_rng(1).random((len(idx), 2)); r = np.where(r.sum(1, keepdims=True) > 1, 1 - r, r); return a[idx] + (b - a)[idx] * r[:, :1] + (c - a)[idx] * r[:, 1:]
+
 def openness(parts, directions=64, res=150):
     """How much sky each vertex sees (soft shade under chins, collars and arms), from depth pictures taken all around."""
-    pts, own = [], []
+    pts = []
     for p in parts:
         if p['cut'] and p['name'] != 'hair': continue
-        a, b, c = (p['v'][p['f'][:, i]] for i in range(3)); area = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2; k = np.maximum(1, (area / .00004).astype(int)); idx = np.repeat(np.arange(len(a)), np.minimum(k, 60)); r = np.random.default_rng(1).random((len(idx), 2)); f = r.sum(1) > 1; r[f] = 1 - r[f]
-        pts.append(a[idx] + (b - a)[idx] * r[:, :1] + (c - a)[idx] * r[:, 1:])
+        pts.append(sprinkle(p, .00004, 60))
     pts = np.concatenate(pts); out = {p['name']: np.zeros(len(p['v'])) for p in parts}; total = {p['name']: np.zeros(len(p['v'])) for p in parts}
     for i in range(directions):
         y = 1 - (i + .5) / directions * 1.75; r = math.sqrt(max(0, 1 - y * y)); t = i * 2.399963; d = np.array([r * math.cos(t), y, r * math.sin(t)])

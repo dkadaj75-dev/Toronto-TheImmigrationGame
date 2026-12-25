@@ -527,6 +527,11 @@ export class SimAgent {
       }
       this.onActionStart?.(a);
     }
+    // Say at once that the walk is over: a step later it would overwrite what they do by then.
+    if (!this.isMoving && this.wasMoving) {
+      this.wasMoving = false;
+      this.onLocomotionChange?.(false);
+    }
   }
 }
 

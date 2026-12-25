@@ -4,10 +4,10 @@ import * as THREE from 'three';
 import { CrowdLife, drawActivity, type CrowdActivity, type CrowdBody, type CrowdRules, type StaffPost } from '../game/crowdlife';
 import { roomFor, talkAcross } from '../game/crowd';
 import { bubbleScale } from '../game/bubbles';
-import { otherHand } from '../game/carry';
+import { handRoll, normalizeCarryBoneName, otherHand } from '../game/carry';
 import { betweenHands } from '../game/actionprops';
 import { MovingPartsController } from '../game/movingparts';
-import { fitClips, readClipLibrary } from '../game/sharedclips';
+import { fitClips, hipsStayPut, lowerHips, readClipLibrary } from '../game/sharedclips';
 import type { AssetDef } from '../game/data';
 
 let failures = 0;
@@ -79,12 +79,18 @@ const middle = () => 0.5;
   const counter = (x: number, z: number) => !(z > 1.5 && z < 2.25 && Math.abs(x) < 1);
   const spot = talkAcross({ pos: [0, 1.1], facingDeg: 0 }, counter);
   check('customers talk across the counter', !!spot && near(spot[0], 0) && spot[1] >= 2.25 && spot[1] < 2.6, spot);
+  const beside = talkAcross({ pos: [0, 1.1], facingDeg: 0 }, counter, (x) => Math.abs(x) < 0.4);
+  check('somebody is being served: beside them, at the same counter', !!beside && Math.abs(beside[0]) === 0.5 && near(beside[1], spot![1]), beside);
+  check('everybody wants coffee: straight ahead after all', near(talkAcross({ pos: [0, 1.1], facingDeg: 0 }, counter, () => true)![0], 0));
   check('no counter: walk up as usual', talkAcross({ pos: [0, 3], facingDeg: 0 }, counter) === null);
   check('a wall right behind the counter is not a customer side', talkAcross({ pos: [0, 1.1], facingDeg: 0 }, (_, z) => z < 1.5) === null);
   check('seats decide for sitting, width for standing', roomFor({ footprint: [1.8, 0.5] }, 3, 'sit') === 3 && roomFor({ footprint: [0.4, 0.4] }, 0, 'lie') === 1 && roomFor({ footprint: [2, 0.75] }, 0, null) === 2 && roomFor({ footprint: [0.4, 0.4] }, 0, null) === 1);
 }
 check('bubbles pop in and out', bubbleScale(0, 2) === 0 && bubbleScale(1, 2) === 1 && bubbleScale(2, 2) === 0 && bubbleScale(0.05, 2) > 0 && bubbleScale(0.05, 2) < 1);
 check('the other hand', otherHand('mixamorig2:RightHand') === 'mixamorig2:LeftHand' && otherHand('LeftHand') === 'RightHand' && otherHand('Head') === null);
+check('hands of other rigs are found', normalizeCarryBoneName('hand.R') === 'righthand' && normalizeCarryBoneName('upper_arm.L') === 'leftarm' && normalizeCarryBoneName('mixamorig2:RightHand') === 'righthand');
+check('and which way they hold things', handRoll([3.3, 9.2, 0], [-3.1, 8.4, 0.2], true) === 0 && handRoll([-3.5, 9.7, -0.8], [2.2, 8.7, 1.9], false) === 0
+  && handRoll([0, 0.078, 0.028], [0, 0.089, -0.03], true) === 270 && handRoll([0, 0.076, 0.029], [0, 0.088, -0.03], false) === 90);
 { // a barbell follows both hands and goes back to its rack
   const person = new THREE.Group();
   for (const [name, x] of [['mixamorigRightHand', -0.3], ['mixamorigLeftHand', 0.3]] as const) { const hand = new THREE.Bone(); hand.name = name; hand.position.set(x, 0.9, 0.2); person.add(hand); }
@@ -111,6 +117,11 @@ check('the other hand', otherHand('mixamorig2:RightHand') === 'mixamorig2:LeftHa
   const [walk, sit] = fitClips(library, body(1.2), 1.4);
   check('longer legs walk higher', near(walk.tracks[0].values[1], 0.98 * 1.2, 1e-4));
   check('but everybody sits as high as the seats are', near(sit.tracks[0].values[1], 0.5 * 0.8, 1e-4));
+  const own = new THREE.Group(), spine = new THREE.Bone(), thigh = new THREE.Bone(); spine.name = 'spine'; spine.position.y = 90; thigh.name = 'thighL'; thigh.position.y = 4; spine.add(thigh); own.add(spine); own.scale.setScalar(0.01); own.updateMatrixWorld(true);
+  const stiff = [new THREE.AnimationClip('Sit', 1, [new THREE.QuaternionKeyframeTrack('spine.quaternion', [0], [0, 0, 0, 1])]), new THREE.AnimationClip('Walk', 1, [])];
+  check('clips recorded in place are noticed', hipsStayPut(own, stiff) && !hipsStayPut(scene, library.clips));
+  const [seated, walking] = lowerHips(library, own, stiff, 1.75);
+  check('whoever sits is lowered until the legs begin at seat height', near(seated.tracks.find((entry) => entry.name === 'spine.position')!.values[1], 46, 1e-3) && walking === stiff[1] && near(spine.position.y, 90));
   check('bones this body lacks are left out, and the library stays as it was', walk.tracks.length === 2 && near(library.clips[0].tracks[0].values[1], 0.98, 1e-4));
 }
 

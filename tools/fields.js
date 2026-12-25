@@ -22,14 +22,15 @@
   function injectStyle() {
     if (document.getElementById('fieldkit-style')) return;
     document.head.append(el('style', { id: 'fieldkit-style', textContent: `
-      .fk-row{display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;padding:4px 0}
+      .fk-form{container-type:inline-size}
+      .fk-row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px;align-items:center;padding:4px 0}
       .fk-row>label{font-size:13px}.fk-row textarea,.fk-row input:not([type=checkbox]),.fk-row select{width:100%;box-sizing:border-box}
       .fk-row textarea{background:#10182a;border:1px solid #2c3a58;color:#dfe6f2;border-radius:6px;padding:6px 8px;font:13px system-ui}
       .fk-hint{color:#8fa3c8;font-size:12px;margin:2px 0 8px}.fk-vec{display:flex;gap:6px}
       .fk-box{border:1px solid #2c3a58;border-radius:10px;padding:10px;margin:8px 0;background:#10182a}
       .fk-head{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:12px;color:#93a3c0;text-transform:uppercase}
       .fk-head span{flex:1}.fk-head button{padding:3px 9px;font-size:11px}
-      @media(max-width:640px){.fk-row{grid-template-columns:1fr}}` }));
+      @container(max-width:420px){.fk-row{grid-template-columns:minmax(0,1fr);gap:3px;padding:5px 0}.fk-row input[type=checkbox]{justify-self:start}}` }));
   }
 
   /**

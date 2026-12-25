@@ -35,6 +35,8 @@ const STROLL_RING: [number, number] = [0.8, 3.5];
 const NEAR_THING: [number, number] = [0.6, 1.9];
 /** A counter this far away still counts as "between" the staff and the customer. */
 const COUNTER_REACH = 2.2;
+/** Places along a counter, metres to the side of the person behind it. */
+const COUNTER_PLACES = [0.5, -0.5, 0.75, -0.75];
 /** Behind a counter = this far around the person at work, and not further forward than one step. */
 const STAFF_AREA = 2.4;
 const STAFF_STEP = 0.5;
@@ -42,15 +44,26 @@ const STAFF_STEP = 0.5;
 type Spot = [number, number];
 
 /** Where a customer stands to talk to someone behind a counter; null = nothing in between. */
-export function talkAcross(post: Pick<StaffPost, 'pos' | 'facingDeg'>, walkable: (x: number, z: number) => boolean, step = 0.125): Spot | null {
+export function talkAcross(
+  post: Pick<StaffPost, 'pos' | 'facingDeg'>,
+  walkable: (x: number, z: number) => boolean,
+  taken: (x: number, z: number) => boolean = () => false,
+  step = 0.125,
+): Spot | null {
   const [dx, dz] = facingVector(post.facingDeg);
-  let blocked = false;
-  for (let distance = step; distance <= COUNTER_REACH; distance += step) {
-    const x = post.pos[0] + dx * distance, z = post.pos[1] + dz * distance;
-    if (!walkable(x, z)) blocked = true;
-    else if (blocked) return [x, z];
-  }
-  return null;
+  const across = (aside: number): Spot | null => {
+    let blocked = false;
+    for (let distance = step; distance <= COUNTER_REACH; distance += step) {
+      const x = post.pos[0] + dx * distance + dz * aside, z = post.pos[1] + dz * distance - dx * aside;
+      if (!walkable(x, z)) blocked = true;
+      else if (blocked) return [x, z];
+    }
+    return null;
+  };
+  const straight = across(0);
+  if (!straight) return null;
+  // Somebody is being served there: beside them, as long as it is the same counter.
+  return [0, ...COUNTER_PLACES].map(across).find((spot) => spot && !taken(...spot)) ?? straight;
 }
 
 /** How many people can use one thing at the same time. */
@@ -311,7 +324,7 @@ export function createCrowd(rt: Runtime, deps: CrowdDeps) {
     /** Where the player stands to talk to this person, if there is a counter in between. */
     talkSpot(npcId: string): Spot | null {
       const post = members.find((member) => member.controller.state.npcId === npcId)?.post;
-      return post ? talkAcross(post, walkable) : null;
+      return post ? talkAcross(post, walkable, taken(agent)) : null;
     },
     activityOf: (npcId: string) => life.activityOf(npcId),
   };

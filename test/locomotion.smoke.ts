@@ -34,6 +34,21 @@ for (let i = 0; i < 300 && (agent.isMoving || events.length < 2); i++) agent.upd
 const ok1 = events[0] === true && events[events.length - 1] === false && events.length === 2;
 console.log(ok1 ? '  ok  locomotion fires true→false exactly once each' : `FAIL events=${JSON.stringify(events)}`);
 
+// the end of the walk is announced in the same step as the arrival, after the action started:
+// whatever is played from then on (a sip of coffee) is not overwritten a step later
+{
+  const cup = new THREE.Group(); cup.position.set(1, 0, 1);
+  const walker = new SimAgent(cup, grid, tuning), order: string[] = [], thing = new THREE.Group(); thing.position.set(4, 0, 4);
+  walker.onLocomotionChange = (moving) => order.push(moving ? 'walk' : 'stand');
+  walker.onActionStart = () => order.push('start');
+  walker.orderAction({ id: 'use', name: 'Use', needGains: {}, skillGains: {}, animation: 'stand_use', autonomyEligible: false, primaryNeed: null }, thing);
+  for (let i = 0; i < 300 && !walker.current; i++) walker.update(1 / 30);
+  const atArrival = order.join(); walker.update(1 / 30);
+  const ok = atArrival === 'walk,start,stand' && order.length === 3;
+  console.log(ok ? '  ok  arrival, start and end of the walk come in one step' : `FAIL ${order}`);
+  if (!ok) process.exit(1);
+}
+
 // sit pose height from tuning.character
 const target = new THREE.Group(); target.position.set(2, 0, 2);
 const agent2 = new SimAgent(obj, grid, tuning);

@@ -7,16 +7,31 @@ export const DEFAULT_CARRY_BONE = 'mixamorigRightHand';
 /** Middle of the palm in the hand bone's own axes, metres: fingers point along +y, the palm looks along +z. */
 export const PALM: Vec3 = [0, 0.085, 0.03];
 
+/** Quarter turns (degrees about the hand bone's y) between those axes and the ones of another rig, from
+ *  where its knuckles are: seen along the fingers, the index finger is on the same side for everybody. */
+export function handRoll(index: Vec3, pinky: Vec3, right: boolean): number {
+  const x = index[0] - pinky[0], z = index[2] - pinky[2];
+  const turn = Math.atan2(-z, x) * 180 / Math.PI + (right ? 0 : 180);
+  return ((Math.round(turn / 90) * 90) % 360 + 360) % 360;
+}
+
 /** The same bone on the other side; null for one in the middle. */
 export function otherHand(bone: string): string | null {
   if (/right/i.test(bone)) return bone.replace(/right/i, 'Left');
   return /left/i.test(bone) ? bone.replace(/left/i, 'Right') : null;
 }
 
+/** Blender's names for the bones that hands and gestures use. */
+const BLENDER_BONES: Readonly<Record<string, string>> = {
+  upperarmr: 'rightarm', forearmr: 'rightforearm', handr: 'righthand', upperarml: 'leftarm', forearml: 'leftforearm', handl: 'lefthand',
+  spine001: 'spine', spine002: 'spine1', spine003: 'spine2', spine006: 'head',
+};
+
 /** Canonical bone key across Mixamo exports (`mixamorigRightHand`, `mixamorig:RightHand`,
- * `mixamorig2:RightHand`) and plain rig names (`RightHand`). */
+ * `mixamorig2:RightHand`), plain rig names (`RightHand`) and Blender's (`hand.R`). */
 export function normalizeCarryBoneName(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^mixamorig\d*/, '');
+  const plain = name.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^mixamorig\d*/, '');
+  return BLENDER_BONES[plain] ?? plain;
 }
 
 /** Rotate a vector with the same intrinsic XYZ Euler convention used by THREE.Euler.

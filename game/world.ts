@@ -10,7 +10,7 @@ import { resolveExterior, DEFAULT_BACKDROP_DISTANCE, type ResolvedBackdrop } fro
 import { classifyMeshPath, createSpriteInstance, createOverlayInstance, preloadGif } from './sprites';
 import { resolveScreenOverlay, overlayVisibleWhenOn, meshForStateId, allStateMeshes, type ResolvedScreenOverlay } from './stateviz';
 import { retargetTrackName, stripPositionTracks, resolveClipName, fileStem } from './fbxclips';
-import { fitClips, readClipLibrary, type ClipLibrary } from './sharedclips';
+import { fitClips, hipsStayPut, lowerHips, readClipLibrary, type ClipLibrary } from './sharedclips';
 import { resolveWindowConfig, windowFacePositions, windowPaneRect } from './windows';
 import { wallBehind, wallCutShownHeight, wallShouldCut, type WallSpan, type WallViewMode } from './wallview';
 import { resolveAssetLight, defaultAssetOn, defaultStateId, LEGACY_ON, LEGACY_OFF } from './assetstate';
@@ -993,9 +993,9 @@ export function loadRiggedCharacter(character: CharacterTuning, trackInitialLoad
   const model = gltf.scene;
   // People made by scripts/models/people are in real metres; downloaded rigs can be any size.
   if (!model.userData.meters) normalizeModelToHeight(model, character.heightMeters);
-  if (!clips.length && character.sharedClips) {
+  if (character.sharedClips && (!clips.length || hipsStayPut(model, clips))) {
     const library = await loadClipLibrary(norm(character.sharedClips));
-    if (library) clips = fitClips(library, model, character.heightMeters);
+    if (library) clips = clips.length ? lowerHips(library, model, clips, character.heightMeters) : fitClips(library, model, character.heightMeters);
   }
   if (character.yawOffsetDeg) {
     // wrap so the yaw is baked inside; the agent freely rotates the outer group
@@ -1011,11 +1011,20 @@ export function loadRiggedCharacter(character: CharacterTuning, trackInitialLoad
   return trackInitialLoad ? trackInitialLoad(task) : task;
 }
 
+/** Some exporters call everything see-through, clothes included; drawn in that way, a body can cover
+ *  its own jacket. Whatever is not really see-through takes its place in depth like everything else. */
+function solidify(material: THREE.Material): void {
+  if (!material.transparent || material.opacity < 1 || material.depthWrite) return;
+  material.depthWrite = true;
+  material.alphaTest = Math.max(material.alphaTest, 0.3);
+}
+
 function finishCharacter(model: THREE.Group, clips: THREE.AnimationClip[]): LoadedCharacter {
   model.traverse((o) => {
     if (o instanceof THREE.Mesh) {
       o.castShadow = o.receiveShadow = true;
       o.frustumCulled = false; // skinned bounds don't track bones; never cull the one sim
+      for (const material of Array.isArray(o.material) ? o.material : [o.material]) solidify(material);
     }
   });
   return { model, clips };

@@ -5,9 +5,11 @@ import type { ActionDef, AssetDef } from './data';
 import type { ActiveAction } from './sim';
 import { carriesSpawnedProduct } from './actionchain';
 import {
-  carryBoneTransform, DEFAULT_CARRY_BONE, hasCarryRotationLock, normalizeCarryBoneName, otherHand, PALM, resolveLockedCarryEuler,
+  carryBoneTransform, DEFAULT_CARRY_BONE, handRoll, hasCarryRotationLock, normalizeCarryBoneName, otherHand, PALM, resolveLockedCarryEuler, type Vec3,
 } from './carry';
 import { attachMesh } from './world';
+
+const GRIP = 'grip';
 
 export interface TransientPropHost {
   spawnTransient(assetId: string, pos: [number, number], rotDeg?: number, now?: number): { key: string } | null;
@@ -216,12 +218,27 @@ export function betweenHands(person: THREE.Object3D): THREE.Vector3 | null {
     const bone = findCharacterBone(person, name);
     if (bone === person) return [];
     const scale = bone.getWorldScale(new THREE.Vector3());
-    return [bone.localToWorld(new THREE.Vector3(...PALM).divide(scale))];
+    return [gripOf(bone).localToWorld(new THREE.Vector3(...PALM).divide(scale))];
   });
   return palms.length === 2 ? palms[0].add(palms[1]).multiplyScalar(0.5) : null;
 }
 
 /** Shared low-level attachment for generic props and the food registry's carried products. */
+/** Where things are held: the hand bone, or a turned child of it on rigs whose hand bones roll another way. */
+function gripOf(bone: THREE.Object3D): THREE.Object3D {
+  const known = bone.children.find((child) => child.name === GRIP);
+  if (known) return known;
+  const knuckle = (finger: string) => bone.children.find((child) => child.name.toLowerCase().endsWith(`${finger}1`))?.position.toArray() as Vec3 | undefined;
+  const index = knuckle('index'), pinky = knuckle('pinky');
+  const roll = index && pinky ? handRoll(index, pinky, normalizeCarryBoneName(bone.name) === 'righthand') : 0;
+  if (!roll) return bone;
+  const grip = new THREE.Group();
+  grip.name = GRIP;
+  grip.rotation.y = THREE.MathUtils.degToRad(roll);
+  bone.add(grip);
+  return grip;
+}
+
 export function attachGroupToBone(
   sim: THREE.Object3D,
   group: THREE.Object3D,
@@ -232,13 +249,14 @@ export function attachGroupToBone(
   desiredScale: number,
 ): void {
   sim.updateWorldMatrix(true, true);
-  bone.updateWorldMatrix(true, false);
+  const grip = gripOf(bone);
+  grip.updateWorldMatrix(true, false);
   const parentWorldScale = bone.getWorldScale(new THREE.Vector3());
   const transform = carryBoneTransform(
     handle, offset, rotationDeg, desiredScale,
     [parentWorldScale.x, parentWorldScale.y, parentWorldScale.z],
   );
-  bone.add(group);
+  grip.add(group);
   group.rotation.set(
     THREE.MathUtils.degToRad(rotationDeg[0] ?? 0),
     THREE.MathUtils.degToRad(rotationDeg[1] ?? 0),

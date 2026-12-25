@@ -8,7 +8,7 @@ import type { NavGrid } from './nav';
 import { cellCenter, isWalkable, worldToCell } from './nav';
 import { SimAgent, type ActiveAction } from './sim';
 import { Autonomy, type AutonomyStats } from './autonomy';
-import { contactOf } from './gestures';
+import { contactOf, type Contact } from './gestures';
 import { AnimController } from './anim';
 import { loadRiggedCharacter } from './world';
 import { DEFAULT_CARRY_BONE, otherHand } from './carry';
@@ -318,7 +318,10 @@ export class NpcVisitorController {
   }
 
   /** S4 presentation/meter adapters. State math remains owned by VisitLifecycle. */
-  playInteraction(animation: string, phase = 0): void { this.live?.anim?.play(animation || 'idle', undefined, phase); }
+  playInteraction(animation: string, phase = 0): void {
+    const live = this.live;
+    if (live) live.anim?.play(animation || 'idle', live.agent.current ? this.contactWith(live, live.agent.current) : undefined, phase);
+  }
   stopInteraction(): void {
     const action = this.interactionAction;
     this.interactionAction = null;
@@ -501,12 +504,12 @@ export class NpcVisitorController {
     );
     agent.onLocomotionChange = (moving) => {
       if (!live.anim) return;
-      live.anim.play(moving ? 'walk' : agent.current ? actionAnim(agent.current) : 'idle', undefined, Math.random());
       if (moving) live.anim.setWalkSpeed(this.options.getData().tuning.movement.walkSpeed);
+      if (moving || !agent.current) live.anim.play(moving ? 'walk' : 'idle', undefined, Math.random());
     };
     agent.onActionStart = (active) => {
       if (this.interactionAction === active.action) live.anim?.play('idle');
-      else live.anim?.play(actionAnim(active), contactOf(live.root, active, this.options.getData().assets.assets.find((def) => def.id === active.target.userData?.assetId)), Math.random());
+      else live.anim?.play(actionAnim(active), this.contactWith(live, active), Math.random());
     };
     agent.onActionStop = (active) => {
       if (this.interactionAction === active.action) this.interactionAction = null;
@@ -515,6 +518,10 @@ export class NpcVisitorController {
     this.live = live;
     this.options.scene.add(root);
     return true;
+  }
+
+  private contactWith(live: LiveVisitor, active: ActiveAction): Contact {
+    return contactOf(live.root, active, this.options.getData().assets.assets.find((def) => def.id === active.target.userData?.assetId));
   }
 
   private loadRig(live: LiveVisitor): void {
