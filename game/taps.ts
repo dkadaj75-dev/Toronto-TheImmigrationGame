@@ -35,7 +35,8 @@ export interface TapDeps {
   buyModeTap(hit: TapResult): boolean;
   select(object: THREE.Object3D | null): void;
   onPlayerOrder(): void;
-  onMoveOrdered(): void;
+  /** Sent somewhere: to a spot on the floor, or to something there is to do. */
+  onSent(toFloor: boolean): void;
   openTravel(): void;
   goHome(): void;
   notify(eventId: string, title: string, body?: string): void;
@@ -107,7 +108,7 @@ export function createTapHandler(rt: Runtime, deps: TapDeps) {
         : action.containerTransfer.mode === 'process' ? 'There is nowhere here to do that' : 'That container is empty or has no destination');
       return;
     }
-    if (items.order(action, target, asset)) cue.showAt(target.position.x, target.position.z);
+    if (items.order(action, target, asset)) { cue.showAt(target.position.x, target.position.z); deps.onSent(false); }
     else notify('actionTargetUnavailable', `Can't reach the ${asset.name.toLowerCase()}`);
   };
 
@@ -129,7 +130,7 @@ export function createTapHandler(rt: Runtime, deps: TapDeps) {
     deps.onPlayerOrder();
     if (agent.goTo(hit.ground.x, hit.ground.z)) {
       cue.showAt(hit.ground.x, hit.ground.z);
-      deps.onMoveOrdered();
+      deps.onSent(true);
     }
   };
 }

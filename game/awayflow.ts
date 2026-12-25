@@ -151,6 +151,7 @@ export function createAwayFlow(rt: Runtime, deps: AwayFlowDeps) {
     const job = 'jobId' in event ? rt.data.jobs.jobs.find((entry) => entry.id === event.jobId) : undefined;
     switch (event.type) {
       case 'due': {
+        if (tryAutoDepart()) return; // already on the way: nothing to remind anybody of
         const minutes = Math.round(event.departByHour * 60) % (24 * 60);
         const clock = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
         notify('workDue', `Time for work! Leave through the front door before ${clock} or you'll miss the shift`);

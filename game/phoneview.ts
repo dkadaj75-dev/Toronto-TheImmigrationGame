@@ -75,6 +75,8 @@ export interface PhoneViewData {
 }
 
 export class PhoneView {
+  private job: string | undefined;
+
   constructor(private host: PhoneHost, private body: HTMLElement, private tabs: NodeListOf<HTMLButtonElement>) {}
 
   render(args: PhoneViewData): void {
@@ -91,6 +93,9 @@ export class PhoneView {
       if (name) button.textContent = name;
       button.classList.toggle('active', id === args.tab);
     });
+    const job = args.currentJob?.job.id;
+    if (job !== this.job) this.body.scrollTop = 0; // hired: the hours are on the first card
+    this.job = job;
     this.body.innerHTML = '';
     switch (args.tab) {
       case 'jobs': return this.renderJobs(args);
@@ -134,7 +139,8 @@ export class PhoneView {
     } else if (args.jobs.length === 0) {
       this.body.appendChild(phoneEmpty('Nobody is hiring. Try again in an hour.'));
     } else {
-      for (const listing of args.jobs) {
+      // What they would actually take you for comes first; the rest is a to-do list.
+      for (const listing of [...args.jobs].sort((a, b) => Number(b.requirementsMet) - Number(a.requirementsMet))) {
         const card = phoneCard(jobLevelTitle(listing.job, 0));
         const pay = document.createElement('span');
         pay.className = 'phone-card-pay';

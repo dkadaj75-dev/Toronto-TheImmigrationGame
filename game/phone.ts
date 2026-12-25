@@ -6,6 +6,8 @@ import { evaluate, resolveVar, type EvalContext, type VarValue } from './quests'
 import { pendingMoveLabel, type RentalListing } from './rental';
 
 export const DEFAULT_PHONE_JOB_LIST_SIZE = 3;
+/** Jobs on the list that would take the player as they are (tuning phone.reachableJobs). */
+export const DEFAULT_REACHABLE_JOBS = 2;
 
 export interface RequirementView {
   text: string;
@@ -58,24 +60,35 @@ export class PhoneJobSearch {
   private resultIds: string[] = [];
   private lastRollHour: number | null = null;
 
-  constructor(data: JobsData, listSize = DEFAULT_PHONE_JOB_LIST_SIZE, private rng: () => number = Math.random) {
+  constructor(data: JobsData, listSize = DEFAULT_PHONE_JOB_LIST_SIZE, private rng: () => number = Math.random, private reachable = DEFAULT_REACHABLE_JOBS) {
     this.defs = data.jobs;
     this.listSize = listSize;
   }
 
   /** Hot-reload adopts definitions/tuning without manufacturing an extra roll in the same hour. */
-  retune(data: JobsData, listSize = DEFAULT_PHONE_JOB_LIST_SIZE) {
+  retune(data: JobsData, listSize = DEFAULT_PHONE_JOB_LIST_SIZE, reachable = DEFAULT_REACHABLE_JOBS) {
     this.defs = data.jobs;
     this.listSize = listSize;
+    this.reachable = reachable;
     const liveIds = new Set(this.defs.map((job) => job.id));
     this.resultIds = this.resultIds.filter((id) => liveIds.has(id));
   }
 
-  /** Clicking Search repeatedly in one game hour returns the exact same result. */
-  search(time: { hour: number; day: number }): readonly JobDef[] {
+  /** Clicking Search repeatedly in one game hour returns the exact same result. `wouldTake`: the list
+   *  is never only jobs that turn the player down, as long as there are others. */
+  search(time: { hour: number; day: number }, wouldTake?: (job: JobDef) => boolean): readonly JobDef[] {
     const hour = gameHourKey(time);
     if (this.lastRollHour !== hour) {
-      this.resultIds = randomSubset(this.defs, this.listSize, this.rng).map((job) => job.id);
+      const shuffled = randomSubset(this.defs, this.defs.length, this.rng);
+      const listed = shuffled.slice(0, Math.max(0, Math.floor(this.listSize)));
+      if (wouldTake) {
+        const others = shuffled.slice(listed.length).filter(wouldTake);
+        let missing = Math.min(this.reachable, listed.length) - listed.filter(wouldTake).length;
+        for (let i = listed.length - 1; i >= 0 && missing > 0 && others.length; i--) {
+          if (!wouldTake(listed[i])) { listed[i] = others.shift()!; missing--; }
+        }
+      }
+      this.resultIds = listed.map((job) => job.id);
       this.lastRollHour = hour;
     }
     return this.current();

@@ -123,7 +123,7 @@ export interface QuestSaveState {
 
 /** How fast side quests may arrive. The main story never waits. */
 export interface QuestPacing {
-  /** No new side quests at all (the opening guide is running). */
+  /** No new side quests at all (the opening guide is running); what is done anyway is still paid. */
   hold: boolean;
   /** Side quests that may be open at once. */
   slots: number;
@@ -225,12 +225,13 @@ export class QuestRunner {
     const ctx: EvalContext = { needs, skills, funds: this.funds, time, vars: this.vars, quests: this.quests, ...live };
 
     const pacing = this.pacing?.();
+    if (pacing?.hold) this.lastSideStart = pacing.nowHour; // the gap also separates the opening from the first of them
     let openSlots = pacing ? pacing.slots - this.questDefs.filter((q) => !q.main && this.quests[q.id] === 'active').length : Infinity;
     for (const q of this.questDefs) {
       if (this.quests[q.id] !== 'locked' || !evaluate(q.trigger, ctx)) continue;
       const alreadyMet = evaluate(q.completion, ctx); // done before anybody asked: straight to the reward
       if (pacing && !q.main) {
-        if (pacing.hold) continue;
+        if (pacing.hold && !alreadyMet) continue;
         if (!alreadyMet) {
           if (openSlots <= 0 || pacing.nowHour - this.lastSideStart < pacing.gapHours) continue;
           openSlots--;

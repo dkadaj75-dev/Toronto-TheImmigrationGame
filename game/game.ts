@@ -553,7 +553,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   };
   const guideView = new GuideView({
     hud: document.getElementById('hud')!,
-    guide, scene,
+    guide, scene, camera: cam.camera,
     find: (assetIds) => [...world.children, ...doors.group.children].filter((object) => assetIds.includes(rt.assetOf(object)?.id ?? '')),
     near: () => sim.position,
     show: (point) => { if (!cam.sees(point)) cam.glideTo(point.x, point.z); },
@@ -697,7 +697,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     buyModeTap: (hit) => { if (buyMode.active) shopping.handleTap(hit); return buyMode.active; },
     select: setSelected,
     onPlayerOrder: () => { autonomy.notePlayerCommand(); items.cancelCarry(); },
-    onMoveOrdered: () => { life.add(LIFE_COUNTERS.walks); playSfx('moveOrder'); },
+    onSent: (toFloor) => { life.add(LIFE_COUNTERS.walks); if (toFloor) playSfx('moveOrder'); },
     openTravel: () => phone.openAt('travel'),
     goHome: () => hud.onPhoneTravel?.(null),
   }), stage.people, () => data.tuning.interaction?.pick);

@@ -3280,7 +3280,7 @@
         {
           "type": "notification",
           "at": "sim",
-          "event": "moneyUp",
+          "event": "questCompleted",
           "title": "You survived a shift",
           "body": "Your feet are a different shape and your bank account has a comma in its future. Go again tomorrow."
         }

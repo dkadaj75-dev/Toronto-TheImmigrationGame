@@ -204,5 +204,26 @@ check('current job card displays the authored numeric level', jobsText.includes(
 check('current job card displays next promotion requirements', jobsText.includes('Next promotion requirements') && jobsText.includes('Cooking ≥ 5'));
 check('job action and initial hint say Refresh jobs', jobsText.includes('Refresh jobs') && jobsText.includes('Refresh to see jobs'));
 
+// Jobs: those that would take you come first, and being hired scrolls back up to the hours.
+{
+  const job = (id: string) => ({ id, name: id, hours: { startHour: 9, endHour: 17 }, payPerShift: 100 }) as never;
+  const listing = (id: string, met: boolean) => ({ job: job(id), requirementsMet: met, requirements: [] });
+  const render = (current: string | null) => hud.renderPhone({
+    tab: 'jobs', currentStatusName: 'Visitor', searchedJobs: true,
+    jobs: [listing('banker', false), listing('dishwasher', true), listing('surgeon', false), listing('mover', true)],
+    currentJob: current ? { job: job(current), skips: 0, levelIndex: 0 } as never : null,
+    visas: [], pending: null, currencyName: '§', bills: [], billsTotal: 0, creditScore: 700, creditHistory: [],
+    rentalTabName: 'Kijiji', contactsTabName: 'People', rentals: [], contacts: [],
+  });
+  render(null);
+  const body = document.querySelector('#phone-body') as HTMLElement;
+  const shown = [...body.querySelectorAll('.phone-card')].map((card) => ['banker', 'dishwasher', 'surgeon', 'mover'].find((id) => card.textContent!.includes(id)));
+  check('jobs one can get come first', shown.join() === 'dishwasher,mover,banker,surgeon', shown.join());
+  body.scrollTop = 300; render(null);
+  const kept = body.scrollTop;
+  render('mover');
+  check('being hired scrolls up to the hours', kept === 300 && body.scrollTop === 0, `${kept} ${body.scrollTop}`);
+}
+
 if (failures > 0) { console.error(`\n${failures} FAILURE(S)`); process.exit(1); }
 console.log('\nAll phone-hud.test checks passed.');

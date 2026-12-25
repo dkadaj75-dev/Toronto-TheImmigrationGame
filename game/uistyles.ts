@@ -107,7 +107,7 @@ export const HUD_CSS = `
 .quest-empty { font-size: 10px; color: #6d7996; font-style: italic; }
 
 #notification-stack { position: absolute; top: calc(68px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px));
-  width: min(340px, calc(100vw - 16px)); max-height: 46vh; overflow: hidden; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 16; }
+  width: min(340px, calc(100vw - 16px)); max-height: 46vh; overflow: hidden; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 19; } /* over the phone: "Job accepted" is news there too */
 #notification-stack > * { flex: none; }
 .notification-card { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; gap: 8px; align-items: start;
   padding: 10px; pointer-events: auto; background: var(--theme-notification-card-bg, rgba(20,26,40,.92));

@@ -59,7 +59,7 @@
     {
       "id": "shift",
       "title": "Go to work",
-      "text": "The phone shows your hours. When it is time, {tap} the front door and leave for work. Until then: eat, wash, sleep.",
+      "text": "The phone shows your hours. Rested and in a good mood you leave on your own; otherwise {tap} the front door. Until then: eat, wash, sleep.",
       "praise": "You survived a shift. That is the whole trick. Repeat until citizen.",
       "assets": [
         "door_exterior"

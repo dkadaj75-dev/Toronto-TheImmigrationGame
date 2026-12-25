@@ -19,7 +19,7 @@ import type { SaveStore } from './savestore';
 import type { ProgressTracker } from './progress';
 import type { SaveConfig, JobDef } from './data';
 import { WorkTracker, jobLevelNumber, jobLevelPay, jobLevelTitle } from './work';
-import { PhoneJobSearch, applyForJob, applyForVisa, jobListingViews, jobSwitchPrompt, pendingDaysRemaining, rentalCardViews, requirementViews, visaApplicationViews } from './phone';
+import { PhoneJobSearch, applyForJob, applyForVisa, jobCreditRequirementMet, jobListingViews, jobSwitchPrompt, pendingDaysRemaining, rentalCardViews, requirementViews, requirementsMet, visaApplicationViews } from './phone';
 import { listRentals, PendingMoveTracker, type RentalListing } from './rental';
 import { contactViews, PhoneContactSession } from './contacts';
 import { visitGate } from './visit';
@@ -70,7 +70,11 @@ export type PhoneWiring = ReturnType<typeof wirePhone>;
 
 export function wirePhone(rt: Runtime, deps: PhoneWiringDeps) {
   const { hud, agent, stats, quests, visa, bills, work, social, stage, pendingMove, notify } = deps;
-  const jobs = new PhoneJobSearch(rt.data.jobs, rt.data.tuning.phone?.jobListSize);
+  const jobs = new PhoneJobSearch(rt.data.jobs, rt.data.tuning.phone?.jobListSize, Math.random, rt.data.tuning.phone?.reachableJobs);
+  const searchJobs = () => {
+    const ctx = rt.evalContext(), current = deps.currentJob()?.id;
+    jobs.search(ctx.time, (job) => job.id !== current && requirementsMet(job.requirements, ctx) && jobCreditRequirementMet(job, bills.creditScore));
+  };
   const contactSession = new PhoneContactSession(social.relationships, social.phone, () => rt.data.social!, {
     applyPlayerNeed: (needId, delta) => stats.addNeed(needId, delta),
   });
@@ -166,7 +170,7 @@ export function wirePhone(rt: Runtime, deps: PhoneWiringDeps) {
   const openAt = (next: PhoneTab) => {
     if (deps.isBlocked()) return;
     tab = next;
-    if (tab === 'jobs' && jobs.lastRolledHour === null) jobs.search(rt.evalContext().time);
+    if (tab === 'jobs' && jobs.lastRolledHour === null) searchJobs();
     if (tab === 'rentals' || tab === 'travel') reloadMaps();
     if (!hud.isPhoneOpen()) { deps.pause(); hud.openPhone(); }
     refresh();
@@ -237,7 +241,7 @@ export function wirePhone(rt: Runtime, deps: PhoneWiringDeps) {
   };
 
   // --- jobs + visas ------------------------------------------------------------------------------
-  hud.onPhoneSearchJobs = () => { jobs.search(rt.evalContext().time); refresh(); };
+  hud.onPhoneSearchJobs = () => { searchJobs(); refresh(); };
   const acceptJob = (jobId: string) => {
     const result = applyForJob(
       jobId, rt.data.jobs, rt.evalContext(), quests.vars,
@@ -291,7 +295,7 @@ export function wirePhone(rt: Runtime, deps: PhoneWiringDeps) {
 
   // --- shell -------------------------------------------------------------------------------------
   hud.onPhoneOpen = () => {
-    if (tab === 'jobs' && jobs.lastRolledHour === null) jobs.search(rt.evalContext().time);
+    if (tab === 'jobs' && jobs.lastRolledHour === null) searchJobs();
     openAt(tab);
   };
   hud.onPhoneClose = () => {
@@ -300,7 +304,7 @@ export function wirePhone(rt: Runtime, deps: PhoneWiringDeps) {
   };
   hud.onPhoneTabPick = (next) => {
     tab = next;
-    if (tab === 'jobs' && jobs.lastRolledHour === null) jobs.search(rt.evalContext().time);
+    if (tab === 'jobs' && jobs.lastRolledHour === null) searchJobs();
     if (tab === 'rentals' || tab === 'travel') reloadMaps();
     refresh();
   };
@@ -317,6 +321,6 @@ export function wirePhone(rt: Runtime, deps: PhoneWiringDeps) {
       if (applied) notify('socialContactCompleted', `${active.channel === 'text' ? 'Texted' : 'Called'} ${active.npc.name}`);
       refresh();
     },
-    retune(data: GameData): void { jobs.retune(data.jobs, data.tuning.phone?.jobListSize); },
+    retune(data: GameData): void { jobs.retune(data.jobs, data.tuning.phone?.jobListSize, data.tuning.phone?.reachableJobs); },
   };
 }

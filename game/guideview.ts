@@ -44,6 +44,7 @@ export interface GuideViewDeps {
   find(assetIds: readonly string[]): THREE.Object3D[];
   near(): THREE.Vector3;
   scene: THREE.Object3D;
+  camera: THREE.Camera;
   /** Brings a spot into view if it is not there already. */
   show(point: THREE.Vector3): void;
   /** True while something else owns the screen (phone, shift, buy mode…). */
@@ -172,7 +173,9 @@ export class GuideView {
       this.deps.show(new THREE.Vector3(centre.x, (this.arrow.userData.top as number) / 2, centre.z));
     }
     this.arrow.position.y = (this.arrow.userData.top as number) + ARROW_LIFT + Math.abs(Math.sin(this.time * 3.2)) * 0.18;
-    this.arrow.rotation.y = this.time * 1.6;
+    // Swaying, but always with its face to the player: seen from the side it is only a yellow stick.
+    const { x, z } = this.deps.camera.getWorldDirection(new THREE.Vector3());
+    this.arrow.rotation.y = Math.atan2(-x, -z) + Math.sin(this.time * 2) * 0.6;
   }
 }
 

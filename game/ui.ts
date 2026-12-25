@@ -177,7 +177,12 @@ export function layoutContextMenu(
     y: clamp(p.y + dy, minY + halfH, maxY - halfH),
     width: buttonWidth, height: buttonHeight,
   }));
-  return { mode, center, title: { ...center, width: titleWidth, height: titleHeight }, items };
+  // On a phone the buttons left and right of it leave no room for the name: it moves out of the ring.
+  const covered = (y: number) => items.some((item) => Math.abs(item.x - center.x) < halfW + titleWidth / 2 && Math.abs(item.y - y) < halfH + titleHeight / 2);
+  const clear = halfH + titleHeight / 2 + 4;
+  const titleY = [center.y, Math.min(...items.map((item) => item.y)) - clear, Math.max(...items.map((item) => item.y)) + clear]
+    .find((y) => !covered(y) && y >= minY + titleHeight / 2 && y <= maxY - titleHeight / 2) ?? center.y;
+  return { mode, center, title: { x: center.x, y: titleY, width: titleWidth, height: titleHeight }, items };
 }
 
 function readSafeAreaInsets(): ScreenInsets {

@@ -61,6 +61,17 @@ console.log('phone.test — job roll cadence and subset size');
   search.search({ day: 2, hour: 9 });
   check('same clock hour on another day is a new roll window', rngCalls > callsAfterNextHour);
 
+  const all = { ...jobs, jobs: Array.from({ length: 12 }, (_, i) => ({ ...jobs.jobs[0], id: `job${i}` })) };
+  const easy = (job: { id: string }) => ['job3', 'job7', 'job9'].includes(job.id);
+  let worst = 9, sizes = new Set<number>(), twins = 0;
+  for (let hour = 0; hour < 300; hour++) {
+    const list = new PhoneJobSearch(all, 5, Math.random, 2).search({ day: 1, hour }, easy);
+    worst = Math.min(worst, list.filter(easy).length); sizes.add(list.length); twins += list.length - new Set(list.map((job) => job.id)).size;
+  }
+  check('the list always holds jobs that would take you', worst === 2, String(worst));
+  check('without getting longer or repeating itself', [...sizes].join() === '5' && twins === 0, `${[...sizes]} ${twins}`);
+  check('nobody would take you: the list is still a list', new PhoneJobSearch(all, 5).search({ day: 1, hour: 1 }, () => false).length === 5);
+
   const oversized = new PhoneJobSearch(jobs, 99, () => 0);
   check('subset size clamps to available jobs', oversized.search({ day: 1, hour: 1 }).length === jobs.jobs.length);
 }

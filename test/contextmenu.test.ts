@@ -46,6 +46,19 @@ const manyLeft = layoutContextMenu({ x: 350, y: 400 }, 8, { width: 375, height: 
 check(manyLeft.items.every((p) => p.x < manyLeft.center.x), 'list arc opens toward available left side');
 assertInside(manyLeft, 375, 812, safe);
 
+// The name stays readable: it leaves the ring when the buttons beside it need its place.
+let coveredTitles = 0, screens = 0;
+for (const [width, height] of [[360, 640], [390, 844], [844, 390], [1280, 800]]) for (const buttonWidthPx of [116, 164, 171]) for (let count = 2; count <= 8; count++) {
+  for (const point of [{ x: width / 2, y: height / 2 }, { x: width * 0.2, y: height * 0.3 }, { x: width * 0.9, y: height * 0.6 }]) {
+    const { title, items, mode } = layoutContextMenu(point, count, { width, height }, {}, { buttonWidthPx, buttonHeightPx: 32 });
+    if (mode !== 'radial') continue;
+    screens++;
+    const inside = title.x - title.width / 2 >= 0 && title.x + title.width / 2 <= width && title.y - title.height / 2 >= 0 && title.y + title.height / 2 <= height;
+    if (!inside || items.some((item) => Math.abs(item.x - title.x) < (item.width + title.width) / 2 - 0.01 && Math.abs(item.y - title.y) < (item.height + title.height) / 2 - 0.01)) coveredTitles++;
+  }
+}
+check(screens > 100 && coveredTitles === 0, `no button lies on the name (${coveredTitles} of ${screens})`);
+
 const legacyCenter = layoutContextMenu({ x: 512, y: 384 }, 2, { width: 1024, height: 768 });
 check(legacyCenter.mode === 'radial', 'two-item legacy/default menu remains radial');
 assertInside(legacyCenter, 1024, 768, noSafe);

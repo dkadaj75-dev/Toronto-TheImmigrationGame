@@ -28,7 +28,7 @@ export const LIFE_COUNTERS = {
   purchases: 'purchases',
   moves: 'moves',
   lotsVisited: 'lotsVisited',
-  /** Walks the player ordered by tapping the floor. */
+  /** Times the player sent them somewhere: across the floor, or to something there is to do. */
   walks: 'walks',
 } as const;
 

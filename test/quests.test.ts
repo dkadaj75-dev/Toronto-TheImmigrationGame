@@ -344,9 +344,11 @@ console.log('quests.test — side quests arrive one at a time');
   const tick = (runner: QuestRunner) => runner.tick({}, {}, { hour: 9, day: 1 });
 
   const runner = make();
-  pace.hold = true; tick(runner);
+  pace.hold = true; pace.nowHour = 5; tick(runner);
   check('the main story starts even while side quests are held', active(runner) === 'story');
-  pace.hold = false; tick(runner); tick(runner);
+  pace.hold = false; pace.nowHour = 9; tick(runner);
+  check('the opening is over: still a moment of peace', active(runner) === 'story');
+  pace.nowHour = 10; tick(runner); tick(runner);
   check('then one side quest, not all of them', active(runner) === 'a,story');
   pace.nowHour = 14; tick(runner);
   check('the next one waits for the gap', active(runner) === 'a,story');
@@ -365,6 +367,11 @@ console.log('quests.test — side quests arrive one at a time');
   early.onQuestCompleted = (q) => done.push(q.id);
   tick(early);
   check('something already done is paid without being announced, and takes no slot', done.join() === 'early' && announced.join() === 'late');
+  const opening = new QuestRunner({ quests: [quest('early', { completion: met, rewards: [{ type: 'funds', amount: 15 }] })] }, simState, 0);
+  opening.pacing = () => ({ hold: true, slots: 1, gapHours: 5, nowHour: 0 });
+  opening.onQuestStarted = (q) => announced.push(q.id);
+  tick(opening);
+  check('done during the opening: paid there and then, not all at once afterwards', opening.funds === 15 && opening.quests.early === 'done' && announced.join() === 'late');
   check('slots grow with the days, up to the limit', [1, 4, 5, 9, 99].map((day) => sideQuestSlots(day, { slots: 1, daysPerExtraSlot: 4, maxSlots: 4 })).join() === '1,1,2,3,4');
 }
 
