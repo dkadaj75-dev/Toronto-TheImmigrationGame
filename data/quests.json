@@ -29,13 +29,13 @@
       ],
       "onceOnly": true,
       "main": true,
-      "hint": "Tap the phone at the bottom of the screen → Jobs → Apply. Refresh the list for more openings."
+      "hint": "{Tap} the phone at the bottom of the screen → Jobs → Apply. Refresh the list for more openings."
     },
     {
       "id": "mop_the_ocean",
       "name": "Indoor swimming pool",
       "description": "The ad said \"water features\". Your basement is leaking.\nMop up three puddles before something evolves in them.",
-      "hint": "Tap a puddle on the floor → Mop up.",
+      "hint": "{Tap} a puddle on the floor → Mop up.",
       "trigger": {
         "all": [
           {
@@ -64,7 +64,7 @@
       "id": "first_meal",
       "name": "Something resembling food",
       "description": "You have eaten nothing since the airplane \"chicken\".\nHeat up an arepa and actually eat it.",
-      "hint": "Tap the fridge → Heat up an arepa, then tap the plate → Eat.",
+      "hint": "{Tap} the fridge → Heat up an arepa, then {tap} the plate → Eat.",
       "trigger": {
         "all": [
           {
@@ -435,13 +435,13 @@
       },
       "rewards": [],
       "onceOnly": true,
-      "hint": "Tap the fridge → Grab a beer, then drink it. One. ONE."
+      "hint": "{Tap} the fridge → Grab a beer, then drink it. One. ONE."
     },
     {
       "id": "leave_the_basement",
       "name": "Go outside",
       "description": "You have been indoors so long the mushrooms have started greeting you.\nToronto has parks, a library, bars and a gym. Some of it is free.",
-      "hint": "Tap your front door → Go out, or open phone → Transit.",
+      "hint": "{Tap} your front door → Go out, or open phone → Transit.",
       "trigger": {
         "var": "quests.first_shift.state",
         "eq": "done"
@@ -462,7 +462,7 @@
       "id": "get_a_number",
       "name": "Networking",
       "description": "In Canada nobody says \"come over\". You must obtain a Number.\nTalk to people out there and ask for theirs.",
-      "hint": "Go somewhere with people (Tim Hortons, La Rumba), tap a person → Ask for their number.",
+      "hint": "Go somewhere with people (Tim Hortons, La Rumba), {tap} a person → Ask for their number.",
       "trigger": {
         "var": "quests.leave_the_basement.state",
         "eq": "done"
@@ -583,7 +583,7 @@
       "id": "love_and_papers",
       "name": "Love in the time of IMM-1344",
       "description": "Somebody out there makes your heart race almost as much as an email from IRCC.\nBecome beloved, then propose.",
-      "hint": "Beloved = 85 friendship. Then tap them → Propose.",
+      "hint": "Beloved = 85 friendship. Then {tap} them → Propose.",
       "trigger": {
         "var": "quests.make_a_friend.state",
         "eq": "done"
@@ -604,7 +604,7 @@
       "id": "party_animal",
       "name": "Viernes",
       "description": "You have not danced in weeks. Your hips have started to assimilate.\nDance with strangers at La Rumba three times.",
-      "hint": "La Rumba opens at 18:00. Tap the dance floor.",
+      "hint": "La Rumba opens at 18:00. {Tap} the dance floor.",
       "trigger": {
         "var": "quests.leave_the_basement.state",
         "eq": "done"
@@ -629,7 +629,7 @@
       "id": "goose_diplomacy",
       "name": "Goose diplomacy",
       "description": "The geese of High Park run this city. Earn the respect of two of them.",
-      "hint": "High Park → tap a goose → Negotiate. Bring patience and long trousers.",
+      "hint": "High Park → {tap} a goose → Negotiate. Bring patience and long trousers.",
       "trigger": {
         "var": "quests.leave_the_basement.state",
         "eq": "done"
@@ -870,7 +870,7 @@
         }
       ],
       "onceOnly": false,
-      "hint": "Tap a sink → Pour it down the drain."
+      "hint": "{Tap} a sink → Pour it down the drain."
     },
     {
       "id": "good_tenant",

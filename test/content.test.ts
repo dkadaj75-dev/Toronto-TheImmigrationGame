@@ -126,6 +126,7 @@ const reachable = new Set<string>([...actions.actions.flatMap((x) => x.emitsEven
 for (let grew = true; grew;) { grew = false; for (const [where, e] of effects) if (e.type === 'fireEvent' && reachable.has(where)) for (const next of eventOptions(e)) if (!reachable.has(next)) { reachable.add(next); grew = true; } }
 check('every event can happen', events.events.filter((x) => !reachable.has(x.id)).map((x) => x.id));
 check('there is a way to win', effects.some(([where, e]) => e.type === 'ending' && reachable.has(where) && progress.endings.find((x) => x.id === e.ending)?.kind === 'win') ? [] : ['no reachable winning ending']);
+check('quest hints say click or tap, whichever fits', quests.quests.filter((x) => /(^|[^{])\b[Tt]ap\b/.test(x.hint ?? '')).map((x) => x.id));
 check('every quest completes on something and says how', quests.quests.filter((x) => ('all' in x.completion && !x.completion.all.length) || !x.description || !x.hint).map((x) => x.id));
 const placed = new Set(maps.flatMap((x) => x.placedObjects.map((o) => o.asset)));
 const offered = new Set(assets.assets.filter((x) => placed.has(x.id) || typeof x.buyPrice === 'number' || x.category === 'transient' || x.category === 'door').flatMap((x) => x.interactions));

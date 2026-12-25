@@ -386,7 +386,7 @@ function renderQuestEditor() {
   descArea.addEventListener('input', () => { quest.description = descArea.value; markDirty('quests.json'); });
   card1.appendChild(frow('description', descArea));
   if (window.FieldKit) card1.appendChild(window.FieldKit.form(quest, [
-    { key: 'hint', label: 'How to do it', type: 'area', rows: 2, hint: 'Plain instructions, shown under the quest and on the goal chip.' },
+    { key: 'hint', label: 'How to do it', type: 'area', rows: 2, hint: 'Plain instructions, shown under the quest and on the goal chip. {Tap} / {tap} reads “click” on a computer.' },
     { key: 'main', label: 'Main story', type: 'check', hint: 'Main quests come first in the log and drive the goal chip.' },
   ], { path: 'quest', onChange: () => markDirty('quests.json'), onStructural: () => renderQuestEditor() }));
   const onceWrap = document.createElement('div');

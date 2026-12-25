@@ -92,8 +92,11 @@ export class GuideRunner {
   }
 }
 
-/** `{Tap}` and `{tap}` follow the device. */
-export function guideText(text: string, touch: boolean): string {
+/** Fingers rather than a mouse? */
+export const isTouchDevice = (): boolean => globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
+
+/** `{Tap}` and `{tap}` follow the device, in the tour and in quest hints. */
+export function guideText(text: string, touch = isTouchDevice()): string {
   return text.replace(/\{tap\}/g, touch ? 'tap' : 'click').replace(/\{Tap\}/g, touch ? 'Tap' : 'Click')
     .replace(/\{zoom\}/g, touch ? 'pinch' : 'scroll');
 }

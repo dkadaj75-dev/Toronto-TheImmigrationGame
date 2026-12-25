@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { boxOf } from './picking';
 import { publicUrl } from './urls';
-import { guideText, type GuideData, type GuideRunner, type GuideStep } from './guide';
+import { guideText, isTouchDevice, type GuideData, type GuideRunner, type GuideStep } from './guide';
 
 const PRAISE_MS = 2600;
 const ARROW_LIFT = 0.28;
@@ -59,7 +59,7 @@ export class GuideView {
   private praiseUntil = 0;
   private time = 0;
   private offset = '';
-  private readonly touch = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  private readonly touch = isTouchDevice();
 
   constructor(private deps: GuideViewDeps) {
     const style = document.createElement('style');

@@ -60,7 +60,7 @@ import { NotificationCenter } from './notifications';
 import { PauseStack, type PauseToken } from './interruptions';
 import { PendingMoveTracker } from './rental';
 import { LIFE_COUNTERS, LifeStats } from './lifestats';
-import { GuideRunner, type GuideStep } from './guide';
+import { GuideRunner, guideText, type GuideStep } from './guide';
 import { GuideView } from './guideview';
 import { conditionProgress, ENGINE_ENDINGS, findEnding, ProgressTracker } from './progress';
 import { HomeStateKeeper } from './homestate';
@@ -279,7 +279,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     const ctx = evalContext();
     hud.setQuestLog(
       data.quests.quests.filter((quest) => quests.quests[quest.id] === 'active').map((quest) => ({
-        name: quest.name, description: quest.description, hint: quest.hint, main: quest.main,
+        name: quest.name, description: quest.description, hint: quest.hint && guideText(quest.hint), main: quest.main,
         progress: conditionProgress(quest.completion, ctx),
       })),
       data.quests.quests.filter((quest) => quests.quests[quest.id] === 'done'),
@@ -567,7 +567,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     refreshQuestLog();
     if (guide.phase !== 'over') return;
     const goal = data.quests.quests.find((quest) => quest.main && quests.quests[quest.id] === 'active');
-    if (goal) notify('questStarted', `Next: ${goal.name}`, goal.hint ?? goal.description);
+    if (goal) notify('questStarted', `Next: ${goal.name}`, goal.hint ? guideText(goal.hint) : goal.description);
   }
 
   // ---------------------------------------------------------------- free will
