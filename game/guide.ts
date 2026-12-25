@@ -18,6 +18,9 @@ export interface GuideStep {
   /** What to point at: the nearest of these assets, or a HUD element id. */
   assets?: string[];
   ui?: string;
+  /** The player's move: free will stays out of it unless a need runs low, so nobody finds the step
+   *  done for them while they are still reading it. */
+  yourMove?: boolean;
 }
 
 export interface GuideData {
@@ -74,6 +77,9 @@ export class GuideRunner {
       return from < 0 || from > at;
     }).map(({ ui }) => ui);
   }
+
+  /** Should free will wait for the player right now? */
+  get yourMove(): boolean { return this.phase === 'welcome' || !!this.step?.yourMove; }
 
   isQuiet(notificationId: string): boolean {
     return !this.finished && (this.getData()?.quiet ?? []).includes(notificationId);

@@ -38,6 +38,8 @@ export interface AutonomyOptions {
    *  opening step first, then the next scan finds sleep directly available. Absent = order the
    *  scored action unchanged. */
   resolveOrderAction?: (action: ActionDef, object: THREE.Object3D, asset: AssetDef) => ActionDef;
+  /** The player is being shown the ropes: act only when a need is below `seekBelowThreshold`. */
+  holdBack?: () => boolean;
   /** Optional shared authored-routing entry point (required-asset visits, product chains). */
   orderAction?: (action: ActionDef, object: THREE.Object3D, asset: AssetDef) => boolean;
 }
@@ -112,6 +114,7 @@ export class Autonomy {
     const behavior = data.behavior;
     const lowest = behavior ? null : this.stats.lowestAutonomyNeed();
     if (!behavior && (!lowest || lowest.value >= data.tuning.autonomy.seekBelowThreshold)) return null;
+    if (this.options.holdBack?.() && (this.stats.lowestAutonomyNeed()?.value ?? 100) >= data.tuning.autonomy.seekBelowThreshold) return null;
 
     const foresight = foresightOver(data, this.stats.skills.get('cooking') ?? 0);
     const { startBelowThreshold = data.tuning.autonomy.stopAtThreshold } = data.tuning.autonomy;

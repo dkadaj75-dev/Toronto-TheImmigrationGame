@@ -16,7 +16,8 @@
       "done": {
         "var": "counters.walks",
         "gte": 1
-      }
+      },
+      "yourMove": true
     },
     {
       "id": "eat",
@@ -30,7 +31,8 @@
       "done": {
         "var": "counters.action.consume_food",
         "gte": 1
-      }
+      },
+      "yourMove": true
     },
     {
       "id": "unpack",
@@ -43,7 +45,8 @@
       "done": {
         "var": "counters.action.unpack_boxes",
         "gte": 1
-      }
+      },
+      "yourMove": true
     },
     {
       "id": "job",
@@ -54,7 +57,8 @@
       "done": {
         "var": "vars.job",
         "eq": true
-      }
+      },
+      "yourMove": true
     },
     {
       "id": "shift",

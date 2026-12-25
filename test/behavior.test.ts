@@ -207,5 +207,22 @@ console.log('behavior.test — extra social candidates share the utility scorer'
   check('social deficit lets a visiting-Sim action outrank the ordinary asset candidate', ordered === 'chat');
 }
 
+// --- during the opening the player moves first; free will steps in only when a need runs low
+{
+  const data = autonomyData(true);
+  const world = new THREE.Group(), object = new THREE.Group();
+  object.userData.assetId = 'bed'; world.add(object);
+  const actsAt = (energy: number, holdBack: boolean) => {
+    let ordered = false;
+    const stats = new SimStats(data.stats); stats.needs.set('energy', energy);
+    new Autonomy(() => data, () => world, { isBusy: false, object: new THREE.Group(), orderAction() { ordered = true; return true; } } as never,
+      stats, undefined, () => ({ ...evalCtx, needs: { energy } }), { holdBack: () => holdBack }).maybeAct();
+    return ordered;
+  };
+  check('free will acts on a middling need', actsAt(60, false));
+  check('but waits while the player is shown the ropes', !actsAt(60, true));
+  check('unless the need runs low', actsAt(20, true));
+}
+
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }
 console.log('\nAll behavior.test checks passed.');

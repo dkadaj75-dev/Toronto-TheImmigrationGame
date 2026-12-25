@@ -90,6 +90,7 @@ const STEP_FIELDS = [
   { key: 'done', label: 'Done when', type: 'cond', required: true, builder: () => builder },
   { key: 'assets', label: 'Arrow over', type: 'ids', options: () => (state.refs.assets?.assets ?? []).map((asset) => [asset.id, asset.name]), hint: 'The nearest of these objects gets the arrow.' },
   { key: 'ui', label: 'Button that pulses', type: 'select', options: () => [['', '(none)'], ...HUD_PARTS] },
+  { key: 'yourMove', label: 'Free will waits', type: 'check', hint: 'Nothing happens on its own in this step, unless a need runs low.' },
 ];
 const WELCOME_FIELDS = [
   { key: 'title', label: 'Title', type: 'text', keep: true }, { key: 'body', label: 'Text', type: 'area', rows: 6, keep: true },

@@ -578,6 +578,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     return planToReachAction(asset, assetStates.stateOf(key, asset), action.id, new Map(data.interactions.actions.map((entry) => [entry.id, entry])));
   };
   const autonomy: Autonomy = new Autonomy(() => data, () => world, agent, stats, accidents, evalContext, {
+    holdBack: () => guide.yourMove,
     candidateAvailable: (action, object, asset) => !isRefusedByMood(action.happinessMod, happiness)
       && (action.cost ?? 0) <= Math.max(0, quests.funds)
       && items.requirementAvailable(action, object)

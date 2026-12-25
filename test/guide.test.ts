@@ -71,6 +71,15 @@ for (const step of data.steps) {
 check('every reveal names a real step, or none', (data.reveal ?? []).every((entry) => !entry.step || data.steps.some((step) => step.id === entry.step)));
 check('quiet ids are real notifications', (data.quiet ?? []).every((id) => id in notifications.events));
 check('the welcome card is the only thing that stops the game at the start', ['questStarted', 'questCompleted', 'questReceived'].every((id) => notifications.events[id].tier !== 'modal'));
+check('what a step teaches is not done by free will first', data.steps.every((step) => step.yourMove || !leaves(step.done).some((path) => path.startsWith('counters.action.'))));
+{
+  const runner = new GuideRunner(() => data);
+  check('free will waits on the welcome card', runner.yourMove);
+  runner.begin();
+  check('and while the first step is explained', runner.yourMove === !!data.steps[0].yourMove);
+  runner.skip();
+  check('and is let loose afterwards', !runner.yourMove);
+}
 check('nobody burns down the kitchen while learning to use it', (tuning.fire?.safeDays ?? 0) >= 1);
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
 console.log('guide.test: all passed');
