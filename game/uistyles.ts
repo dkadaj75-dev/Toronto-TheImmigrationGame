@@ -56,6 +56,9 @@ export const HUD_CSS = `
 #time-bar button.active { background: var(--theme-button-accent, rgba(90,120,190,.4)); color: var(--theme-panel-fg, #eaf0fb); }
 #time-bar.work-override button { opacity: .45; cursor: default; }
 
+.hover-name { position: fixed; left: 0; top: 0; z-index: 13; pointer-events: none; white-space: nowrap; padding: 3px 9px; border-radius: 999px;
+  background: var(--theme-panel-bg, rgba(20,26,40,.82)); color: var(--theme-panel-fg, #dfe6f2); font: 600 12px var(--theme-font-family, system-ui, sans-serif); }
+.hover-name[hidden] { display: none; }
 #action-menu { position: fixed; inset: 0; display: none; pointer-events: none; color: var(--theme-action-menu-fg, #dfe6f2); z-index: 14; }
 #action-menu.open { display: block; }
 #action-menu .am-title, #action-menu button { position: absolute; transform: translate(-50%, -50%); }

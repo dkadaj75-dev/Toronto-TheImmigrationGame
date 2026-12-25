@@ -16,6 +16,7 @@ import { buildDoors, ExteriorDoorTransit, type ExteriorDoorTransitRequest } from
 import { AnimController } from './anim';
 import { bakeNavGrid } from './nav';
 import { TapInput } from './input';
+import { HoverName, Outline } from './highlight';
 import { ClickCue, SimAgent } from './sim';
 import { requirementNames, requirementViews } from './phone';
 import { OccupancyRegistry, pickClosestFreeLocation } from './occupancy';
@@ -670,18 +671,16 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   hud.onCancelAction = () => { autonomy.notePlayerCommand(); agent.stopAction(); };
   hud.onActionSelected = () => playSfx('actionSelect');
 
-  const hoverBox = new THREE.BoxHelper(new THREE.Object3D(), 0x6fa0ff);
-  const selectBox = new THREE.BoxHelper(new THREE.Object3D(), 0xffd166);
-  hoverBox.visible = selectBox.visible = false;
-  scene.add(hoverBox, selectBox);
-  const setHover = (object: THREE.Object3D | null) => {
-    if (object) hoverBox.setFromObject(object);
-    hoverBox.visible = !!object;
+  const hoverLine = new Outline(0xffffff), selectLine = new Outline(0xffd166, 3), hoverName = new HoverName();
+  const setHover = (object: THREE.Object3D | null, x = 0, y = 0) => {
+    hoverLine.show(object === selectLine.target ? null : object);
+    const person = object && data.npcs?.npcs.find(({ id }) => id === object.userData.npcId);
+    hoverName.show((person ?? (object && rt.assetOf(object)))?.name ?? null, x, y);
     canvas.style.cursor = object ? 'pointer' : 'default';
   };
   const setSelected = (object: THREE.Object3D | null) => {
-    if (object) { selectBox.setFromObject(object); setHover(null); }
-    selectBox.visible = !!object;
+    if (object) setHover(null);
+    selectLine.show(object);
   };
   hud.onMenuHidden = () => setSelected(null);
 
@@ -694,7 +693,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     onMoveOrdered: () => { life.add(LIFE_COUNTERS.walks); playSfx('moveOrder'); },
     openTravel: () => phone.openAt('travel'),
     goHome: () => hud.onPhoneTravel?.(null),
-  }), stage.people);
+  }), stage.people, () => data.tuning.interaction?.pick);
   tapInput.onHover = setHover;
 
   // ---------------------------------------------------------------- system menu, view buttons
@@ -1181,7 +1180,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
 
   if (shell.debug) {
     (window as unknown as { CondoDebug: unknown }).CondoDebug = {
-      rt, agent, stats, quests, visa, bills, work, social, life, progress, guide, events, items, stage, away, phone, hud, buyMode, accidents, garbage, assetStates, parts, survival, saves, scene, cam,
+      rt, agent, stats, quests, visa, bills, work, social, life, progress, guide, events, items, stage, away, phone, hud, buyMode, accidents, garbage, assetStates, parts, survival, saves, scene, cam, tapInput,
       evalContext, travelTo, moveHouse, endGame,
       clock: () => ({ day: gameDay, hour: gameSeconds / 3600, sim: simClockSeconds }),
       busy: () => mapSwitching || ended || boot.active,

@@ -143,7 +143,14 @@
     "_source": "Asset facing slice (PROJECT_CONTEXT.md §7.2). useSpotClearance = gap beyond an asset's footprint edge for a front-approach stand point; seatViewDistance = how far in front of a seat-aware target (e.g. the TV) the viewing point sits when ranking candidate seats — ports the Unreal prototype's RightVector*400 (~4m) at a web-appropriate scale. seatSearchRadius (ROADMAP_NEXT item 2, 2026-07-15) = max distance from a seat-aware target's own position a candidate seat may be to count as 'eligible' — beyond it, findSeatFor returns null and the sim sits on the ground instead (game/sim.ts's groundSit).",
     "standSpotStep": 0.5,
     "fetchSeconds": 0.8,
-    "eatAtTableRadius": 0.9
+    "eatAtTableRadius": 0.9,
+    "pick": {
+      "mousePx": 28,
+      "touchPx": 46,
+      "mouseMarginPx": 5,
+      "touchMarginPx": 12,
+      "_source": "PROJECT_CONTEXT 7.88. How forgiving clicks are, in screen pixels. mousePx / touchPx = the smallest click area anything has, with a mouse and with a finger. *MarginPx = how far around a small thing still counts when something bigger is right under the pointer."
+    }
   },
   "fire": {
     "burnSeconds": 30,

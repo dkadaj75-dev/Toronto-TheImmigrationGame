@@ -174,7 +174,7 @@ export function wireBuyMode(rt: Runtime, deps: BuyModeWiringDeps) {
   const dragGhostTo = (clientX: number, clientY: number) => {
     if (!buyMode.selection || buyMode.selection.kind === 'selected') return;
     const hit = deps.tapInput().resolveAt(clientX, clientY);
-    if (hit.object && hit.ground && buyMode.moveGhostToSurface(hit.object, hit.ground.x, hit.ground.z)) return;
+    if (hit.surface && hit.ground && buyMode.moveGhostToSurface(hit.surface, hit.ground.x, hit.ground.z)) return;
     if (hit.ground) buyMode.moveGhostTo(hit.ground.x, hit.ground.z);
   };
 
@@ -253,7 +253,7 @@ export function wireBuyMode(rt: Runtime, deps: BuyModeWiringDeps) {
   // open alongside so Sell/Move/Close stay reachable; moving is primarily drag-and-release.
   const handleBuyModeTap = (hit: TapResult) => {
     if (buyMode.selection && buyMode.selection.kind !== 'selected') {
-      if (hit.object && hit.ground && buyMode.moveGhostToSurface(hit.object, hit.ground.x, hit.ground.z)) return;
+      if (hit.surface && hit.ground && buyMode.moveGhostToSurface(hit.surface, hit.ground.x, hit.ground.z)) return;
       if (hit.ground) buyMode.moveGhostTo(hit.ground.x, hit.ground.z);
       return;
     }

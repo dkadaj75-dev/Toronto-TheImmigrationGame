@@ -1119,3 +1119,11 @@ An asset can author MULTIPLE sit/lie locations; any character (player or NPC) cl
 - **`standBack`** on an action: extra metres between the person and the thing (dancing needs room). Interactions editor → *stand back*.
 - **Eating and drinking**: the hand follows the face down when somebody bends over a plate (`mouthAt`, `game/gestures.ts`).
 - Tests: `test/lighting.test.ts`, `test/meshfit.test.mjs`, `test/wallview.test.ts`, `test/facing.test.ts`, `test/gestures.test.ts`.
+
+## 7.88 Easy to click — as-built (2026-12-25)
+
+- **What a click means** (`game/picking.ts`: `choose` is pure, `gather` measures the scene): everything has a minimum click area on screen (`tuning.interaction.pick`: 28 px with a mouse, 46 px with a finger) plus a margin around small things; gaps count (between chair legs, beside a lamp post); rugs and other flat things yield to whatever stands on them; nothing is picked through a wall or from behind furniture. People are picked by a simple box around them.
+- **`TapResult.object`** is the thing meant; **`TapResult.surface`** is the thing whose exact shape is under the pointer (Buy mode uses it to put a microwave on a counter).
+- **Feedback** (`game/highlight.ts`): white outline and name under the mouse, yellow outline while its menu is open. Replaces the wire boxes.
+- First home: the fridge moved to the end of the kitchen, so it no longer hides the stove from the default camera.
+- Tests: `test/picking.test.ts`.

@@ -1007,6 +1007,8 @@ export interface TuningData {
     fetchSeconds?: number;
     /** a table counts for eating only with a seat this close to the plate (metres) */
     eatAtTableRadius?: number;
+    /** §7.88: how forgiving clicks are (game/picking.ts) */
+    pick?: import('./picking').PickTuning;
   };
   /** §7.83: carrying things in front of the chest (game/carrypose.ts) */
   carry?: { height: number; forward: number; twoHandsFrom: number; blendSeconds: number; lap?: [number, number] };

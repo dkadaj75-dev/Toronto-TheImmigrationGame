@@ -1,15 +1,18 @@
 // input.ts — tap detection on the game canvas.
 // Coexists with TouchCamera: the camera consumes drags; a "tap" is a pointerdown→pointerup
 // pair that stayed within a small slop radius and a short time. Works identically for
-// mouse and touch (Pointer Events). Raycasts objects first, then the ground plane.
+// mouse and touch (Pointer Events). What a pointer means is decided in picking.ts.
 
 import * as THREE from 'three';
+import { choose, DEFAULT_PICKING, gather, tappables, type PickTuning } from './picking';
 
 export interface TapResult {
   /** world-space point on the ground plane (y = 0) */
   ground: THREE.Vector3 | null;
-  /** the asset group hit (world.ts sets userData.assetId on placed objects), if any */
+  /** the thing meant (world.ts sets userData.assetId on placed objects), if any */
   object: THREE.Object3D | null;
+  /** the thing whose actual shape is under the pointer, for putting something down on it */
+  surface?: THREE.Object3D | null;
   /** screen-space tap point in CSS pixels; optional for older/tests' synthetic results */
   screen?: { x: number; y: number };
 }
@@ -22,8 +25,9 @@ export class TapInput {
   private groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   private down: { id: number; x: number; y: number; t: number } | null = null;
   private hovered: THREE.Object3D | null = null;
-  /** fires when the pointer moves onto / off a tappable object (null = none). Mouse only in practice. */
-  onHover: ((obj: THREE.Object3D | null) => void) | null = null;
+  private hoverQueued = false;
+  /** fires when the pointer moves onto / off a tappable object (null = none), and while it moves over one. */
+  onHover: ((obj: THREE.Object3D | null, x: number, y: number) => void) | null = null;
 
   constructor(
     private el: HTMLElement,
@@ -32,6 +36,7 @@ export class TapInput {
     private onTap: (hit: TapResult) => void,
     /** Optional top-level tappables outside the rebuilt furniture world (e.g. a visiting Sim). */
     private getAdditionalObjects: () => readonly THREE.Object3D[] = () => [],
+    private getTuning: () => PickTuning | undefined = () => undefined,
   ) {
     el.addEventListener('pointerdown', (e) => {
       // right (and other non-left) buttons drive camera rotation (camera.ts), never a tap
@@ -47,48 +52,50 @@ export class TapInput {
       const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
       const held = performance.now() - d.t;
       if (moved > TAP_SLOP_PX || held > TAP_MAX_MS) return; // it was a camera drag
-      this.onTap({ ...this.raycast(e.clientX, e.clientY), screen: { x: e.clientX, y: e.clientY } });
+      this.onTap({ ...this.resolveAt(e.clientX, e.clientY, e.pointerType === 'touch'), screen: { x: e.clientX, y: e.clientY } });
     });
     el.addEventListener('pointercancel', () => { this.down = null; });
     el.addEventListener('pointermove', (e) => {
-      if (this.down || !this.onHover) return; // dragging → camera's business, skip hover work
-      const obj = this.raycast(e.clientX, e.clientY).object;
-      if (obj !== this.hovered) {
-        this.hovered = obj;
-        this.onHover(obj);
-      }
+      // Dragging is the camera's business, and a finger does not hover. Once per frame is plenty.
+      if (this.down || !this.onHover || e.pointerType === 'touch' || this.hoverQueued) return;
+      this.hoverQueued = true;
+      requestAnimationFrame(() => {
+        this.hoverQueued = false;
+        if (this.down) return;
+        const { object } = this.resolveAt(e.clientX, e.clientY);
+        if (object || this.hovered) this.onHover?.(object, e.clientX, e.clientY);
+        this.hovered = object;
+      });
     });
     el.addEventListener('pointerleave', () => {
-      if (this.hovered) { this.hovered = null; this.onHover?.(null); }
+      if (this.hovered) { this.hovered = null; this.onHover?.(null, 0, 0); }
     });
   }
 
-  /** Public screen→world resolution for other pointer consumers (buydrag.ts's buy-mode drags,
-   *  ui.ts's drag-from-catalog wiring in main.ts) — ONE raycast implementation, per §5. */
-  resolveAt(clientX: number, clientY: number): TapResult {
-    return this.raycast(clientX, clientY);
-  }
-
-  private raycast(clientX: number, clientY: number): TapResult {
-    const rect = this.el.getBoundingClientRect();
-    const ndc = new THREE.Vector2(
-      ((clientX - rect.left) / rect.width) * 2 - 1,
-      -((clientY - rect.top) / rect.height) * 2 + 1,
-    );
-    this.raycaster.setFromCamera(ndc, this.camera);
-
-    // objects first: walk up from the hit mesh to a tappable asset or visiting-Sim root
-    let object: THREE.Object3D | null = null;
-    const hits = this.raycaster.intersectObjects([...this.getWorld().children, ...this.getAdditionalObjects()], true);
-    for (const hit of hits) {
-      let o: THREE.Object3D | null = hit.object;
-      while (o && o.userData?.assetId === undefined && o.userData?.npcId === undefined) o = o.parent;
-      if (o) { object = o; break; }
-      break; // first hit was a wall/floor/door — nothing tappable in front
-    }
-
+  /** What the pointer means at a point of the screen. One implementation for taps, hovering and the
+   *  buy-mode drags (buydrag.ts, buymodewiring.ts). */
+  resolveAt(clientX: number, clientY: number, touch = false): TapResult {
+    const view = this.el.getBoundingClientRect();
+    this.raycaster.setFromCamera(new THREE.Vector2(
+      ((clientX - view.left) / view.width) * 2 - 1,
+      -((clientY - view.top) / view.height) * 2 + 1,
+    ), this.camera);
+    const world = this.getWorld();
+    const size = { ...DEFAULT_PICKING, ...this.getTuning() };
+    const found = gather([...tappables(world), ...this.getAdditionalObjects().filter((object) => object.visible)], this.camera, this.raycaster, view);
+    const walls = world.children.filter((child) => child.visible && child.userData.assetId === undefined);
+    const wall = this.raycaster.intersectObjects(walls, true).find(({ object, point }) => point.y > 0.05 && !isTappable(object))?.distance;
+    const nearest = found.filter(({ shape }) => shape !== null && shape < (wall ?? Infinity) + 0.05).sort((a, b) => a.shape! - b.shape!)[0];
     const ground = new THREE.Vector3();
-    const hitGround = this.raycaster.ray.intersectPlane(this.groundPlane, ground);
-    return { ground: hitGround ? ground : null, object };
+    return {
+      object: choose(found, clientX, clientY, touch ? { least: size.touchPx, margin: size.touchMarginPx } : { least: size.mousePx, margin: size.mouseMarginPx }, wall),
+      surface: nearest?.item ?? null,
+      ground: this.raycaster.ray.intersectPlane(this.groundPlane, ground) ? ground : null,
+    };
   }
+}
+
+function isTappable(object: THREE.Object3D | null): boolean {
+  for (let node = object; node; node = node.parent) if (node.userData.assetId !== undefined || node.userData.npcId !== undefined) return true;
+  return false;
 }

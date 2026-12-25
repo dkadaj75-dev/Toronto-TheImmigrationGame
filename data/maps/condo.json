@@ -367,7 +367,7 @@
       "asset": "stinky_fridge",
       "pos": [
         5.5,
-        3.5
+        1.59
       ],
       "rotDeg": 270
     },
@@ -375,7 +375,7 @@
       "asset": "kitchen_sink",
       "pos": [
         5.69,
-        1.75
+        3.39
       ],
       "rotDeg": 270
     },
@@ -399,7 +399,7 @@
       "asset": "oldstove",
       "pos": [
         5.565,
-        2.625
+        2.49
       ],
       "rotDeg": 270
     },

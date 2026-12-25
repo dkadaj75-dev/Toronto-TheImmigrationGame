@@ -17,39 +17,43 @@ const people = JSON.parse(readFileSync(join(root, 'data/npcs.json'), 'utf8')).np
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage();
   page.on('pageerror', (error) => console.error(error.message));
-  await page.route('**/__icons', (route) => route.fulfill({
-    contentType: 'text/html',
-    body: '<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>',
-  }));
+  await page.route('**/__icons', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' }));
   await page.goto('http://localhost:5173/__icons');
+  // The game's own modules, served by the dev server: same loader, same light, same size rules as in play.
   const images = await page.evaluate(async (list) => {
-    const THREE = await import('three');
-    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const world = await (await fetch('/game/world.ts')).text();
+    const THREE = await import(world.match(/from "([^"]*deps\/three\.js[^"]*)"/)[1]);
+    const { attachMesh } = await import('/game/world.ts');
+    const { prepareRenderer, makeReflections } = await import('/game/lighting.ts');
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    renderer.setSize(256, 256);
-    const loader = new GLTFLoader();
+    renderer.setSize(384, 384); prepareRenderer(renderer, { exposure: 1.05 });
+    const reflections = makeReflections(renderer);
     const result = {};
-    for (const { icon, mesh, wall } of list) {
+    for (const def of list) {
       try {
-        const { scene: model } = await loader.loadAsync('/' + mesh.replace(/^\//, ''));
-        const scene = new THREE.Scene();
-        const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.position.set(2, 6, 5);
-        scene.add(model, new THREE.AmbientLight(0xffffff, 1.5), sun);
-        const box = new THREE.Box3().setFromObject(model), centre = box.getCenter(new THREE.Vector3());
+        const model = new THREE.Group(); await attachMesh(model, { ...def, meshFit: { ...def.meshFit, yOffset: 0, zOffset: 0 } });
+        model.traverse((node) => { if (node.name === 'floor-shade') node.visible = false; });
+        const scene = new THREE.Scene(); scene.environment = reflections; scene.environmentIntensity = 0.75;
+        model.updateMatrixWorld(true);
+        const box = new THREE.Box3(); model.traverse((node) => { if (node.isMesh && node.visible) box.expandByObject(node); });
+        const centre = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()).length();
+        const sun = new THREE.DirectionalLight(0xfff3e2, 2.6); sun.position.copy(centre).add(new THREE.Vector3(1.4, 2.2, 1.8).multiplyScalar(size)); sun.target.position.copy(centre);
+        sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 0.01, far: size * 8 }); sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = size * 0.012;
+        scene.add(model, sun, sun.target, new THREE.HemisphereLight(0xe6eefb, 0xa98f78, 0.8));
         const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -50, 50);
-        camera.position.copy(centre).add(wall ? new THREE.Vector3(0.25, 0.12, 1) : new THREE.Vector3(0.62, 0.55, 1)); camera.lookAt(centre); camera.updateMatrixWorld();
+        camera.position.copy(centre).add(def.wallMounted ? new THREE.Vector3(0.25, 0.12, 1) : new THREE.Vector3(0.62, 0.55, 1)); camera.lookAt(centre); camera.updateMatrixWorld();
         let reach = 0;
         const { min, max } = box;
-        for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) { const p = new THREE.Vector3(x, y, z).applyMatrix4(camera.matrixWorldInverse); reach = Math.max(reach, Math.abs(p.x), Math.abs(p.y)); }
+        for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) { const at = new THREE.Vector3(x, y, z).applyMatrix4(camera.matrixWorldInverse); reach = Math.max(reach, Math.abs(at.x), Math.abs(at.y)); }
         reach *= 1.06; Object.assign(camera, { left: -reach, right: reach, top: reach, bottom: -reach }); camera.updateProjectionMatrix();
         renderer.render(scene, camera);
         const small = document.createElement('canvas'); small.width = small.height = 128;
         const ctx = small.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(renderer.domElement, 0, 0, 128, 128);
-        result[icon] = small.toDataURL('image/png').split(',')[1];
-      } catch (error) { console.error(icon, error.message); }
+        result[def.icon] = small.toDataURL('image/png').split(',')[1];
+      } catch (error) { console.error(def.icon, error.message); }
     }
     return result;
-  }, assets.map((asset) => ({ icon: asset.icon, mesh: asset.mesh, wall: !!asset.wallMounted })));
+  }, assets);
   mkdirSync(join(root, 'public/icons/kit'), { recursive: true });
   for (const [icon, png] of Object.entries(images)) writeFileSync(join(root, 'public', icon), Buffer.from(png, 'base64'));
   console.log(`${Object.keys(images).length} icons`);
