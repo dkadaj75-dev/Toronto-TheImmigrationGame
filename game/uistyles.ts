@@ -66,13 +66,14 @@ export const HUD_CSS = `
   background: rgba(20,26,40,.88); box-shadow: 0 3px 14px rgba(0,0,0,.35); backdrop-filter: blur(6px);
   font-size: 11px; color: #b8c4da; text-align: center; overflow: hidden; }
 #action-menu .am-detail { font-size: 10px; color: #8fa3c8; margin-top: 1px; text-transform: capitalize; }
-#action-menu button.am-group { background: var(--theme-action-menu-group-bg, rgba(64,52,104,.96)); }
 #action-menu button { pointer-events: auto; border: var(--theme-action-menu-outline-width, 1px) solid var(--theme-action-menu-outline, rgba(130,158,210,.35));
   border-radius: var(--theme-action-menu-radius, 999px); padding: var(--theme-action-menu-padding-y, 7px) var(--theme-action-menu-padding-x, 10px); margin: var(--theme-action-menu-margin, 0px);
   font-family: var(--theme-action-menu-font-family, system-ui, sans-serif); font-size: var(--theme-action-menu-font-size, 13px);
   line-height: 1.15; font-weight: 650; background: var(--theme-action-menu-bg, rgba(43,57,86,.96));
   color: var(--theme-action-menu-fg, #eaf0fb); cursor: pointer;
   box-shadow: var(--theme-action-menu-shadow, 0 4px 16px rgba(0,0,0,.4)); backdrop-filter: blur(6px); touch-action: manipulation; }
+/* opens a second ring: in the colours of the theme's ordinary buttons */
+#action-menu button.am-group { background: var(--theme-button-bg, rgba(64,52,104,.96)); color: var(--theme-button-fg, #eaf0fb); }
 #action-menu button:active { background: var(--theme-action-menu-accent, rgba(90,120,190,.55)); }
 #action-menu button:disabled { opacity: .42; cursor: not-allowed; background: rgba(45,55,75,.5); }
 #action-menu button.am-cancel { background: rgba(55,45,58,.96); color: #c5b6c8; }
@@ -404,9 +405,11 @@ export const HUD_CSS = `
 .buy-card .effect.bad { color: #e59a8a; }
 .buy-empty { font-size: 12px; color: #6d7996; font-style: italic; padding: 8px; }
 
+/* above the catalogue, whatever its height */
 #buy-ghost-controls, #buy-selection-chips { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%); background: rgba(20,26,40,.92); border-radius: 999px; padding: 8px 10px;
-  display: none; align-items: center; gap: 8px; pointer-events: auto; }
+  margin-bottom: var(--buy-bar-height, 0px); max-width: calc(100vw - 16px); box-sizing: border-box; flex-wrap: wrap; justify-content: center;
+  transform: translateX(-50%); background: rgba(20,26,40,.92); border-radius: 26px; padding: 8px 10px;
+  display: none; align-items: center; gap: 8px; pointer-events: auto; width: max-content; }
 #buy-ghost-controls.open, #buy-selection-chips.open { display: flex; }
 #buy-ghost-controls button, #buy-selection-chips button { border: 0; border-radius: 999px; padding: 8px 14px;
   font-size: 13px; background: rgba(90,120,190,.28); color: #eaf0fb; cursor: pointer; touch-action: manipulation; }
@@ -415,6 +418,11 @@ export const HUD_CSS = `
 #buy-ghost-controls button.active { background: rgba(90,120,190,.7); color: #fff; }
 #buy-selection-chips button:disabled { opacity: .4; cursor: default; }
 #buy-selection-chips .sel-name { font-size: 12px; color: #93a3c0; padding: 0 4px; white-space: nowrap; }
+@media (max-width: 480px) {
+  #buy-ghost-controls, #buy-selection-chips { gap: 5px; }
+  #buy-ghost-controls button, #buy-selection-chips button { padding: 8px 11px; }
+  #buy-selection-chips .sel-name { flex: 1 0 100%; text-align: center; }
+}
 
 .theme-accordion { pointer-events: auto; display: grid; gap: 6px; min-width: 136px; z-index: 1; }
 #hud.buy-mode .theme-accordion { display: none; }

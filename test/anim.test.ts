@@ -62,6 +62,16 @@ console.log('anim.test — play & cross-fade');
   check('state tracked', c.state === 'walk');
 }
 
+console.log('anim.test — somewhere else altogether');
+{
+  const body = new THREE.Object3D(), root = new THREE.Object3D(); root.add(body);
+  const pose = (name: string, x: number) => new THREE.AnimationClip(name, 1, [new THREE.VectorKeyframeTrack('.position', [0, 1], [x, 0, 0, x, 0, 0])]);
+  const c = new AnimController(body, [pose('Idle', 0), pose('SittingIdle', 5)], tuning);
+  c.play('sit'); c.update(1);
+  c.play('idle'); c.settle(null); c.update(0); // the game is paused: "you moved in"
+  check('nobody arrives in the pose they left in', approx(body.position.x, 0) && approx(c.weightOf('sit'), 0), `x ${body.position.x} sit ${c.weightOf('sit')}`);
+}
+
 console.log('anim.test — fallback to idle');
 {
   const c = new AnimController(new THREE.Object3D(), clips, tuning);

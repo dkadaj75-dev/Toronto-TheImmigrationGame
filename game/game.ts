@@ -679,8 +679,9 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   hud.onActionSelected = () => playSfx('actionSelect');
 
   const hoverLine = new Outline(0xffffff), selectLine = new Outline(0xffd166, 3), hoverName = new HoverName();
-  const setHover = (object: THREE.Object3D | null, x = 0, y = 0) => {
-    hoverLine.show(object === selectLine.target ? null : object);
+  const setHover = (pointedAt: THREE.Object3D | null, x = 0, y = 0) => {
+    const object = pointedAt === selectLine.target ? null : pointedAt; // its menu is open and says the name
+    hoverLine.show(object);
     const person = object && data.npcs?.npcs.find(({ id }) => id === object.userData.npcId);
     hoverName.show((person ?? (object && rt.assetOf(object)))?.name ?? null, x, y);
     canvas.style.cursor = object ? 'pointer' : 'default';

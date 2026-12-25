@@ -104,9 +104,14 @@ export class AnimController {
     this.actionFor(this.walkClip).setEffectiveTimeScale(unitsPerSecond / ref);
   }
 
-  /** The person has just been put on a seat, or back on their feet: the body follows. Null = no gliding. */
+  /** The person has just been put on a seat, or back on their feet: the body follows. Null = they are
+   *  somewhere else altogether, and bring nothing along of what they did before. */
   settle(from: Stand | null, sittingDown = true): void {
-    if (from) this.glide.start(from, this.tuning.settleSeconds ?? 0.45, sittingDown); else this.glide.stop();
+    if (from) { this.glide.start(from, this.tuning.settleSeconds ?? 0.45, sittingDown); return; }
+    this.glide.stop();
+    for (const action of this.actionCache.values()) if (action !== this.currentAction) action.stop();
+    this.currentAction?.stopFading().setEffectiveWeight(1);
+    this.posed = false; // seen at once, even when they arrive in a paused game
   }
 
   /** Advance the mixer. Pass simulation dt (speed-scaled) so pause freezes animation. */
@@ -125,7 +130,7 @@ export class AnimController {
     const clip = this.resolveClip(state);
     if (!clip) return 0;
     const a = this.actionCache.get(clip);
-    return a ? a.getEffectiveWeight() : 0;
+    return a?.isScheduled() ? a.getEffectiveWeight() : 0; // a stopped one still remembers its last weight
   }
 
   private actionFor(clip: THREE.AnimationClip): THREE.AnimationAction {

@@ -64,6 +64,8 @@
     .title-option { display: grid; gap: 8px; font-size: 16px; }
     .title-thanks { margin: 0 0 20px; text-align: left; font-size: 13px; opacity: .85; }
     .title-thanks summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+    .title-thanks summary::before { content: '▸'; margin-right: 8px; }
+    .title-thanks[open] summary::before { content: '▾'; }
     .title-thanks p { margin: 0 0 10px; line-height: 1.45; }
     .title-option input[type='range'] { width: 100%; min-height: 44px; accent-color: var(--theme-title-screen-accent, #9fd08c); }
     .title-save-list { display: grid; gap: 10px; margin-bottom: 14px; text-align: left; }

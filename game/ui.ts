@@ -478,6 +478,7 @@ export class Hud implements PhoneHost {
     this.wallCutButton = root.querySelector('#wall-cut-button')!;
     this.buyBar = root.querySelector('#buy-bar')!;
     this.buyInnerEl = root.querySelector('#buy-bar .buy-inner')!;
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => root.style.setProperty('--buy-bar-height', `${this.buyBar.offsetHeight}px`)).observe(this.buyBar);
     this.buyFundsEl = root.querySelector('#buy-funds')!;
     this.buySearchEl = root.querySelector('#buy-search')!;
     this.buyTabsEl = root.querySelector('#buy-tabs')!;
