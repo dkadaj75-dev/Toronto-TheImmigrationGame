@@ -872,3 +872,7 @@ open.
 Design reading: teach one thing at a time; furniture that looks bought, not modelled in an hour; one
 rule for clicking everything; no dead props; lots of strangers who warm up slowly; and hands that go
 where the thing is.
+
+**DONE (2026-12-25):** shipped as PROJECT_CONTEXT §7.83–§7.95. Playing it for days on end also turned up
+and fixed a sim that starved beside a full fridge, sofas that wall off kitchens, and people who jumped
+onto chairs.

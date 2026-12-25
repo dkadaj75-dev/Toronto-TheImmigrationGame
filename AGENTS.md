@@ -22,8 +22,12 @@ You (Codex) are taking over as the coding agent for this repo when the designer'
 - Dev server: if 5173 is up, USE it (never kill the designer's server); confirm the game boots with zero new console errors after game-side changes.
 - **Do not `git commit` unless the designer asks.** If asked: one commit per slice, imperative subject, body explaining behavior. IMPORTANT: the designer constantly playtests and edits data through the tools — if `git status` shows `data/*.json` changes you didn't make, commit them SEPARATELY as "Designer data edits via tools" before committing your code, never mixed in and NEVER reverted.
 
-## Current state (2026-12-22)
-The newest systems are PROJECT_CONTEXT §7.79–§7.82: `main.ts` split into flow modules (`game/game.ts` assembles them), moving furniture parts, community lots + transit, dilemmas and random events, achievements and endings. Saves have shipped too (`game/save*.ts`).
+## Current state (2026-12-25)
+The newest systems are PROJECT_CONTEXT §7.83–§7.95: a guided opening (`data/guide.json`), a rebuilt 3D set and 41 people (`scripts/models`, `CREDITS.md`), one rule for clicking (`game/picking.ts`), objects used the right way round with the right thing in the hand, menus that open up with friendship, crowds and staff in public places, and free will that looks after itself. Before that, §7.79–§7.82: `main.ts` split into flow modules (`game/game.ts` assembles them), moving furniture parts, community lots + transit, dilemmas and random events, achievements and endings.
+
+- **No dead props**: every object outside the `door` and `window` categories must do something and must be possible to sell or get rid of. `test/content.test.ts` fails otherwise.
+- **Append to `placedObjects`, never insert**: saves refer to furniture by index.
+- The designer has banned two first names from this project (left out here on purpose). Check the name of a new character with them.
 
 ### Earlier state (2026-07-15 night)
 Everything through ROADMAP_NEXT batch 3 is shipped: full needs/skills/personality sim, autonomy, quests, doors/windows/exterior door, accidents (fire spread/destruction) + transients, garbage/tidying, buy/sell mode, PWA/mobile, audio, camera rotate, sprite/GIF visuals, overhead marker, censor, progress bars, duration system with modifiers, interaction conditions, and the core loop: **visas (state machine, game over) + phone/jobs + going to work + Career Editor** (PROJECT_CONTEXT §7.20).

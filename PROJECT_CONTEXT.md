@@ -1164,3 +1164,46 @@ hand, or belongs to a public place (a map with `lot`). An object added in the As
 - **Hands**: `AssetDef.pair` (dumbbells: one in each hand), `MovingPart.inHands` (the barbell follows the point between both palms, then goes back to its rack).
 - **Editing**: Map Editor → the *Public place* card has the crowd, its activities and the staff; staff are orange dots on the map (drag, `R` turns, `Delete` removes). Social Editor has the bubbles. `test/content.test.ts` refuses activities that a place cannot offer, staff inside furniture, objects nobody can walk up to, and places that would stand empty while open.
 - Tests: `test/crowdlife.test.ts`, `test/npc.test.ts`, `test/content.test.ts`, `test/tool-forms.test.mjs`.
+
+## 7.90 Things stand on things — as-built (2026-12-25)
+
+- **What rests on what** (`game/surfaces.ts`: `whatStandsWhere`, `carriedAlong`, `RESTING_REACH`): move a table or a TV stand and everything on it comes along; sell it and the things drop to the floor. The Map Editor does the same, snaps to surfaces, and says *Stands on: …*.
+- **Buy mode** arranges its own additions and the map's furniture through one path (`arrange(world)` in `game/buymode.ts`) and follows map edits made while it is open (`followMapEdits`).
+- Every TV has a stand, coffee machines stand on counters, paintings hang on walls. New: `milk_crates` (a TV stand on a budget) and `tv_stand`, whose cables can be untangled, for better or worse.
+- **No coloured boxes while loading**: the stand-in shows only when a model really fails to load. Travelling and moving wait on a loading card until the furniture is there (`tuning.travel`: `loadSeconds`, `movingTitle`, `movingPhrases`).
+- Tests: `test/surfaces.test.ts`, `test/buymode.test.ts`, `test/map-editor.test.mjs`, `test/content.test.ts`.
+
+## 7.91 The right thing in the right hand; steam, smoke and fires — as-built (2026-12-25)
+
+- **Set out** (`game/setout.ts`, `ActionDef.setsOut`; Interactions editor → *also set out in front*): what an action needs on the table is there while it lasts: board and knife, dominoes, the pot. It uses the surface in front of the person, or one of the asset's *spots on top* (`AssetDef.workSpots`).
+- Eleven small things made for hands (`scripts/models/blender/handy.py`): frying pan, stew pot, wooden spoon, kitchen knife, chopping board, dominoes, rag, tongs, extinguisher, pen, hand brush. New gestures `stir`, `chop`, `grill`, `sit_play`.
+- **Steam, smoke, smell** (`game/puffs.ts`, `AssetDef.puffs`; Asset Editor card of that name): puffs from a point, always, during some `actions`, or in some `states`. They never count as a click target (`userData.air`).
+- **Fires** burn on top of what burns (`AccidentsController.topOf`, `height` in the save). Putting one out comes before everything else for free will (`fire_first` in `data/behavior.json`), and nobody panics while holding the extinguisher.
+
+## 7.92 Fences — as-built (2026-12-25)
+
+- `walls[].kind: "fence"` (Map Editor → Wall → *kind*): iron railings instead of a wall (`game/fence.ts`, `tuning.fence`: height, bar and post spacing, colour). They stop people, not the eye: low enough to look over, so no black top, and never cut away for the camera.
+- High Park is fenced in and entered through `park_gate`, by-law included. A door asset may stand in a fence as in a wall.
+- A seat search with `seatSearch: "nearest"` is no longer limited by `interaction.seatSearchRadius`: in a park the nearest bench may be far.
+
+## 7.93 Sitting down and getting up — as-built (2026-12-25)
+
+- `game/glide.ts`: between two poses a body slides from where it stood to where it sits or lies within `tuning.character.settleSeconds` (0.45, Animation Mapper), a little up and over when it is a bed. It used to jump 70 cm in one frame. `SimAgent.onSettle` announces the change, `AnimController.settle` plays it, for the player and everybody else.
+- The green marker follows at `CATCH_UP` speed instead of jumping, and jumps only over distances nobody could glide.
+
+## 7.94 A calmer first day, tidier menus — as-built (2026-12-25)
+
+- **The tour** (`data/guide.json`): step one ends as soon as the player sends her anywhere (`counters.walks`), on the floor or to a thing. `yourMove` on a step (*Free will waits*) keeps free will out of it unless a need drops below `autonomy.seekBelowThreshold`.
+- **Jobs**: the phone always lists at least `tuning.phone.reachableJobs` (2) that would take the player as they are, first in the list.
+- **Quests**: what is already done when the tour ends is paid silently; the first new side quest waits `gapHours` after the tour. Rested and in a good mood she leaves for work by herself, without "Time for work!" first.
+- **On the phone**, messages are banners at the top of its screen for a few seconds (`.phone-banner`) that let every tap through; the cards wait behind it and come back when it is put away.
+- **Menus**: the ring moves its title out of the way of its buttons; group buttons follow the theme; a thing whose menu is open does not show its name twice. The Buy mode bars sit above the catalogue whatever its height.
+- **Walled off**: when a purchase or a move makes something unreachable, Buy mode says what (`blockedWayNews`, `SimAgent.canReach`, notification `wayBlocked`).
+
+## 7.95 Free will looks one step further — as-built (2026-12-25)
+
+- Free will used to count only an action's own need gains. Food pays out when it is eaten, so a sim left alone starved beside a full fridge, reading. `game/foresight.ts` (pure) adds what an action **leads to**: heating an arepa counts as eating one, fetching a book as reading it, coffee as drinking it. Cooking skill counts. The Behavior Editor's preview uses the same function.
+- **Urgency** (`weights.urgency` in `data/behavior.json`, Behavior Editor → *Urgency when nearly empty*): an empty need weighs up to 1 + urgency times as much as a linear one; one that is merely down a bit hardly changes.
+- Nothing is started for a need that is already `autonomy.startBelowThreshold` (85) full, and no food is made that would not fit.
+- **Before bed** it switches off the TV or lamp that would keep her awake (`sleepNoise.quieten`). Things without a switch (heater, shrine) keep nobody awake any more; one of them near the bed used to rule out sleep for good.
+- Tests: `test/freewill.test.ts` empties each need in every home and checks that it is the one looked after; `test/behavior.test.ts`, `test/ambience.test.ts`.
