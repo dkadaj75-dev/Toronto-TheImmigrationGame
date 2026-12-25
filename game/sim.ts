@@ -255,6 +255,18 @@ export class SimAgent {
     return false;
   }
 
+  /** Could the sim walk up to this, with the furniture as it stands? Same rules as an order. */
+  canReach(target: THREE.Object3D, def: AssetDef): boolean {
+    const { grid } = this, instance = facingInstanceOf(target);
+    const reached = reachableFrom(grid, [this.object.position.x, this.object.position.z]);
+    const inReach = (pos: [number, number]): boolean => {
+      const cell = worldToCell(grid, pos[0], pos[1]);
+      return isWalkable(grid, cell) && reached[cell.row * grid.cols + cell.col] === 1;
+    };
+    return standSpotsFor(instance, def, this.tuning).some(({ pos }) => inReach(pos) && !wallBetween(grid, pos, instance.pos))
+      || standCellsNear(grid, instance.pos).some(inReach);
+  }
+
   /** Stop the current action (auto-stop, player override, hot-reload, an interrupt like bladder
    *  failure/panic). `completed` (ROADMAP_NEXT B3-4, default false) should be passed `true` ONLY
    *  by the two call sites that represent the sim genuinely finishing the action on its own terms:

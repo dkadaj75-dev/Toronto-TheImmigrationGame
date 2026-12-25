@@ -11,7 +11,7 @@ import type { TapInput, TapResult } from './input';
 import type { TouchCamera } from './camera';
 import type { QuestRunner } from './quests';
 import type { AudioManager } from './audio';
-import { BuyModeController, catalogCategories, filterCatalog, isAffordable, iconFallbackColor, iconFallbackInitials, isSelectableForSell, isSellable, roomEffect } from './buymode';
+import { BuyModeController, blockedWayNews, catalogCategories, filterCatalog, isAffordable, iconFallbackColor, iconFallbackInitials, isSelectableForSell, isSellable, roomEffect } from './buymode';
 import { BuyModeDrag } from './buydrag';
 import { normalizeMeshUrl } from './world';
 
@@ -33,6 +33,7 @@ export interface BuyModeWiringDeps {
   cancelCarry(): void;
   /** Placement changed: re-bake nav and refresh everything derived from placed objects. */
   onLayoutChanged(change: 'added' | 'moved' | 'removed'): void;
+  notify(eventId: string, title: string, body?: string): void;
 }
 
 export type BuyModeWiring = ReturnType<typeof wireBuyMode>;
@@ -44,6 +45,22 @@ export function wireBuyMode(rt: Runtime, deps: BuyModeWiringDeps) {
     if (buyMode.selection?.kind !== 'selected') return;
     const { def } = buyMode.selection;
     hud.showSelectionChips(def.name, isSellable(def) ? `${currencyName()}${def.sellPrice.toLocaleString()}` : null, roomEffect(def));
+  };
+
+  /** Useful things nobody can walk up to, by instance. A sofa across a small basement cuts off the
+   *  fridge, and somebody who is new to the game would only find out by starving. */
+  const outOfReach = () => new Map(rt.world.children.flatMap((object): [string, string][] => {
+    const def = object.visible ? rt.assetOf(object) : undefined;
+    return def?.interactions.length && def.category !== 'transient' && !agent.canReach(object, def)
+      ? [[object.userData.assetStateKey as string, def.name]] : [];
+  }));
+  let walledOff = new Map<string, string>();
+  const layoutChanged = (change: 'added' | 'moved' | 'removed') => {
+    deps.onLayoutChanged(change);
+    const before = walledOff;
+    walledOff = outOfReach();
+    const news = blockedWayNews(before, walledOff);
+    if (news) deps.notify('wayBlocked', news, 'Something is in the way. Landlords call it open concept.');
   };
 
   // --- Buy/Sell mode HUD wiring (§7.6) ---
@@ -81,6 +98,7 @@ export function wireBuyMode(rt: Runtime, deps: BuyModeWiringDeps) {
     buyActiveCategory = '';
     buySearchQuery = '';
     buyModeChangedSomething = false;
+    walledOff = outOfReach();
     hud.setBuySearchValue('');
     refreshBuyCatalog();
   };
@@ -115,12 +133,12 @@ export function wireBuyMode(rt: Runtime, deps: BuyModeWiringDeps) {
       buyModeChangedSomething = true;
       quests.funds -= result.cost;
       hud.setFunds(quests.funds, currencyName());
-      deps.onLayoutChanged('added');
+      layoutChanged('added');
       refreshBuyCatalog();
       hud.hideGhostControls();
     } else if (result.kind === 'moved') {
       buyModeChangedSomething = true;
-      deps.onLayoutChanged('moved');
+      layoutChanged('moved');
       hud.hideGhostControls();
       showSelection();
     } else {
@@ -143,7 +161,7 @@ export function wireBuyMode(rt: Runtime, deps: BuyModeWiringDeps) {
     hud.showGhostControls();
   };
   hud.onSelectionRotate = () => {
-    if (buyMode.rotateSelectedInPlace()) { buyModeChangedSomething = true; deps.onLayoutChanged('moved'); }
+    if (buyMode.rotateSelectedInPlace()) { buyModeChangedSomething = true; layoutChanged('moved'); }
     showSelection();
   };
   hud.onSelectionSell = () => {
@@ -152,7 +170,7 @@ export function wireBuyMode(rt: Runtime, deps: BuyModeWiringDeps) {
       buyModeChangedSomething = true;
       quests.funds += refund;
       hud.setFunds(quests.funds, currencyName());
-      deps.onLayoutChanged('removed');
+      layoutChanged('removed');
       refreshBuyCatalog();
     }
     hud.hideSelectionChips();
@@ -262,7 +280,7 @@ export function wireBuyMode(rt: Runtime, deps: BuyModeWiringDeps) {
       if (inst && buyMode.select(inst) && buyMode.selection?.kind === 'selected') {
         // Pivot in place; rotateSelectedInPlace safely no-ops when the turn would collide
         // (and for wall-mounted assets, whose rotation is dictated by their wall).
-        if (buyMode.rotateSelectedInPlace()) { buyModeChangedSomething = true; deps.onLayoutChanged('moved'); }
+        if (buyMode.rotateSelectedInPlace()) { buyModeChangedSomething = true; layoutChanged('moved'); }
         showSelection();
         return;
       }

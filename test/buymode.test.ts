@@ -12,6 +12,7 @@ import {
   iconFallbackColor, iconFallbackInitials,
   ghostTransformFor, resolveGhostAppearance, DEFAULT_GHOST_OPACITY,
   type OtherInstance, type PlacedLike, type EffectiveInstance, type FloorDef, type WallSeg,
+  blockedWayNews,
 } from '../game/buymode';
 import { footprintRect } from '../game/accidents';
 import { readFileSync } from 'node:fs';
@@ -583,6 +584,16 @@ console.log('buymode.test — placement tolerance + snap fallback (2026-07-25 le
   check('valid snap preferred', resolveSnappedPosition([1, 1], [2, 2], validAt([[2, 2], [1, 1]]))[0] === 2);
   check('invalid snap falls back to valid raw', resolveSnappedPosition([1, 1], [2, 2], validAt([[1, 1]]))[0] === 1);
   check('both invalid keeps snapped (red ghost at snap)', resolveSnappedPosition([1, 1], [2, 2], () => false)[0] === 2);
+}
+
+// A purchase that walls something off says so, once.
+{
+  const before = new Map([['a', 'Boxes']]);
+  check('nothing new out of reach, nothing to say', blockedWayNews(before, new Map([['a', 'Boxes']])) === null);
+  check('names what can no longer be used', blockedWayNews(before, new Map([['a', 'Boxes'], ['b', 'Stinky Fridge'], ['c', 'Old Stove']]))
+    === 'Nobody can get to the stinky fridge or the old stove');
+  check('and does not recite the whole kitchen', blockedWayNews(new Map(), new Map([['a', 'Fridge'], ['b', 'Stove'], ['c', 'Sink'], ['d', 'Chair'], ['e', 'Chair']]))
+    === 'Nobody can get to the fridge, the stove and 2 more');
 }
 
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }

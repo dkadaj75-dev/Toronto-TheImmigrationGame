@@ -460,6 +460,14 @@ export interface EffectiveInstance {
   surface?: SurfaceSocketRef & { y: number };
 }
 
+/** What to say when a purchase or a move walls things off; null when nothing new is out of reach. */
+export function blockedWayNews(before: ReadonlyMap<string, string>, now: ReadonlyMap<string, string>): string | null {
+  const names = [...new Set([...now].filter(([key]) => !before.has(key)).map(([, name]) => name.toLowerCase()))];
+  if (!names.length) return null;
+  const shown = names.slice(0, 2).map((name) => `the ${name}`), more = names.length - shown.length;
+  return `Nobody can get to ${more ? `${shown.join(', ')} and ${more} more` : shown.join(' or ')}`;
+}
+
 /** An instance's key as the surface registry and the world's objects write it (`assetStateKey`). */
 export const surfaceKeyOf = (instanceKey: string): string =>
   instanceKey.startsWith('designer#') ? `designer:${instanceKey.slice('designer#'.length)}` : `player:${instanceKey}`;

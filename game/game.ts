@@ -659,6 +659,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     pause: () => pause('buy-mode'),
     resume: () => resume('buy-mode'),
     cancelCarry: items.cancelCarry,
+    notify,
     onLayoutChanged: (change) => {
       if (change === 'added') life.add(LIFE_COUNTERS.purchases);
       furnitureChanged();

@@ -250,6 +250,10 @@
         "label": "Contacts"
       }
     },
+    "wayBlocked": {
+      "tier": "passive",
+      "icon": "icons/warning.svg"
+    },
     "travelBlocked": {
       "tier": "passive",
       "icon": "icons/transit.svg"
