@@ -16,6 +16,7 @@ import { wallBehind, wallCutShownHeight, wallShouldCut, type WallSpan, type Wall
 import { resolveAssetLight, defaultAssetOn, defaultStateId, LEGACY_ON, LEGACY_OFF } from './assetstate';
 import { resolveMetersPerTile, effectiveMetersPerTile, textureRepeat, polygonBounds, pointInPolygon } from './textures';
 import { EXTERIOR_SKY_NIGHT_SCALE, makeFloorShade, resolveLighting } from './lighting';
+import { PuffView } from './puffs';
 import { whatStandsWhere, type StandingThing } from './surfaces';
 import { publicUrl } from './urls';
 import { aperturesForWall, wallSegments, gapDoorLintel, lintelVisibleUnderCut, isCurtainWall, resolveMullionSpacing, mullionPositions } from './wallaperture';
@@ -197,6 +198,8 @@ export function normalizeMeshUrl(mesh: string): string {
  * additional per-call-site wiring.
  */
 export function attachMesh(group: THREE.Group, def: AssetDef, opts: { allowSprite?: boolean; trackInitialLoad?: TrackInitialLoad } = {}): Promise<void> | undefined {
+  group.remove(...group.children.filter((child) => child instanceof PuffView));
+  if (def.puffs?.length) group.add(...def.puffs.map((puffs) => new PuffView(puffs)));
   if (!def.mesh) return;
   const url = normalizeMeshUrl(def.mesh);
   /** A coloured box is for things that have no model, or one that is missing; nobody should see it while the real one loads. */

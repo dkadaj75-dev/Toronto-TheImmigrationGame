@@ -3,7 +3,7 @@ import sys, os, importlib, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit
 want = [a for a in sys.argv[1:] if not a.startswith('-')]
-for name in ('home', 'food', 'town', 'office', 'critters'):
+for name in ('home', 'food', 'town', 'office', 'critters', 'handy'):
     mod = importlib.import_module(name)
     for f in mod.MODELS:
         if '--list' in sys.argv: print('NAME', f.__name__); continue

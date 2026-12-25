@@ -9,6 +9,7 @@ import { cellCenter, isWalkable, worldToCell } from './nav';
 import { SimAgent, type ActiveAction } from './sim';
 import { Autonomy, type AutonomyStats } from './autonomy';
 import { contactOf, type Contact } from './gestures';
+import { SetOut } from './setout';
 import { AnimController } from './anim';
 import { loadRiggedCharacter } from './world';
 import { DEFAULT_CARRY_BONE, otherHand } from './carry';
@@ -510,10 +511,14 @@ export class NpcVisitorController {
       if (moving || !agent.current) live.anim.play(moving ? 'walk' : 'idle', undefined, Math.random());
     };
     agent.onActionStart = (active) => {
+      const { carriedAsset } = active.action;
+      if (carriedAsset) this.hold(this.assetById(carriedAsset.assetId) ?? null);
       if (this.interactionAction === active.action) live.anim?.play('idle');
       else live.anim?.play(actionAnim(active), this.contactWith(live, active), Math.random());
     };
     agent.onActionStop = (active) => {
+      this.setOut.end(root);
+      if (active.action.carriedAsset) this.hold(null);
       if (this.interactionAction === active.action) this.interactionAction = null;
       live.anim?.play(agent.isMoving ? 'walk' : 'idle');
     };
@@ -523,8 +528,11 @@ export class NpcVisitorController {
   }
 
   private contactWith(live: LiveVisitor, active: ActiveAction): Contact {
-    return contactOf(live.root, active, this.options.getData().assets.assets.find((def) => def.id === active.target.userData?.assetId));
+    return this.setOut.begin(live.root, active, contactOf(live.root, active, this.assetById(active.target.userData?.assetId as string)), live.agent.heading);
   }
+
+  private readonly assetById = (id: string | undefined) => this.options.getData().assets.assets.find((def) => def.id === id);
+  private readonly setOut = new SetOut(() => this.options.scene, this.assetById);
 
   private loadRig(live: LiveVisitor): void {
     const tuning = characterTuningFor(live.npc, this.options.getData());

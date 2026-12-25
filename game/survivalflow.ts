@@ -46,8 +46,10 @@ export function createSurvivalFlow(rt: Runtime, deps: SurvivalFlowDeps) {
     reactions.push({ elapsed: 0, totalSeconds, finish });
   };
 
-  /** Any fire (first spark or spread) drops everything and makes the sim scream for a moment. */
+  /** Any fire (first spark or spread) drops everything and makes the sim scream for a moment — unless
+   *  they are already putting one out. */
   const panic = () => {
+    if (rt.asset('fire')?.clearedBy?.includes(agent.pendingActionId ?? '')) return;
     deps.interrupt();
     react('panic', rt.data.tuning.fire?.panicSeconds ?? 3);
   };
@@ -124,7 +126,7 @@ export function createSurvivalFlow(rt: Runtime, deps: SurvivalFlowDeps) {
         reaction.elapsed += sdt;
         if (!isDurationComplete(reaction.elapsed, reaction.totalSeconds)) { reactions.push(reaction); continue; }
         reaction.finish();
-        if (!active()) rt.anim?.play('idle');
+        if (!active() && !agent.current && !agent.isMoving) rt.anim?.play('idle'); // an order given meanwhile goes on
       }
     },
     tickBody(sdt: number) { tickEnergy(sdt); tickStarvation(sdt); },

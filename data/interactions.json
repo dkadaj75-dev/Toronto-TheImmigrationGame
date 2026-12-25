@@ -192,7 +192,13 @@
         "assetId": "meal",
         "actionId": "consume_food",
         "applyCookingSkill": true
-      }
+      },
+      "carriedAsset": {
+        "assetId": "wooden_spoon",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
+      },
+      "setsOut": "frying_pan"
     },
     {
       "id": "read_book",
@@ -283,6 +289,11 @@
             "atMax": 1
           }
         ]
+      },
+      "carriedAsset": {
+        "assetId": "extinguisher",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
       }
     },
     {
@@ -306,6 +317,11 @@
             "atMax": 1
           }
         ]
+      },
+      "carriedAsset": {
+        "assetId": "rag",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
       }
     },
     {
@@ -331,6 +347,11 @@
       "containerTransfer": {
         "mode": "deposit",
         "containerAssetId": "garbage_can"
+      },
+      "carriedAsset": {
+        "assetId": "hand_brush",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
       }
     },
     {
@@ -521,7 +542,7 @@
       "skillGains": {
         "cooking": 0.07
       },
-      "animation": "cook",
+      "animation": "stir",
       "autonomyEligible": true,
       "primaryNeed": null,
       "cost": 25,
@@ -553,7 +574,13 @@
       },
       "food": {
         "hungerGain": 35
-      }
+      },
+      "carriedAsset": {
+        "assetId": "wooden_spoon",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
+      },
+      "setsOut": "stew_pot"
     },
     {
       "id": "read_the_psychology_of_money",
@@ -1471,7 +1498,7 @@
       "skillGains": {
         "cooking": 0.14
       },
-      "animation": "cook",
+      "animation": "grill",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1483,7 +1510,12 @@
         "actionId": "consume_food",
         "applyCookingSkill": true
       },
-      "faceTarget": false
+      "faceTarget": false,
+      "carriedAsset": {
+        "assetId": "tongs",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
+      }
     },
     {
       "id": "collect_empties",
@@ -1516,7 +1548,12 @@
       },
       "animation": "sit_write",
       "autonomyEligible": false,
-      "primaryNeed": null
+      "primaryNeed": null,
+      "carriedAsset": {
+        "assetId": "pen",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
+      }
     },
     {
       "id": "study_french",
@@ -1530,7 +1567,12 @@
       },
       "animation": "sit_write",
       "autonomyEligible": false,
-      "primaryNeed": null
+      "primaryNeed": null,
+      "carriedAsset": {
+        "assetId": "pen",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
+      }
     },
     {
       "id": "study_finance",
@@ -1544,7 +1586,12 @@
       },
       "animation": "sit_write",
       "autonomyEligible": false,
-      "primaryNeed": null
+      "primaryNeed": null,
+      "carriedAsset": {
+        "assetId": "pen",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
+      }
     },
     {
       "id": "study_lease",
@@ -1559,7 +1606,12 @@
       },
       "animation": "sit_write",
       "autonomyEligible": false,
-      "primaryNeed": null
+      "primaryNeed": null,
+      "carriedAsset": {
+        "assetId": "pen",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
+      }
     },
     {
       "id": "bench_press",
@@ -1813,6 +1865,11 @@
             "eq": true
           }
         ]
+      },
+      "carriedAsset": {
+        "assetId": "pen",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
       }
     },
     {
@@ -2163,7 +2220,7 @@
       "skillGains": {
         "intelligence": 0.03
       },
-      "animation": "sit_write",
+      "animation": "sit_play",
       "autonomyEligible": true,
       "primaryNeed": "fun",
       "duration": {
@@ -2171,7 +2228,8 @@
       },
       "seatAware": true,
       "seatSearch": "nearest",
-      "emitsEvent": "event_dominoes"
+      "emitsEvent": "event_dominoes",
+      "setsOut": "dominoes"
     },
     {
       "id": "read_newspaper",
@@ -2211,13 +2269,19 @@
       "skillGains": {
         "cooking": 0.09
       },
-      "animation": "cook",
+      "animation": "chop",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
         "baseSeconds": 14
       },
-      "emitsEvent": "event_onions"
+      "emitsEvent": "event_onions",
+      "carriedAsset": {
+        "assetId": "kitchen_knife",
+        "bone": "mixamorigRightHand",
+        "dropOnInterrupt": false
+      },
+      "setsOut": "chopping_board"
     },
     {
       "id": "read_menu",

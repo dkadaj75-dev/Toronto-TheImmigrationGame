@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import type { AssetDef, MovingPart } from './data';
+import { PuffView } from './puffs';
 
 const DEFAULT_OPEN_SECONDS = 0.45;
 
@@ -41,10 +42,11 @@ export class PartMotion {
 }
 
 /** Is the part driven by this action on its asset? No `actions` list = any use of the asset. */
-export function partUsesAction(part: MovingPart, actionId: string): boolean {
+type UsedBy = Pick<MovingPart, 'actions' | 'states'>;
+export function partUsesAction(part: UsedBy, actionId: string): boolean {
   return part.actions?.length ? part.actions.includes(actionId) : !part.states?.length;
 }
-export function partUsesState(part: MovingPart, stateId: string | undefined): boolean {
+export function partUsesState(part: UsedBy, stateId: string | undefined): boolean {
   return !!stateId && !!part.states?.includes(stateId);
 }
 
@@ -92,6 +94,7 @@ export class MovingPartsController {
     handsOn: (object: THREE.Object3D) => THREE.Vector3 | null = () => null): void {
     if (sdt <= 0) return;
     for (const object of objects) {
+      this.turnPuffs(object, activeActions.get(object) ?? []);
       const parts = this.partsOf(object);
       if (!parts?.length) continue;
       const def = this.live.get(object)!.def;
@@ -103,6 +106,15 @@ export class MovingPartsController {
         if (live.part.inHands && inUse) { const at = handsOn(object); if (at) live.held = live.node.parent!.worldToLocal(at); }
         if (moved || (live.held && live.motion.openness > 0)) this.apply(live);
       }
+    }
+  }
+
+  /** Steam and smoke that belong to an action or a state start and stop with it. */
+  private turnPuffs(object: THREE.Object3D, actions: readonly string[]): void {
+    for (const child of object.children) {
+      if (!(child instanceof PuffView) || child.always) continue;
+      const def = this.assetOf(object);
+      child.turn(actions.some((id) => partUsesAction(child.puffs, id)) || (!!def && partUsesState(child.puffs, this.stateOf(object, def))));
     }
   }
 

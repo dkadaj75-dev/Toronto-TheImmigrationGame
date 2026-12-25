@@ -738,7 +738,7 @@
       "id": "insult_poutine",
       "name": "Insult poutine",
       "group": "mean",
-      "animation": "stand_talk",
+      "animation": "angry",
       "durationSeconds": 8,
       "needGains": {
         "fun": 6
@@ -779,7 +779,7 @@
       "id": "argue",
       "name": "Argue",
       "group": "mean",
-      "animation": "stand_talk",
+      "animation": "angry",
       "durationSeconds": 20,
       "needGains": {
         "social": 1
@@ -816,7 +816,7 @@
     {
       "id": "ask_to_leave",
       "name": "Ask to Leave",
-      "animation": "stand_talk",
+      "animation": "Talking",
       "durationSeconds": 8,
       "needGains": {},
       "relationshipGain": 0,

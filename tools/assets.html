@@ -570,10 +570,31 @@ function renderMovingPartsCard(a) {
   return card;
 }
 
+/** Soft puffs that leave the asset (game/puffs.ts). */
+function renderPuffsCard(a) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = '<h2>Steam, smoke, smell</h2><div class="hint">Soft puffs that leave this asset: steam from a cup, smoke from a barbecue, water from a shower head, the smell of a bad fridge. All places are in the model\'s own axes, in metres.</div>';
+  card.appendChild(window.FieldKit.form(a, [{ key: 'puffs', type: 'list', addLabel: '+ Add puffs', make: () => ({ at: [0, 0.5, 0], push: [0, 0.2, 0], size: [0.08, 0.3], seconds: 2, perSecond: 4 }),
+    title: (puffs, index) => `${index + 1}: ${puffs.actions?.length ? puffs.actions.join(', ') : puffs.states?.length ? puffs.states.join(', ') : 'always'}`, fields: [
+      { key: 'at', label: 'Leave from', type: 'vec3' },
+      { key: 'spread', label: 'From anywhere within (m)', type: 'number', hint: 'Half as wide as the pot or the shower head.' },
+      { key: 'push', label: 'Speed (metres per second)', type: 'vec3', hint: 'Up is y. Negative y falls, like water.' },
+      { key: 'size', label: 'Size (m)', type: 'pair', placeholders: ['at first', 'at the end'] },
+      { key: 'seconds', label: 'One lasts (s)', type: 'number' },
+      { key: 'perSecond', label: 'How many per second', type: 'number' },
+      { key: 'color', label: 'Colour', type: 'text', placeholder: '#ffffff' },
+      { key: 'opacity', label: 'How thick (0 to 1)', type: 'number', hint: 'Blank = 0.3.' },
+      { key: 'actions', label: 'Only during', type: 'ids', options: () => (a.interactions ?? []).map((id) => [id]), hint: 'Blank = always.' },
+      { key: 'states', label: 'Only while in state', type: 'ids', options: (a.states ?? []).map((s) => [s.id]) },
+    ] }], { path: 'asset', onChange: () => { markDirty(); }, onStructural: () => renderEditor() }));
+  return card;
+}
+
 function renderAccidentsCard(a) {
   const card = document.createElement('div');
   card.className = 'card';
-  card.innerHTML = '<h2>Accidents</h2><div class="hint">What can go wrong while this asset is used, and how likely — accidentId options are transient-category assets only.</div><div class="hint">A plumbing leak = an onUse accident that spawns water_puddle AND emits a  event.</div>';
+  card.innerHTML = '<h2>Accidents</h2><div class="hint">What can go wrong while this asset is used, and how likely — accidentId options are transient-category assets only.</div><div class="hint">A plumbing leak = an onUse accident that spawns water_puddle AND emits an event.</div>';
   const accOpts = accidentAssetOptions();
   const risks = a.accidents ?? [];
 
@@ -812,6 +833,12 @@ function renderEditor() {
   const useHeight = numInput(() => a.useHeight, (v) => { if (v === undefined) delete a.useHeight; else a.useHeight = v; }, 'useHeight');
   useHeight.placeholder = 'automatic';
   faceCard.appendChild(frow('hands touch it at (m above its base)', useHeight));
+  if (window.FieldKit) faceCard.appendChild(window.FieldKit.form(a, [{
+    key: 'workSpots', label: 'spots on top (x, y, z)', type: 'lines', rows: 4, placeholder: 'one per line: -0.15, 1.01, -0.15',
+    toLine: (spot) => spot.join(', '),
+    fromLine: (line) => { const spot = line.split(/[\s,;]+/).map(Number); return spot.length === 3 && spot.every(Number.isFinite) ? spot : null; },
+    hint: 'Where an action puts what it sets out, like the burners of a stove. The one nearest the right hand is used. Blank = straight ahead on the top.',
+  }], { path: 'asset', onChange: () => { markDirty(); }, onStructural: () => renderEditor() }));
   root.appendChild(faceCard);
 
   // Carried-asset handle: this exact model-local point is aligned to the selected character bone.
@@ -1338,7 +1365,7 @@ function renderEditor() {
   cardState.appendChild(frow('Preview power state', previewOnLabel));
   appendFeatureCard(root, cardState, a, 'electronics', ['screenOverlay', 'stateMeshes']);
 
-  if (window.FieldKit) root.appendChild(renderMovingPartsCard(a));
+  if (window.FieldKit) root.append(renderMovingPartsCard(a), renderPuffsCard(a));
 
   // --- B6-13 wall mount: an empty block is meaningful (enabled, default height 1.5m).
   const cardWall = document.createElement('div');

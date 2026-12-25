@@ -73,23 +73,25 @@ export function tappables(parent: THREE.Object3D, into: THREE.Object3D[] = []): 
   return into;
 }
 
+const solid = (node: THREE.Object3D): boolean => ((node as THREE.Mesh).isMesh || (node as THREE.Sprite).isSprite) && !node.userData.air;
+
 /** A thing's own box, in its own space. Kept until its model changes. */
-function boxOf(root: THREE.Object3D): THREE.Box3 {
+export function boxOf(root: THREE.Object3D): THREE.Box3 {
   if (root.userData.npcId !== undefined) return PERSON;
   let key = '';
-  root.traverse((node) => { if ((node as THREE.Mesh).isMesh || (node as THREE.Sprite).isSprite) key += node.id + ','; });
+  root.traverse((node) => { if (solid(node)) key += node.id + ','; });
   const known = boxes.get(root);
   if (known?.key === key) return known.box;
   root.updateWorldMatrix(true, true);
   const inverse = root.matrixWorld.clone().invert(), box = new THREE.Box3(), part = new THREE.Box3();
   root.traverse((node) => {
-    if (!node.visible || node.name === 'floor-shade' || node.userData.outline) return;
+    if (!solid(node) || !node.visible || node.name === 'floor-shade' || node.userData.outline) return;
     if ((node as THREE.Sprite).isSprite) part.set(new THREE.Vector3(-0.5, -0.5, 0), new THREE.Vector3(0.5, 0.5, 0));
-    else if ((node as THREE.Mesh).isMesh) {
+    else {
       const { geometry } = node as THREE.Mesh;
       if (!geometry.boundingBox) geometry.computeBoundingBox();
       part.copy(geometry.boundingBox!);
-    } else return;
+    }
     box.union(part.applyMatrix4(node.matrixWorld).applyMatrix4(inverse));
   });
   boxes.set(root, { key, box });

@@ -167,6 +167,9 @@ assert(dropOnInterrupt?.checked, 'carried prop drops on interruption by default'
 dropOnInterrupt.checked = false; dropOnInterrupt.dispatchEvent(new window.Event('change', { bubbles: true }));
 lockX.checked = true; lockX.dispatchEvent(new window.Event('change', { bubbles: true }));
 lockZ.checked = true; lockZ.dispatchEvent(new window.Event('change', { bubbles: true }));
+const setsOut = doc.querySelector('select[data-path="setsOut"]');
+assert(setsOut && [...setsOut.options].some((o) => o.value === 'book_prop') && setsOut.value === '', 'what an action sets out is picked from the transient assets');
+setsOut.value = 'book_prop'; setsOut.dispatchEvent(new window.Event('change', { bubbles: true }));
 const consumesFood = doc.querySelector('input[data-path="consumesFood"]');
 consumesFood.checked = true; consumesFood.dispatchEvent(new window.Event('change', { bubbles: true }));
 
@@ -207,6 +210,7 @@ assert(savedWatchTv.powersOnTarget === true, 'ticking powersOnTarget writes spar
 assert(savedWatchTv.carriedAsset?.assetId === 'book_prop' && savedWatchTv.carriedAsset.bone === 'mixamorigRightHand', 'carried asset and bone save');
 assert(savedWatchTv.carriedAsset.lockRotationAxes?.x === true && savedWatchTv.carriedAsset.lockRotationAxes?.z === true, 'carried world-axis rotation locks save sparsely');
 assert(savedWatchTv.carriedAsset.dropOnInterrupt === false, 'temporary carried prop can opt out of interruption drops');
+assert(savedWatchTv.setsOut === 'book_prop' && !('setsOut' in savedReadBook), 'what is set out saves sparsely');
 assert(savedWatchTv.consumesFood === true, 'food-consumption semantic saves sparsely');
 assert(!('powersOnTarget' in savedReadBook), 'untouched action carries no powersOnTarget key');
 assert(savedWatchTv.food && savedWatchTv.food.hungerGain === 30, 'food.hungerGain override written sparsely');

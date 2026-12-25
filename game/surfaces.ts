@@ -65,6 +65,8 @@ export function nearestFreeSurfaceSocket(
 
 /** How far from the middle of a spot something may stand and still be standing on it. */
 export const RESTING_REACH = 0.2;
+/** Somebody sits at a table when its top is this close, straight ahead of them. Metres. */
+export const TABLE_REACH = 0.9;
 
 export interface StandingThing {
   key: string;

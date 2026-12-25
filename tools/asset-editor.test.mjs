@@ -759,7 +759,7 @@ doc.querySelector('[data-asset-id="stove"]').click();
 emitsEventSel = doc.querySelector('select[data-path="accidents.0.emitsEvent"]');
 assert(emitsEventSel.value === 'legacy_event' && [...emitsEventSel.options].some((o) => o.value === 'legacy_event' && o.textContent === 'legacy_event (unknown)'), 'risk emits-event preserves an authored unknown event id');
 emitsEventSel.value = 'sink_leak'; emitsEventSel.dispatchEvent(new window.Event('change', { bubbles: true }));
-assert([...doc.querySelectorAll('[data-feature-category="plumbing"]')].some((card) => card.textContent.includes('A plumbing leak = an onUse accident that spawns water_puddle AND emits a  event.')), 'Accidents card renders the plumbing leak hint');
+assert([...doc.querySelectorAll('[data-feature-category="plumbing"]')].some((card) => card.textContent.includes('A plumbing leak = an onUse accident that spawns water_puddle AND emits an event.')), 'Accidents card renders the plumbing leak hint');
 
 // placement starts "on" — no adjacentRange fields until switched to "adjacent"
 assert(doc.querySelector('input[data-path="accidents.0.adjacentRange.0"]') === null, 'adjacentRange hidden while placement is "on"');

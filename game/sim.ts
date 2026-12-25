@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import type { TuningData, ActionDef, GameData, AssetDef, UsePoseEntry } from './data';
 import { findPath, nearestWalkable, worldToCell, cellCenter, isWalkable, reachableFrom, standCellsNear, wallBetween, type NavGrid } from './nav';
+import { placeSettingFor, TABLE_REACH } from './surfaces';
 import { isInFrontHalfSpace, viewingPointFor, standSpotsFor, standingFaceDeg, usePoseFor, usePoseForEntry, type FacingInstance } from './facing';
 
 /** THREE.Object3D → the {pos, rotDeg} shape facing.ts's pure math works with. Objects are
@@ -409,6 +410,18 @@ export class SimAgent {
   }
 
   /** Turns on the spot towards a point. */
+  /** Where they look, or will once they have finished turning (radians about y). */
+  get heading(): number { return this.turnTo ?? this.object.rotation.y; }
+
+  /** At a table one looks straight ahead, not at its middle. */
+  private sitsAt(target: THREE.Object3D): boolean {
+    const def = this.assetsById.get(target.userData.assetId as string);
+    return !!def && placeSettingFor(
+      { pos: [this.object.position.x, this.object.position.z], facingDeg: THREE.MathUtils.radToDeg(this.object.rotation.y) },
+      { pos: [target.position.x, target.position.z], rotDeg: THREE.MathUtils.radToDeg(target.rotation.y), footprint: def.footprint }, TABLE_REACH,
+    ) !== null;
+  }
+
   faceToward(x: number, z: number): void {
     const dx = x - this.object.position.x, dz = z - this.object.position.z;
     if (Math.hypot(dx, dz) > 1e-3) this.turnTo = Math.atan2(dx, dz);
@@ -521,7 +534,7 @@ export class SimAgent {
       // the Asset Editor preview and could swing an animated rig visibly off the cushion. Only
       // target→different-seat actions (Watch TV), plus the no-seat ground fallback, need this
       // post-pose target-facing override.
-      if (a.action.faceTarget !== false && (a.groundSit || a.target !== perch)) {
+      if (a.action.faceTarget !== false && (a.groundSit || (a.target !== perch && !this.sitsAt(a.target)))) {
         const dx = a.target.position.x - p.x, dz = a.target.position.z - p.z;
         if (Math.hypot(dx, dz) > 1e-3) this.object.rotation.y = Math.atan2(dx, dz);
       }

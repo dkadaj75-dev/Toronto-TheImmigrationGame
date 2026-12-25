@@ -17,6 +17,16 @@
   },
   "rules": [
     {
+      "id": "fire_first",
+      "name": "A fire comes before everything",
+      "action": "extinguish",
+      "conditions": {
+        "all": []
+      },
+      "scoreBonus": 500,
+      "enabled": true
+    },
+    {
       "id": "low_cleanliness_avoids_cleanup",
       "name": "Low cleanliness avoids the dishes",
       "action": "wash_dishes",

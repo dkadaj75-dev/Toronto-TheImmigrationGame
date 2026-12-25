@@ -336,7 +336,7 @@
         {
           "node": "oven_door",
           "axis": "x",
-          "angleDeg": 78,
+          "angleDeg": 26,
           "openSeconds": 0.6,
           "holdSeconds": 2,
           "actions": [
@@ -352,7 +352,29 @@
           1,
           1
         ]
-      }
+      },
+      "workSpots": [
+        [
+          -0.15,
+          1.01,
+          -0.15
+        ],
+        [
+          0.15,
+          1.01,
+          -0.15
+        ],
+        [
+          -0.15,
+          1.01,
+          0.125
+        ],
+        [
+          0.15,
+          1.01,
+          0.125
+        ]
+      ]
     },
     {
       "id": "counter",
@@ -534,8 +556,61 @@
       ],
       "useHeight": 1,
       "meshFit": {
-        "realSize": true
-      }
+        "realSize": true,
+        "scale": [
+          1,
+          1.2,
+          1
+        ]
+      },
+      "puffs": [
+        {
+          "at": [
+            0,
+            1.98,
+            -0.1
+          ],
+          "spread": 0.17,
+          "push": [
+            0,
+            -1.9,
+            0.05
+          ],
+          "size": [
+            0.03,
+            0.08
+          ],
+          "seconds": 0.9,
+          "perSecond": 64,
+          "color": "#6db4ea",
+          "opacity": 1,
+          "actions": [
+            "shower"
+          ]
+        },
+        {
+          "at": [
+            0,
+            1.1,
+            0
+          ],
+          "push": [
+            0,
+            0.45,
+            0
+          ],
+          "size": [
+            0.4,
+            0.9
+          ],
+          "seconds": 2.6,
+          "perSecond": 4,
+          "opacity": 0.4,
+          "actions": [
+            "shower"
+          ]
+        }
+      ]
     },
     {
       "id": "sink",
@@ -881,10 +956,30 @@
       ],
       "buyable": false,
       "_note": "Accidents slice (PROJECT_CONTEXT.md §7.3). Risk-configured on 'stove' (see its accidents[] entry). No real mesh yet — box stand-in until models/fire.glb is imported.",
-      "meshFit": {
-        "yOffset": 1
-      },
-      "sound": "/sounds/fire.mp3"
+      "sound": "/sounds/fire.mp3",
+      "puffs": [
+        {
+          "at": [
+            0,
+            0.5,
+            0
+          ],
+          "spread": 0.32,
+          "push": [
+            0.08,
+            0.7,
+            0
+          ],
+          "size": [
+            0.35,
+            1
+          ],
+          "seconds": 2.2,
+          "perSecond": 4,
+          "color": "#3a3633",
+          "opacity": 0.6
+        }
+      ]
     },
     {
       "id": "water_puddle",
@@ -1007,7 +1102,30 @@
       "containerSpace": 1,
       "meshFit": {
         "realSize": true
-      }
+      },
+      "puffs": [
+        {
+          "at": [
+            0,
+            0.08,
+            0
+          ],
+          "spread": 0.05,
+          "push": [
+            0,
+            0.13,
+            0
+          ],
+          "size": [
+            0.04,
+            0.16
+          ],
+          "seconds": 2.4,
+          "perSecond": 1.5,
+          "color": "#a8b64a",
+          "opacity": 0.35
+        }
+      ]
     },
     {
       "id": "snack",
@@ -1084,7 +1202,29 @@
       "containerSpace": 2,
       "meshFit": {
         "realSize": true
-      }
+      },
+      "puffs": [
+        {
+          "at": [
+            0,
+            0.05,
+            0
+          ],
+          "spread": 0.05,
+          "push": [
+            0,
+            0.14,
+            0
+          ],
+          "size": [
+            0.05,
+            0.14
+          ],
+          "seconds": 1.8,
+          "perSecond": 3,
+          "opacity": 0.35
+        }
+      ]
     },
     {
       "id": "rotten_food",
@@ -1113,7 +1253,30 @@
       "containerSpace": 1,
       "meshFit": {
         "realSize": true
-      }
+      },
+      "puffs": [
+        {
+          "at": [
+            0,
+            0.06,
+            0
+          ],
+          "spread": 0.05,
+          "push": [
+            0,
+            0.16,
+            0
+          ],
+          "size": [
+            0.05,
+            0.2
+          ],
+          "seconds": 2.6,
+          "perSecond": 2,
+          "color": "#9bbf3b",
+          "opacity": 0.45
+        }
+      ]
     },
     {
       "id": "garbage_bag",
@@ -1139,6 +1302,29 @@
         0,
         0.254,
         0
+      ],
+      "puffs": [
+        {
+          "at": [
+            0,
+            0.4,
+            0
+          ],
+          "spread": 0.08,
+          "push": [
+            0,
+            0.14,
+            0
+          ],
+          "size": [
+            0.08,
+            0.3
+          ],
+          "seconds": 2.8,
+          "perSecond": 1.5,
+          "color": "#9bbf3b",
+          "opacity": 0.35
+        }
       ]
     },
     {
@@ -1213,7 +1399,30 @@
       "meshFit": {
         "realSize": true,
         "scale": 0.93
-      }
+      },
+      "puffs": [
+        {
+          "at": [
+            0,
+            1.3,
+            0.35
+          ],
+          "spread": 0.16,
+          "push": [
+            0,
+            0.16,
+            0.08
+          ],
+          "size": [
+            0.12,
+            0.45
+          ],
+          "seconds": 3,
+          "perSecond": 1.6,
+          "color": "#9bbf3b",
+          "opacity": 0.32
+        }
+      ]
     },
     {
       "id": "kitchen_sink",
@@ -1390,15 +1599,37 @@
         {
           "node": "oven_door",
           "axis": "x",
-          "angleDeg": 82,
-          "openSeconds": 1,
+          "angleDeg": 26,
+          "openSeconds": 0.6,
           "holdSeconds": 2,
           "actions": [
             "cook_a_large_meal"
           ]
         }
       ],
-      "useHeight": 0.93
+      "useHeight": 0.93,
+      "workSpots": [
+        [
+          -0.2,
+          0.85,
+          -0.13
+        ],
+        [
+          0.19,
+          0.85,
+          -0.13
+        ],
+        [
+          -0.2,
+          0.845,
+          0.11
+        ],
+        [
+          0.19,
+          0.845,
+          0.11
+        ]
+      ]
     },
     {
       "id": "oldarmchair",
@@ -1513,7 +1744,28 @@
       "containerSpace": 1,
       "meshFit": {
         "realSize": true
-      }
+      },
+      "puffs": [
+        {
+          "at": [
+            0,
+            0.1,
+            0
+          ],
+          "push": [
+            0,
+            0.12,
+            0
+          ],
+          "size": [
+            0.02,
+            0.07
+          ],
+          "seconds": 1.6,
+          "perSecond": 3,
+          "opacity": 0.4
+        }
+      ]
     },
     {
       "id": "coffee_machine",
@@ -1546,7 +1798,31 @@
       "useHeight": 0.26,
       "meshFit": {
         "realSize": true
-      }
+      },
+      "puffs": [
+        {
+          "at": [
+            0,
+            0.35,
+            0
+          ],
+          "push": [
+            0,
+            0.2,
+            0
+          ],
+          "size": [
+            0.03,
+            0.15
+          ],
+          "seconds": 1.5,
+          "perSecond": 4,
+          "opacity": 0.5,
+          "actions": [
+            "make_coffee"
+          ]
+        }
+      ]
     },
     {
       "id": "book",
@@ -1823,7 +2099,31 @@
       "useHeight": 0.2,
       "meshFit": {
         "realSize": true
-      }
+      },
+      "puffs": [
+        {
+          "at": [
+            0,
+            0.2,
+            0
+          ],
+          "push": [
+            0,
+            0.2,
+            0
+          ],
+          "size": [
+            0.03,
+            0.14
+          ],
+          "seconds": 1.5,
+          "perSecond": 4,
+          "opacity": 0.5,
+          "actions": [
+            "make_tinto"
+          ]
+        }
+      ]
     },
     {
       "id": "desk",
@@ -2349,7 +2649,7 @@
         "toss_boxes"
       ],
       "icon": "icons/kit/boxes.png",
-      "useHeight": 0.75,
+      "useHeight": 0.6,
       "buyable": false,
       "sellable": false,
       "clearedBy": [
@@ -2441,7 +2741,31 @@
       "useHeight": 0.3,
       "meshFit": {
         "realSize": true
-      }
+      },
+      "puffs": [
+        {
+          "at": [
+            -0.17,
+            0.26,
+            0.16
+          ],
+          "push": [
+            0,
+            0.2,
+            0.04
+          ],
+          "size": [
+            0.03,
+            0.17
+          ],
+          "seconds": 1.5,
+          "perSecond": 5,
+          "opacity": 0.5,
+          "actions": [
+            "make_coffee"
+          ]
+        }
+      ]
     },
     {
       "id": "cafe_table",
@@ -2831,7 +3155,29 @@
       "useHeight": 0.95,
       "meshFit": {
         "realSize": true
-      }
+      },
+      "puffs": [
+        {
+          "at": [
+            -0.33,
+            1.12,
+            0
+          ],
+          "spread": 0.12,
+          "push": [
+            0.03,
+            0.3,
+            0
+          ],
+          "size": [
+            0.1,
+            0.42
+          ],
+          "seconds": 2.2,
+          "perSecond": 3,
+          "opacity": 0.4
+        }
+      ]
     },
     {
       "id": "streetlamp",
@@ -2958,10 +3304,36 @@
           ]
         }
       ],
-      "useHeight": 0.85,
+      "useHeight": 0.73,
       "meshFit": {
         "realSize": true
-      }
+      },
+      "puffs": [
+        {
+          "at": [
+            -0.137,
+            0.75,
+            0
+          ],
+          "spread": 0.17,
+          "push": [
+            0.05,
+            0.5,
+            0
+          ],
+          "size": [
+            0.16,
+            0.6
+          ],
+          "seconds": 2.4,
+          "perSecond": 5,
+          "color": "#cfcac4",
+          "opacity": 0.5,
+          "actions": [
+            "grill_chorizo"
+          ]
+        }
+      ]
     },
     {
       "id": "picnic_table",
@@ -3006,7 +3378,20 @@
       },
       "meshFit": {
         "realSize": true
-      }
+      },
+      "useHeight": 0.77,
+      "workSpots": [
+        [
+          -0.4,
+          0.77,
+          -0.2
+        ],
+        [
+          0.4,
+          0.77,
+          0.2
+        ]
+      ]
     },
     {
       "id": "blue_bin",
@@ -4094,7 +4479,32 @@
       "power": {
         "ratePerHour": 0.4
       },
-      "useHeight": 0.78
+      "useHeight": 0.78,
+      "puffs": [
+        {
+          "at": [
+            0,
+            0.6,
+            0.25
+          ],
+          "push": [
+            0,
+            -0.05,
+            0.5
+          ],
+          "size": [
+            0.08,
+            0.4
+          ],
+          "seconds": 1.4,
+          "perSecond": 5,
+          "color": "#dff1ff",
+          "opacity": 0.4,
+          "actions": [
+            "cool_down"
+          ]
+        }
+      ]
     },
     {
       "id": "wall_clock",
@@ -4351,7 +4761,32 @@
         "kitchen"
       ],
       "placeableOnSurface": true,
-      "useHeight": 0.18
+      "useHeight": 0.18,
+      "puffs": [
+        {
+          "at": [
+            0,
+            0.2,
+            0
+          ],
+          "push": [
+            0,
+            0.22,
+            0
+          ],
+          "size": [
+            0.04,
+            0.16
+          ],
+          "seconds": 1.6,
+          "perSecond": 4,
+          "color": "#8a8580",
+          "opacity": 0.45,
+          "actions": [
+            "make_toast"
+          ]
+        }
+      ]
     },
     {
       "id": "succulent",
@@ -4444,6 +4879,310 @@
         -0.12,
         -0.08,
         -0.075
+      ],
+      "meshFit": {
+        "realSize": true
+      }
+    },
+    {
+      "id": "frying_pan",
+      "name": "Frying pan, two arepas, one egg",
+      "category": "transient",
+      "mesh": "models/kit/frying_pan.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.42,
+        0.35
+      ],
+      "interactions": [],
+      "buyable": false,
+      "meshFit": {
+        "realSize": true,
+        "xOffset": 0.068,
+        "zOffset": -0.035
+      },
+      "puffs": [
+        {
+          "at": [
+            0,
+            0.04,
+            0
+          ],
+          "spread": 0.07,
+          "push": [
+            0,
+            0.28,
+            0
+          ],
+          "size": [
+            0.08,
+            0.26
+          ],
+          "seconds": 1.6,
+          "perSecond": 5,
+          "opacity": 0.55
+        }
+      ]
+    },
+    {
+      "id": "stew_pot",
+      "name": "Pot of sancocho",
+      "category": "transient",
+      "mesh": "models/kit/stew_pot.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.33,
+        0.26
+      ],
+      "interactions": [],
+      "buyable": false,
+      "meshFit": {
+        "realSize": true
+      },
+      "useHeight": 0.13,
+      "puffs": [
+        {
+          "at": [
+            0,
+            0.15,
+            0
+          ],
+          "spread": 0.07,
+          "push": [
+            0,
+            0.3,
+            0
+          ],
+          "size": [
+            0.1,
+            0.34
+          ],
+          "seconds": 1.9,
+          "perSecond": 5,
+          "opacity": 0.6
+        }
+      ]
+    },
+    {
+      "id": "wooden_spoon",
+      "name": "Wooden spoon (mamá's, repurposed)",
+      "category": "transient",
+      "mesh": "models/kit/wooden_spoon.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.29,
+        0.05
+      ],
+      "interactions": [],
+      "buyable": false,
+      "carryHandle": [
+        0.023,
+        -0.035,
+        -0.03
+      ],
+      "meshFit": {
+        "realSize": true
+      }
+    },
+    {
+      "id": "kitchen_knife",
+      "name": "The one sharp knife",
+      "category": "transient",
+      "mesh": "models/kit/kitchen_knife.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.04,
+        0.18
+      ],
+      "interactions": [],
+      "buyable": false,
+      "carryHandle": [
+        0.004,
+        -0.034,
+        -0.082
+      ],
+      "meshFit": {
+        "realSize": true
+      }
+    },
+    {
+      "id": "chopping_board",
+      "name": "Chopping board with onions",
+      "category": "transient",
+      "mesh": "models/kit/chopping_board.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.36,
+        0.23
+      ],
+      "interactions": [],
+      "buyable": false,
+      "meshFit": {
+        "realSize": true
+      }
+    },
+    {
+      "id": "dominoes",
+      "name": "Dominoes, both hands",
+      "category": "transient",
+      "mesh": "models/kit/dominoes.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.42,
+        0.27
+      ],
+      "interactions": [],
+      "buyable": false,
+      "meshFit": {
+        "realSize": true,
+        "xOffset": 0.057,
+        "zOffset": 0
+      }
+    },
+    {
+      "id": "rag",
+      "name": "Rag, formerly a t-shirt",
+      "category": "transient",
+      "mesh": "models/kit/rag.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.29,
+        0.05
+      ],
+      "interactions": [],
+      "buyable": false,
+      "carryHandle": [
+        0,
+        -0.001,
+        -0.048
+      ],
+      "meshFit": {
+        "realSize": true
+      }
+    },
+    {
+      "id": "tongs",
+      "name": "Barbecue tongs",
+      "category": "transient",
+      "mesh": "models/kit/tongs.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.21,
+        0.05
+      ],
+      "interactions": [],
+      "buyable": false,
+      "carryHandle": [
+        0.045,
+        -0.017,
+        -0.03
+      ],
+      "meshFit": {
+        "realSize": true
+      }
+    },
+    {
+      "id": "extinguisher",
+      "name": "Fire extinguisher (inspected 1997)",
+      "category": "transient",
+      "mesh": "models/kit/extinguisher.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.4,
+        0.14
+      ],
+      "interactions": [],
+      "buyable": false,
+      "carryHandle": [
+        0.154,
+        0.025,
+        -0.043
+      ],
+      "meshFit": {
+        "realSize": true
+      },
+      "puffs": [
+        {
+          "at": [
+            -0.03,
+            0.27,
+            0.04
+          ],
+          "push": [
+            -0.5,
+            1.5,
+            -0.08
+          ],
+          "size": [
+            0.05,
+            0.6
+          ],
+          "seconds": 0.8,
+          "perSecond": 18,
+          "color": "#f2f6fa",
+          "opacity": 0.8
+        }
+      ]
+    },
+    {
+      "id": "pen",
+      "name": "Pen from a bank that said no",
+      "category": "transient",
+      "mesh": "models/kit/pen.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.07,
+        0.14
+      ],
+      "interactions": [],
+      "buyable": false,
+      "carryHandle": [
+        -0.018,
+        -0.078,
+        0.002
+      ],
+      "meshFit": {
+        "realSize": true
+      }
+    },
+    {
+      "id": "hand_brush",
+      "name": "Hand brush",
+      "category": "transient",
+      "mesh": "models/kit/hand_brush.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.07,
+        0.07
+      ],
+      "interactions": [],
+      "buyable": false,
+      "carryHandle": [
+        0,
+        0.015,
+        -0.06
       ],
       "meshFit": {
         "realSize": true

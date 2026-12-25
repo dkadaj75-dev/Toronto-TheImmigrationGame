@@ -34,6 +34,7 @@ import type { EvalContext } from './quests';
 import { resolveVar } from './quests';
 import { type NavGrid, type Cell, isWalkable, worldToCell, cellCenter } from './nav';
 import { attachMesh } from './world';
+import { boxOf } from './picking';
 
 // ==================================================================== pure risk math
 
@@ -223,6 +224,8 @@ export interface AccidentInstanceRecord {
    *  (burn-timer/spread-delay math); left undefined for every other accident type, and for `ash`
    *  it's just informational (ash has no timer of its own today). */
   bornAt?: number;
+  /** Metres above the floor: flames come out of the top of what burns. */
+  height?: number;
 }
 
 export interface AccidentsSaveState {
@@ -537,6 +540,7 @@ export class AccidentsController {
     const rec = this.registry.spawn({
       accidentId: accidentDef.id, pos: plan.pos, rotDeg: 0,
       footprint: accidentDef.footprint, placement: plan.placement, baseKey, bornAt: now,
+      ...(accidentDef.id === 'fire' && plan.placement === 'on' ? { height: this.topOf(baseObj) } : {}),
     });
     this.buildGroup(rec, accidentDef);
     // ROADMAP_NEXT B2-5: an onUse risk can spawn any accident (fire, water_puddle, ...) — only a
@@ -622,7 +626,7 @@ export class AccidentsController {
     if (!fireDef) return;
     const baseKey = obj.uuid;
     const pos: [number, number] = [obj.position.x, obj.position.z];
-    const rec = this.registry.spawn({ accidentId: 'fire', pos, rotDeg: 0, footprint: fireDef.footprint, placement: 'on', baseKey, bornAt: now });
+    const rec = this.registry.spawn({ accidentId: 'fire', pos, rotDeg: 0, footprint: fireDef.footprint, placement: 'on', baseKey, bornAt: now, height: this.topOf(obj) });
     this.buildGroup(rec, fireDef);
     this.onFireSpawned?.(rec); // ROADMAP_NEXT B2-5: spread fires panic the sim identically to a direct roll
   }
@@ -645,9 +649,15 @@ export class AccidentsController {
     this.buildGroup(rec, ashDef);
   }
 
+  private topOf(obj: THREE.Object3D): number {
+    const def = this.getData().assets.assets.find((a) => a.id === obj.userData?.assetId);
+    const box = boxOf(obj);
+    return Math.min(1, obj.position.y + (def?.useHeight ?? (box.isEmpty() ? 0 : box.max.y * 0.7)));
+  }
+
   private buildGroup(rec: AccidentInstanceRecord, def: AssetDef) {
     const group = makeAccidentStandIn(def);
-    group.position.set(rec.pos[0], 0, rec.pos[1]);
+    group.position.set(rec.pos[0], rec.height ?? 0, rec.pos[1]);
     group.rotation.y = THREE.MathUtils.degToRad(rec.rotDeg);
     group.userData = { assetId: def.id, interactions: def.interactions, accidentKey: rec.key };
     attachMesh(group, def); // §7.5: sprite support (allowSprite defaults true) is "for free" here

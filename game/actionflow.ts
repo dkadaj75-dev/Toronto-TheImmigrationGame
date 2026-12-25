@@ -117,8 +117,7 @@ export function createActionFlow(rt: Runtime, deps: ActionFlowDeps) {
       agent.stopAction(false);
       return;
     }
-    // Deposits pick their object up only after the source phase completes.
-    if (!a.action.containerTransfer || a.action.containerTransfer.mode === 'empty') items.carriedProps.start(a);
+    items.carriedProps.start(a);
     hud.showActivity(a.action.name);
     startTimer(a);
     if (a.action.consumesFood && !items.beginEating(a)) { agent.stopAction(false); return; }

@@ -1144,7 +1144,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     exteriorTransit.update();
     parts.update(sdt, world.children, activeUses(), handsOn);
     accidents.tick(simClockSeconds);
-    world.traverse((object) => { object.userData.spriteUpdate?.(sdt); });
+    for (const root of [world, sim]) root.traverse((object) => { object.userData.spriteUpdate?.(sdt); });
     anim?.update(sdt);
     items.updateHands(sdt); // after the animated bone pose
     if (marker && data.tuning.character) marker.update(sdt, data.tuning.character);

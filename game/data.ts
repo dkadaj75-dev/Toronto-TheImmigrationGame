@@ -184,6 +184,8 @@ export interface ActionDef {
     lockRotationAxes?: { x?: boolean; y?: boolean; z?: boolean };
     dropOnInterrupt?: boolean;
   };
+  /** An asset that lies in front of whoever does this, for as long as it lasts: the pan on the stove, the dominoes on the table (game/setout.ts). */
+  setsOut?: string;
   /** ROADMAP_NEXT item 5: optional completion timer, sim-time seconds (same clock as
    *  needsDecayTickSeconds/activityGainTickSeconds — pause/2x/3x affect it identically, see
    *  game/main.ts's `sdt`). Absent = current behavior (runs until primaryNeed satisfied or
@@ -284,7 +286,29 @@ export interface MovingPart {
   inHands?: boolean;
 }
 
+/** Steam, smoke, spray or smell that leaves an asset (game/puffs.ts). Positions are in the model's own axes, metres. */
+export interface Puffs {
+  at?: [number, number, number];
+  /** They leave from anywhere within this many metres around `at`: a pot, a shower head. */
+  spread?: number;
+  /** Metres per second, default straight up at 0.2. */
+  push?: [number, number, number];
+  /** Across, when a puff leaves and when it is gone; default 0.08 to 0.3. */
+  size?: [number, number];
+  /** How long one lasts, default 2. */
+  seconds?: number;
+  /** Default 4. */
+  perSecond?: number;
+  color?: string;
+  /** 0..1, default 0.3. */
+  opacity?: number;
+  /** Only while somebody does one of these with it, or while it is in one of these states. Absent = always. */
+  actions?: string[];
+  states?: string[];
+}
+
 export interface AssetDef {
+  puffs?: Puffs[];
   /** Sparse: doors, drawers, lids and drums that move in use. */
   movingParts?: MovingPart[];
   id: string; name: string; category: string; mesh: string;
@@ -446,6 +470,8 @@ export interface AssetDef {
   useFacingTarget?: [number, number];
   /** Where hands touch this thing (stove top, sink, keyboard), in metres above its own base. */
   useHeight?: number;
+  /** Places on it for what an action sets out (`ActionDef.setsOut`), model-local [x, y, z]: a stove's burners. Without them it goes on the top, straight ahead of the person. */
+  workSpots?: [number, number, number][];
   /** ROADMAP_NEXT item 6 (fire spreading): sparse, normal assets only. `chancePercent` is rolled
    *  ONCE per (fire instance, this object) pair, `delaySeconds` after the fire's own spawn time,
    *  provided this object is within `tuning.fire.spreadRadius` of it — see game/accidents.ts's

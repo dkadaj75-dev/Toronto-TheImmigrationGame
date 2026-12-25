@@ -21,6 +21,7 @@ import { carriesSpawnedProduct, nearestRequiredAsset, resolvedFollowUpActionId, 
 import { CarriedPropController } from './actionprops';
 import { CarryPose, DEFAULT_CARRY_TUNING } from './carrypose';
 import { contactOf, type Contact } from './gestures';
+import { SetOut } from './setout';
 import { transientContainerSpace } from './containers';
 import { isActionAvailable } from './quests';
 import { isRefusedByMood } from './happiness';
@@ -55,6 +56,7 @@ export function createItemFlow(rt: Runtime, deps: ItemFlowDeps) {
     letGo: (group) => carry.release(group),
     putDown: (key) => settle(key),
   });
+  const setOut = new SetOut(() => rt.world, rt.asset);
   const holdInFront = (group: THREE.Object3D, def: AssetDef | undefined) => carry.hold(group, {
     ...DEFAULT_CARRY_TUNING, ...rt.data.tuning.carry, width: Math.min(...(def?.footprint ?? [0.2, 0.2])),
   });
@@ -433,10 +435,10 @@ export function createItemFlow(rt: Runtime, deps: ItemFlowDeps) {
     }
     return false;
   };
-  /** Where the hands go for this action (gestures.ts): the plate, the thing itself, the sink. */
+  /** Gets out what the action needs, and says where the hands go (gestures.ts): to that, the plate, the thing itself. */
   const contactFor = (a: ActiveAction): Contact => {
     const key = a.action.consumesFood && !a.action.carriedAsset ? food.active?.key : undefined;
-    return contactOf(sim, a, rt.assetOf(a.target), key ? accidents.groupFor(key) : null);
+    return setOut.begin(sim, a, contactOf(sim, a, rt.assetOf(a.target), key ? accidents.groupFor(key) : null), agent.heading);
   };
 
   /** Puts the meal on its table, or in the lap, and starts eating. False = nothing to eat. */
@@ -478,6 +480,7 @@ export function createItemFlow(rt: Runtime, deps: ItemFlowDeps) {
   };
 
   const releaseCarriedProps = (a: ActiveAction, completed: boolean) => {
+    setOut.end(sim);
     // The bag of an "empty the can" action shows the can's load: gone on a cancel, kept for the walk
     // to the door on completion.
     if (a.action.containerTransfer?.mode === 'empty') { if (!completed) carriedProps.stop(a, true); } else carriedProps.stop(a, completed);

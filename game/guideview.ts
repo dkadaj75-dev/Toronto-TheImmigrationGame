@@ -1,6 +1,7 @@
 // guideview.ts — draws the guide: one card, one pulsing button, one bouncing arrow in the room.
 
 import * as THREE from 'three';
+import { boxOf } from './picking';
 import { publicUrl } from './urls';
 import { guideText, type GuideData, type GuideRunner, type GuideStep } from './guide';
 
@@ -164,7 +165,7 @@ export class GuideView {
     if (!target) { this.arrow.userData.target = null; return; }
     if (this.arrow.userData.target !== target) {
       this.arrow.userData.target = target;
-      const box = new THREE.Box3().setFromObject(target);
+      const box = boxOf(target).clone().applyMatrix4(target.matrixWorld);
       this.arrow.userData.top = box.isEmpty() ? 1.2 : box.max.y;
       const centre = box.isEmpty() ? target.position : box.getCenter(new THREE.Vector3());
       this.arrow.position.set(centre.x, 0, centre.z);

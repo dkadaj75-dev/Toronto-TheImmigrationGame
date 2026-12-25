@@ -596,6 +596,11 @@ function renderEditor() {
     carriedCard.insertAdjacentHTML('beforeend', '<div class="hint-line">Turn this off for temporary source props such as bookshelf books: interruption removes/returns the prop instead of leaving it on the floor.</div>');
     carriedCard.appendChild(frow('scale', numInput(() => a.carriedAsset?.scale, (v) => { if (v === undefined) delete a.carriedAsset.scale; else a.carriedAsset.scale = v; }, 'carriedAsset.scale')));
   }
+  if (window.FieldKit) carriedCard.appendChild(window.FieldKit.form(a, [{
+    key: 'setsOut', label: 'also set out in front', type: 'select', blank: '(nothing)',
+    options: () => state.assets.assets.filter((x) => x.category === 'transient').map((x) => [x.id, x.name]),
+    hint: 'Lies in front of whoever does this for as long as it lasts: a pan on the stove, dominoes on the table. The hands work there.',
+  }], { onChange: () => markDirty('interactions.json'), onStructural: () => renderAll() }));
   root.appendChild(carriedCard);
 
   // --- H4/H2 (ROADMAP_HAPPY): sparse per-action happiness coupling — only for actions the

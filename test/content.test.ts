@@ -41,6 +41,11 @@ for (const [name, list] of Object.entries({ assets: assets.assets, actions: acti
   check(name, (list as { id: string }[]).filter(({ id }) => seen.has(id) || !seen.add(id)).map(({ id }) => id));
 }
 
+{
+  const states = tuning.character?.clipMap ?? {};
+  check('every social interaction has a movement', social.interactions.filter((i) => i.animation && !states[i.animation]).map((i) => `${i.id}: ${i.animation}`));
+}
+
 console.log('content.test — effects');
 const effects: [string, EventEffect][] = events.events.flatMap((def) => [
   ...def.effects, ...(def.choices ?? []).flatMap((choice) => [...choice.effects, ...(choice.failEffects ?? [])]),
@@ -144,7 +149,7 @@ check('tuning names a real start', [A.map.has(tuning.game?.activeMap ?? 'condo')
 // and nothing is there for ever: it can be sold, got rid of, or belongs to a public place.
 {
   const objects = assets.assets.filter((def) => def.category !== 'door' && def.category !== 'window');
-  const inHand = new Set(actions.actions.flatMap((action) => action.carriedAsset?.assetId ?? []));
+  const inHand = new Set(actions.actions.flatMap((action) => [action.carriedAsset?.assetId ?? [], action.setsOut ?? []].flat()));
   check('every object can be used', objects.filter((def) => !def.interactions.length && !inHand.has(def.id)).map((def) => def.id));
   const inPublic = new Set(maps.filter((map) => map.lot).flatMap((map) => map.placedObjects.map((object) => object.asset)));
   check('every object can be sold, got rid of, or belongs to a public place', objects.filter((def) => !(def.buyable !== false && def.sellable !== false)

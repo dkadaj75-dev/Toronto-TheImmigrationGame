@@ -120,8 +120,18 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     && same(saved.crowd.doing.slice(1), before.crowd.doing.slice(1)));
   check('map: no page errors', !t.errors.length, t.errors[0]);
   const a = await open('assets'); a.click('[data-asset-id="fridge"]');
-  a.set('asset.movingParts.0.angleDeg', '-60'); a.doc.querySelector('#save').click(); await new Promise((r) => setTimeout(r, 40));
+  a.set('asset.movingParts.0.angleDeg', '-60');
+  a.click('[data-asset-id="stove"]');
+  const spots = data('assets.json').assets.find((asset) => asset.id === 'stove').workSpots;
+  check('assets: the burners are listed', a.find('asset.workSpots')?.value.split('\n').length === spots.length, a.find('asset.workSpots')?.value);
+  a.set('asset.workSpots', '-0.1, 1.02, -0.2\n0.1 1.02\n0.1, 1.02, 0.2');
+  a.click('[data-action="add:asset.puffs"]'); a.set('asset.puffs.0.push.1', '0.5'); a.set('asset.puffs.0.actions', 'cook');
+  a.doc.querySelector('#save').click(); await new Promise((r) => setTimeout(r, 40));
   check('assets: the door angle is saved', a.puts['assets.json']?.assets.find((asset) => asset.id === 'fridge')?.movingParts[0].angleDeg === -60);
+  const stove = a.puts['assets.json']?.assets.find((asset) => asset.id === 'stove');
+  check('assets: burners are saved, half a line is not', same(stove?.workSpots, [[-0.1, 1.02, -0.2], [0.1, 1.02, 0.2]]), JSON.stringify(stove?.workSpots));
+  check('assets: steam is saved', stove?.puffs?.[0].push[1] === 0.5 && same(stove.puffs[0].actions, ['cook']), JSON.stringify(stove?.puffs));
+  check('assets: no page errors', !a.errors.length, a.errors[0]);
 }
 if (failures) { console.error(`${failures} FAILURE(S)`); process.exit(1); }
 console.log('All tool-forms checks passed.');
