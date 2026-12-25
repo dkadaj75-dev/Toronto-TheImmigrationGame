@@ -13,8 +13,10 @@ export interface PickTuning {
   /** margin around small things when something else is right under the pointer */
   mouseMarginPx?: number;
   touchMarginPx?: number;
+  /** that something else must be this many times bigger, or a hit right on it counts */
+  marginTakesFrom?: number;
 }
-export const DEFAULT_PICKING: Required<PickTuning> = { mousePx: 28, touchPx: 46, mouseMarginPx: 5, touchMarginPx: 12 };
+export const DEFAULT_PICKING: Required<PickTuning> = { mousePx: 28, touchPx: 46, mouseMarginPx: 5, touchMarginPx: 12, marginTakesFrom: 4 };
 
 export interface Candidate<T> {
   item: T;
@@ -37,17 +39,20 @@ export function offCentre([left, top, right, bottom]: Candidate<unknown>['rect']
 }
 
 /** The thing meant by a pointer at (x, y), or null for the floor. `wall` = metres to the first wall. Pure. */
-export function choose<T>(all: readonly Candidate<T>[], x: number, y: number, size: { least: number; margin: number }, wall = Infinity): T | null {
+export function choose<T>(all: readonly Candidate<T>[], x: number, y: number, size: { least: number; margin: number; takesFrom?: number }, wall = Infinity): T | null {
   const inSight = all.filter((c) => c.depth < wall + 0.05);
   const nearest = (list: Candidate<T>[], by: (c: Candidate<T>) => number | null) => list.reduce<Candidate<T> | null>((best, c) => (
     by(c) !== null && (!best || by(c)! < by(best)!) ? c : best), null);
   const isSmall = ({ rect }: Candidate<T>) => rect[2] - rect[0] < size.least || rect[3] - rect[1] < size.least;
+  const area = ({ rect }: Candidate<T>) => (rect[2] - rect[0]) * (rect[3] - rect[1]);
 
   const direct = nearest(inSight.filter((c) => !c.flat && (c.shape ?? wall) < wall + 0.05), (c) => c.shape);
   if (direct && isSmall(direct)) return direct.item;
 
-  // Small things ask for more room than they have; not if something hides them from view.
-  const small = inSight.filter((c) => isSmall(c) && c.depth < (direct?.shape ?? Infinity) + 0.3)
+  // Small things ask for more room than they have: from the floor, and from what has plenty (a mug on a
+  // table; not a lamp beside a box). Not if something hides them from view.
+  const spares = (c: Candidate<T>) => !direct || area(direct) > area(c) * (size.takesFrom ?? DEFAULT_PICKING.marginTakesFrom);
+  const small = inSight.filter((c) => isSmall(c) && spares(c) && c.depth < (direct?.shape ?? Infinity) + 0.3)
     .map((c) => ({ c, off: direct ? offCentre(c.rect, x, y, 0, size.margin) : offCentre(c.rect, x, y, size.least, size.margin) }))
     .filter(({ off }) => off <= 1).sort((a, b) => a.off - b.off)[0];
   if (small) return small.c.item;
@@ -100,6 +105,19 @@ export function boxOf(root: THREE.Object3D): THREE.Box3 {
 
 const corner = new THREE.Vector3();
 
+/** The rectangle a box takes up on screen, or null if some of it is behind the camera. */
+export function rectOnScreen(box: THREE.Box3, camera: THREE.Camera, view: { left: number; top: number; width: number; height: number }, toWorld?: THREE.Matrix4): Candidate<unknown>['rect'] | null {
+  const rect: Candidate<unknown>['rect'] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < 8; i++) {
+    corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
+    if (toWorld) corner.applyMatrix4(toWorld);
+    if (corner.project(camera).z > 1) return null;
+    const x = view.left + (corner.x + 1) / 2 * view.width, y = view.top + (1 - corner.y) / 2 * view.height;
+    rect[0] = Math.min(rect[0], x); rect[1] = Math.min(rect[1], y); rect[2] = Math.max(rect[2], x); rect[3] = Math.max(rect[3], y);
+  }
+  return rect;
+}
+
 /** Measures every object for `choose`: its box on screen, and whether the pointer's ray meets it. */
 export function gather(objects: readonly THREE.Object3D[], camera: THREE.Camera, ray: THREE.Raycaster, view: { left: number; top: number; width: number; height: number }): Candidate<THREE.Object3D>[] {
   const eye = ray.ray.origin, found: Candidate<THREE.Object3D>[] = [], local = new THREE.Ray(), hit = new THREE.Vector3(), scale = new THREE.Vector3();
@@ -108,15 +126,8 @@ export function gather(objects: readonly THREE.Object3D[], camera: THREE.Camera,
     if (box.isEmpty()) continue;
     item.updateWorldMatrix(true, false);
     if (scale.setFromMatrixScale(item.matrixWorld).x < 0.01) continue; // folded away with its wall
-    const rect: Candidate<unknown>['rect'] = [Infinity, Infinity, -Infinity, -Infinity];
-    let behind = false;
-    for (let i = 0; i < 8; i++) {
-      corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(item.matrixWorld).project(camera);
-      behind ||= corner.z > 1;
-      const x = view.left + (corner.x + 1) / 2 * view.width, y = view.top + (1 - corner.y) / 2 * view.height;
-      rect[0] = Math.min(rect[0], x); rect[1] = Math.min(rect[1], y); rect[2] = Math.max(rect[2], x); rect[3] = Math.max(rect[3], y);
-    }
-    if (behind) continue;
+    const rect = rectOnScreen(box, camera, view, item.matrixWorld);
+    if (!rect) continue;
     const back = item.matrixWorld.clone().invert();
     const depth = box.clampPoint(corner.copy(eye).applyMatrix4(back), hit).applyMatrix4(item.matrixWorld).distanceTo(eye);
     const through = local.copy(ray.ray).applyMatrix4(back).intersectBox(box, hit)?.applyMatrix4(item.matrixWorld).distanceTo(eye) ?? null;

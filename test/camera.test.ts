@@ -1,6 +1,7 @@
 // camera.test.ts — game/camera.ts pure gesture math + pan-axis rotation (ROADMAP_NEXT item 3).
 // Run: npx tsx test/camera.test.ts
 import { twoTouchAngleDeg, shortestAngleDeltaDeg, TouchCamera } from '../game/camera';
+import * as THREE from 'three';
 import type { TuningData, MapData } from '../game/data';
 
 let failures = 0;
@@ -57,6 +58,25 @@ console.log('camera.test — pan direction stays screen-relative after yaw rotat
   check('pan axis rotates with yaw (not stuck in world space)', approx(Math.abs(angleBetween), 90, 1),
     `delta45=${delta45.x.toFixed(3)},${delta45.z.toFixed(3)} delta90=${delta90.x.toFixed(3)},${delta90.z.toFixed(3)} angle=${angleBetween}`);
   check('pan magnitude unchanged by rotation', approx(delta45.length(), delta90.length(), 1e-4));
+}
+
+console.log('camera.test — gliding to a thing');
+{
+  const tuning = { minZoom: 4, maxZoom: 18, minPitchDeg: 30, maxPitchDeg: 70, panBoundsPadding: 2 } as TuningData['camera'];
+  const map = { bounds: { w: 20, h: 20 }, floors: [], walls: [], doors: [] } as unknown as MapData;
+  const cam = new TouchCamera(16 / 9, tuning, map), inner = cam as any;
+  const onScreen = (point: THREE.Vector3) => { cam.camera.updateMatrixWorld(); const { x, y } = point.clone().project(cam.camera); return [(x + 1) / 2, (1 - y) / 2]; };
+  const settle = () => { for (let i = 0; i < 400; i++) cam.update(1 / 60); };
+  const fridge = new THREE.Vector3(5.5, 0.9, 1.6);
+  cam.glideTo(fridge); settle();
+  check('it ends up in the middle of the screen', onScreen(fridge).every((value) => approx(value, 0.5, 0.01)), onScreen(fridge).join());
+  cam.glideTo(fridge, { x: 0.4, y: 0.7 }); settle();
+  check('or wherever there is room for it', approx(onScreen(fridge)[0], 0.4, 0.01) && approx(onScreen(fridge)[1], 0.7, 0.01), onScreen(fridge).join());
+  cam.glideTo(new THREE.Vector3(500, 0, 500)); settle();
+  check('it stops at the edge of the map instead of pulling for ever', inner.glide === null && approx(inner.target.x, 22, 0.05), `${inner.target.x}`);
+  cam.glideTo(fridge); inner.pointers.set(1, { x: 0, y: 0, button: 0 });
+  const held = inner.target.clone(); settle();
+  check('a finger on the screen takes over', inner.glide === null && held.equals(inner.target));
 }
 
 function THREE_angleXZ(a: { x: number; z: number }, b: { x: number; z: number }): number {

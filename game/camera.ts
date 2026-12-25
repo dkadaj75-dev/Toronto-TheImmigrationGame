@@ -120,13 +120,19 @@ export class TouchCamera {
     return twoTouchAngleDeg(a.x, a.y, b.x, b.y);
   }
 
-  /** Moves the view to look at a spot; any gesture of the player takes over at once. */
-  glideTo(x: number, z: number) { this.glide = { x, z }; }
-
-  /** True when the spot is comfortably on screen, clear of the HUD along the edges. */
-  sees(point: THREE.Vector3): boolean {
-    const { x, y } = point.clone().project(this.camera);
-    return Math.abs(x) < 0.8 && y > -0.6 && y < 0.55;
+  /** Moves the view until `point` shows at `at` (fractions of the screen from its top left corner); any
+   *  gesture of the player takes over at once. */
+  glideTo(point: THREE.Vector3, at = { x: 0.5, y: 0.5 }) {
+    // Moving the camera sideways moves everything of one height alike, so aim with what is there now.
+    this.camera.updateMatrixWorld();
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(at.x * 2 - 1, 1 - at.y * 2), this.camera);
+    const now = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -point.y), new THREE.Vector3()) ?? this.target;
+    const { minX, maxX, minZ, maxZ } = this.bounds;
+    this.glide = {
+      x: THREE.MathUtils.clamp(this.target.x + point.x - now.x, minX, maxX),
+      z: THREE.MathUtils.clamp(this.target.z + point.z - now.z, minZ, maxZ),
+    };
   }
 
   update(dt: number) {

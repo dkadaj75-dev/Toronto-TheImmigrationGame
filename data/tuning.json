@@ -151,7 +151,8 @@
       "touchPx": 46,
       "mouseMarginPx": 5,
       "touchMarginPx": 12,
-      "_source": "PROJECT_CONTEXT 7.88. How forgiving clicks are, in screen pixels. mousePx / touchPx = the smallest click area anything has, with a mouse and with a finger. *MarginPx = how far around a small thing still counts when something bigger is right under the pointer."
+      "marginTakesFrom": 4,
+      "_source": "PROJECT_CONTEXT 7.88. How forgiving clicks are, in screen pixels. mousePx / touchPx = the smallest click area anything has, with a mouse and with a finger. *MarginPx = how far around a small thing still counts when something bigger is right under the pointer. marginTakesFrom = how many times bigger that something must be; less than that, and a hit right on it counts."
     }
   },
   "fire": {

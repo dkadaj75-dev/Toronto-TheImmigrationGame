@@ -42,7 +42,7 @@ export class TapInput {
       // right (and other non-left) buttons drive camera rotation (camera.ts), never a tap
       if (e.button !== 0) return;
       // only track the first pointer — a second finger means pinch, never tap
-      if (this.down === null) this.down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+      if (this.down === null) this.down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
       else this.down = { id: -1, x: 0, y: 0, t: 0 }; // poisoned: multi-touch
     });
     el.addEventListener('pointerup', (e) => {
@@ -50,11 +50,15 @@ export class TapInput {
       this.down = null;
       if (!d || d.id !== e.pointerId) return;
       const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
-      const held = performance.now() - d.t;
+      const held = e.timeStamp - d.t; // the finger's own time: a slow frame in between must not turn a tap into a drag
       if (moved > TAP_SLOP_PX || held > TAP_MAX_MS) return; // it was a camera drag
       this.onTap({ ...this.resolveAt(e.clientX, e.clientY, e.pointerType === 'touch'), screen: { x: e.clientX, y: e.clientY } });
     });
     el.addEventListener('pointercancel', () => { this.down = null; });
+    // After a finger lifts, browsers replay the tap as a mouse click on whatever is there by then. That
+    // would be the button of the menu this very tap has opened: it closed again at once, and something
+    // had been picked. Nobody listens for clicks on the canvas, so the replay is called off.
+    el.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     el.addEventListener('pointermove', (e) => {
       // Dragging is the camera's business, and a finger does not hover. Once per frame is plenty.
       if (this.down || !this.onHover || e.pointerType === 'touch' || this.hoverQueued) return;
@@ -88,7 +92,9 @@ export class TapInput {
     const nearest = found.filter(({ shape }) => shape !== null && shape < (wall ?? Infinity) + 0.05).sort((a, b) => a.shape! - b.shape!)[0];
     const ground = new THREE.Vector3();
     return {
-      object: choose(found, clientX, clientY, touch ? { least: size.touchPx, margin: size.touchMarginPx } : { least: size.mousePx, margin: size.mouseMarginPx }, wall),
+      object: choose(found, clientX, clientY, {
+        least: touch ? size.touchPx : size.mousePx, margin: touch ? size.touchMarginPx : size.mouseMarginPx, takesFrom: size.marginTakesFrom,
+      }, wall),
       surface: nearest?.item ?? null,
       ground: this.raycaster.ray.intersectPlane(this.groundPlane, ground) ? ground : null,
     };

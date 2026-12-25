@@ -78,6 +78,16 @@ console.log('actionmenu.test — on screen');
   menu.querySelectorAll('button')[0].click();
   menu.querySelectorAll('button')[1].click();
   check('picking inside a group works and closes the menu', picked === 'c' && !menu.classList.contains('open'), picked);
+
+  // While the player reads the menu, she may well sit down by herself.
+  const chip = document.getElementById('activity-chip')!;
+  hud.showActivity('Read');
+  hud.showActionMenu({ name: 'Stinky Fridge' }, [act('eat')], (action) => { picked = action.id; });
+  check('the Stop chip waits behind an open menu', chip.classList.contains('open') && chip.classList.contains('behind-menu'));
+  hud.showActivity('Sit');
+  check('what she starts by herself does not close it', menu.classList.contains('open') && labels().join() === 'eat,Cancel', labels().join());
+  menu.querySelectorAll('button')[1].click();
+  check('and the chip is back when it closes', !menu.classList.contains('open') && !chip.classList.contains('behind-menu') && chip.textContent!.startsWith('Sit'));
 }
 
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }

@@ -1,16 +1,17 @@
 // guideview.ts — draws the guide: one card, one pulsing button, one bouncing arrow in the room.
 
 import * as THREE from 'three';
-import { boxOf } from './picking';
+import { boxOf, rectOnScreen } from './picking';
 import { publicUrl } from './urls';
-import { guideText, isTouchDevice, type GuideData, type GuideRunner, type GuideStep } from './guide';
+import { clearSpot, guideText, isTouchDevice, type GuideData, type GuideRunner, type GuideStep } from './guide';
 
 const PRAISE_MS = 2600;
 const ARROW_LIFT = 0.28;
+const ARROW_ROOM = 0.95; // metres the arrow needs above the thing
 
 const CSS = `
 #guide-card { position: absolute; left: 50%; top: calc(54px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 12;
-  width: min(400px, calc(100vw - 24px)); box-sizing: border-box; padding: 12px 14px 12px 16px; border-radius: 16px; pointer-events: auto;
+  width: min(400px, calc(100vw - 24px)); box-sizing: border-box; padding: 12px 14px 12px 16px; border-radius: 16px; pointer-events: none;
   background: var(--theme-toast-bg, rgba(20,26,40,.94)); color: var(--theme-toast-fg, #eaf0fb); box-shadow: 0 8px 28px rgba(0,0,0,.45); border-left: 4px solid #ffd23f; }
 #guide-card[hidden] { display: none; }
 #guide-card.enter { animation: guide-in .35s ease-out; }
@@ -21,13 +22,13 @@ const CSS = `
 #guide-card strong { flex: 1; font-size: 16px; }
 #guide-card .guide-count { font-size: 11px; color: #93a3c0; }
 #guide-card p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: #c9d5ec; }
-#guide-card button { border: 0; background: none; color: #93a3c0; font: inherit; font-size: 11px; padding: 6px 0 0; cursor: pointer; text-decoration: underline; }
+#guide-card button { border: 0; background: none; color: #93a3c0; font: inherit; font-size: 11px; padding: 6px 0 0; cursor: pointer; text-decoration: underline; pointer-events: auto; }
 .guide-hidden { display: none !important; }
 .guide-reveal { animation: guide-reveal .6s ease-out; }
 @keyframes guide-reveal { from { opacity: 0; filter: brightness(2.2); } }
 .guide-pulse { animation: guide-pulse 1.3s ease-out infinite; }
 @keyframes guide-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,210,63,.85); } 100% { box-shadow: 0 0 0 20px rgba(255,210,63,0); } }
-#guide-welcome { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(8,11,18,.62); pointer-events: auto; padding: 16px; }
+#guide-welcome { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; overflow-y: auto; background: rgba(8,11,18,.62); pointer-events: auto; padding: 16px; }
 #guide-welcome > div { width: min(420px, 100%); box-sizing: border-box; padding: 26px 24px 20px; border-radius: 22px; text-align: center;
   background: var(--theme-notification-modal-bg, rgba(20,26,40,.97)); color: #eaf0fb; box-shadow: 0 18px 60px rgba(0,0,0,.6); }
 #guide-welcome img { width: 84px; height: 84px; object-fit: contain; }
@@ -35,7 +36,21 @@ const CSS = `
 #guide-welcome p { white-space: pre-line; margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: #c9d5ec; }
 #guide-welcome button { display: block; width: 100%; border: 0; border-radius: 999px; padding: 13px; font: inherit; font-size: 15px; cursor: pointer;
   background: #ffd23f; color: #221a05; font-weight: 700; }
-#guide-welcome button + button { background: none; color: #93a3c0; font-size: 13px; font-weight: 400; margin-top: 6px; padding: 9px; }`;
+#guide-welcome button + button { background: none; color: #93a3c0; font-size: 13px; font-weight: 400; margin-top: 6px; padding: 9px; }
+@media (max-width: 559px) { /* an upright phone: with a panel open at the top, the card makes room at the bottom */
+  body:has(.theme-accordion:not(.collapsed)) #guide-card { top: auto; bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-height: 480px) and (min-width: 560px) { /* a phone held sideways: no height to give away, and the needs panel to the left */
+  #guide-card { --half: min(190px, 24vw); left: max(50%, calc(218px + env(safe-area-inset-left, 0px) + var(--half))); width: calc(2 * var(--half)); padding: 8px 12px 9px 13px; }
+  #guide-card strong { font-size: 14px; }
+  #guide-card p { font-size: 12px; line-height: 1.3; margin-top: 2px; }
+  #guide-card .guide-count { margin-right: 74px; }
+  #guide-card button { position: absolute; top: 4px; right: 12px; }
+  #guide-welcome > div { width: min(560px, 100%); padding: 14px 24px 10px; }
+  #guide-welcome img { width: 48px; height: 48px; }
+  #guide-welcome h2 { margin: 2px 0 6px; font-size: 20px; }
+  #guide-welcome p { margin-bottom: 10px; line-height: 1.35; }
+}`;
 
 export interface GuideViewDeps {
   hud: HTMLElement;
@@ -44,9 +59,7 @@ export interface GuideViewDeps {
   find(assetIds: readonly string[]): THREE.Object3D[];
   near(): THREE.Vector3;
   scene: THREE.Object3D;
-  camera: THREE.Camera;
-  /** Brings a spot into view if it is not there already. */
-  show(point: THREE.Vector3): void;
+  cam: { camera: THREE.Camera; glideTo(point: THREE.Vector3, at?: { x: number; y: number }): void };
   /** True while something else owns the screen (phone, shift, buy mode…). */
   isBusy(): boolean;
   onSkip(): void;
@@ -59,6 +72,8 @@ export class GuideView {
   private praiseUntil = 0;
   private time = 0;
   private offset = '';
+  /** The step whose thing has been brought into view: once per step, the view is the player's. */
+  private broughtIntoView = '';
   private readonly touch = isTouchDevice();
 
   constructor(private deps: GuideViewDeps) {
@@ -71,6 +86,7 @@ export class GuideView {
     deps.hud.appendChild(this.card);
     this.arrow.visible = false;
     deps.scene.add(this.arrow);
+    window.addEventListener('resize', () => { this.broughtIntoView = ''; this.arrow.userData.target = null; }); // a phone was turned
   }
 
   welcome(data: GuideData, onStart: () => void, onSkip: () => void): void {
@@ -170,12 +186,25 @@ export class GuideView {
       this.arrow.userData.top = box.isEmpty() ? 1.2 : box.max.y;
       const centre = box.isEmpty() ? target.position : box.getCenter(new THREE.Vector3());
       this.arrow.position.set(centre.x, 0, centre.z);
-      this.deps.show(new THREE.Vector3(centre.x, (this.arrow.userData.top as number) / 2, centre.z));
+      if (step && this.broughtIntoView !== step.id && !box.isEmpty()) { this.broughtIntoView = step.id; this.bringIntoView(box); }
     }
     this.arrow.position.y = (this.arrow.userData.top as number) + ARROW_LIFT + Math.abs(Math.sin(this.time * 3.2)) * 0.18;
     // Swaying, but always with its face to the player: seen from the side it is only a yellow stick.
-    const { x, z } = this.deps.camera.getWorldDirection(new THREE.Vector3());
+    const { x, z } = this.deps.cam.camera.getWorldDirection(new THREE.Vector3());
     this.arrow.rotation.y = Math.atan2(-x, -z) + Math.sin(this.time * 2) * 0.6;
+  }
+
+  /** "Click the fridge" helps nobody while a panel, this card above all, lies over the fridge. */
+  private bringIntoView(thing: THREE.Box3): void {
+    const { cam, hud } = this.deps, view = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    const box = thing.clone();
+    box.max.y += ARROW_ROOM;
+    const point = box.getCenter(new THREE.Vector3()), rect = rectOnScreen(box, cam.camera, view);
+    const panels = Array.from(hud.children, (node) => node.getBoundingClientRect())
+      .filter(({ width, height }) => width * height > 0 && width * height < view.width * view.height * 0.6) // not the layers that span the screen
+      .map(({ left, top, right, bottom }) => [left, top, right, bottom] as const);
+    const at = rect ? clearSpot(rect, panels, view) : { x: view.width / 2, y: view.height / 2 };
+    if (at) cam.glideTo(point, { x: at.x / view.width, y: at.y / view.height });
   }
 }
 

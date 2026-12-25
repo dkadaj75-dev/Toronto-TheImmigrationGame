@@ -1,7 +1,7 @@
 // The guided opening (PROJECT_CONTEXT.md §7.85): step order, reveal rules, quiet notifications, saves,
 // and that the shipped steps can actually be done in the starting home.
 import { readFileSync } from 'node:fs';
-import { GuideRunner, guideText, type GuideData } from '../game/guide';
+import { clearSpot, GuideRunner, guideText, type GuideData, type ScreenRect } from '../game/guide';
 import type { EvalContext } from '../game/quests';
 import type { AssetsData, InteractionsData, MapData, NotificationsData, TuningData } from '../game/data';
 
@@ -43,6 +43,22 @@ const fixture: GuideData = {
   check('skipping shows everything at once', guide.phase === 'over' && !guide.hiddenUi().length);
   check('no guide file, no guide', new GuideRunner(() => undefined).phase === 'over');
   check('the text follows the device', guideText('{Tap} or {tap}, {zoom}', true) === 'Tap or tap, pinch' && guideText('{Tap} or {tap}, {zoom}', false) === 'Click or click, scroll');
+}
+
+// ---- the thing a step talks about must not lie under the card that talks about it
+{
+  const phone = { width: 667, height: 375 }, card: ScreenRect = [172, 54, 496, 124], needs: ScreenRect = [5, 5, 211, 204], clock: ScreenRect = [240, 330, 427, 370];
+  const covered = (thing: ScreenRect, at: { x: number; y: number }, panels: ScreenRect[]) => {
+    const w = (thing[2] - thing[0]) / 2, h = (thing[3] - thing[1]) / 2;
+    return panels.some((p) => at.x + w > p[0] && at.x - w < p[2] && at.y + h > p[1] && at.y - h < p[3]) || at.x < w || at.y < h || at.x + w > phone.width || at.y + h > phone.height;
+  };
+  const fridge: ScreenRect = [440, 80, 500, 190], panels = [card, needs, clock];
+  const at = clearSpot(fridge, panels, phone);
+  check('a covered fridge gets a free place', !!at && !covered(fridge, at, panels));
+  check('a thing in plain sight stays where it is', clearSpot([520, 150, 580, 260], panels, phone) === null);
+  check('one that is off screen comes in', !covered(fridge, clearSpot([900, 100, 960, 210], panels, phone)!, panels));
+  const huge = clearSpot([0, 0, 640, 360], panels, phone);
+  check('something bigger than the free room still gets the best there is', !!huge && huge.x >= 0 && huge.x <= phone.width);
 }
 
 // ---- the shipped opening

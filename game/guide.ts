@@ -92,6 +92,31 @@ export class GuideRunner {
   }
 }
 
+/** left, top, right, bottom in screen pixels */
+export type ScreenRect = readonly [number, number, number, number];
+
+/** Where the middle of a thing has to be on screen for no panel to lie over it, or null if it is fine
+ *  where it is. The free place nearest to the middle of the screen wins; if there is none, the one where
+ *  the least of it is covered. */
+export function clearSpot(thing: ScreenRect, panels: readonly ScreenRect[], view: { width: number; height: number }, margin = 14): { x: number; y: number } | null {
+  const width = thing[2] - thing[0], height = thing[3] - thing[1];
+  const hiddenAt = (x: number, y: number) => {
+    const [left, top, right, bottom] = [x - width / 2 - margin, y - height / 2 - margin, x + width / 2 + margin, y + height / 2 + margin];
+    const under = panels.reduce((sum, panel) => sum + Math.max(0, Math.min(right, panel[2]) - Math.max(left, panel[0])) * Math.max(0, Math.min(bottom, panel[3]) - Math.max(top, panel[1])), 0);
+    const inside = Math.max(0, Math.min(right, view.width) - Math.max(left, 0)) * Math.max(0, Math.min(bottom, view.height) - Math.max(top, 0));
+    return Math.round(under + (right - left) * (bottom - top) - inside);
+  };
+  if (!hiddenAt((thing[0] + thing[2]) / 2, (thing[1] + thing[3]) / 2)) return null;
+  const STEPS = 24, middle = { x: view.width / 2, y: view.height / 2 };
+  let best = { ...middle, hidden: Infinity, off: 0 };
+  for (let i = 0; i <= STEPS; i++) for (let j = 0; j <= STEPS; j++) {
+    const x = view.width * i / STEPS, y = view.height * j / STEPS;
+    const hidden = hiddenAt(x, y), off = Math.hypot(x - middle.x, y - middle.y);
+    if (hidden < best.hidden || (hidden === best.hidden && off < best.off)) best = { x, y, hidden, off };
+  }
+  return { x: best.x, y: best.y };
+}
+
 /** Fingers rather than a mouse? */
 export const isTouchDevice = (): boolean => globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
 

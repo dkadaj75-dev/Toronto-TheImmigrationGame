@@ -689,7 +689,7 @@ export class Hud implements PhoneHost {
 
   private drawActionMenu(name: string, detail: string | undefined, entries: ActionMenuEntry[], onPick: (a: ActionDef) => void, options: ActionMenuOptions, back?: () => void) {
     const { funds = Infinity, currencyName = '$', screen, disabledReason } = options;
-    this.hideActivity();
+    this.chip.classList.add('behind-menu');
     const heading = textEl('am-title', name);
     if (detail) heading.append(textEl('am-detail', detail));
     this.menu.replaceChildren(heading);
@@ -777,13 +777,14 @@ export class Hud implements PhoneHost {
   hideActionMenu() {
     if (this.menu.classList.contains('open')) {
       this.menu.classList.remove('open');
+      this.chip.classList.remove('behind-menu');
       this.onMenuHidden?.();
     }
   }
 
-  /** Chip shown while an action runs ("Watching TV · Stop"). */
+  /** Chip shown while an action runs ("Watching TV · Stop"). An open menu stays open: she may well start
+   *  something by herself while the player is still reading it. The chip waits behind it. */
   showActivity(label: string) {
-    this.hideActionMenu();
     this.chipLabel.textContent = label;
     this.chip.classList.add('open');
   }

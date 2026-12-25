@@ -82,6 +82,7 @@ export const HUD_CSS = `
   background: rgba(20,26,40,.92); border-radius: 999px; padding: 8px 14px; color: #dfe6f2;
   font-size: 13px; display: none; align-items: center; gap: 10px; pointer-events: auto; }
 #activity-chip.open { display: flex; }
+#activity-chip.behind-menu { visibility: hidden; }
 #activity-chip button { border: 0; background: rgba(220,90,90,.35); color: #fbdada; border-radius: var(--theme-button-radius, 999px);
   padding: 4px 10px; font-size: 12px; cursor: pointer; touch-action: manipulation; }
 

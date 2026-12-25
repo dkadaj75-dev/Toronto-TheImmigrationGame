@@ -553,10 +553,9 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   };
   const guideView = new GuideView({
     hud: document.getElementById('hud')!,
-    guide, scene, camera: cam.camera,
+    guide, scene, cam,
     find: (assetIds) => [...world.children, ...doors.group.children].filter((object) => assetIds.includes(rt.assetOf(object)?.id ?? '')),
     near: () => sim.position,
-    show: (point) => { if (!cam.sees(point)) cam.glideTo(point.x, point.z); },
     isBusy: () => pauses.isPaused() || away.isAway() || ended || boot.active || mapSwitching,
     onSkip: () => { guide.skip(); guideMoved(); },
   });

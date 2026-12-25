@@ -14,6 +14,12 @@ const thing = (item: string, rect: Candidate<string>['rect'], depth: number, mor
   check('on the table, next to the mug: the mug', choose([table, mug], 114, 60, mouse) === 'mug');
   check('on the table, far from the mug: the table', choose([table, mug], 40, 60, mouse) === 'table');
   check('a finger needs less care than a mouse', choose([table, mug], 120, 66, finger) === 'mug' && choose([table, mug], 120, 66, mouse) === 'table');
+  // The tour's moving boxes on a phone held sideways, 47 px wide, a floor lamp beside them.
+  const boxes = thing('boxes', [100, 100, 147, 150], 10, { box: 10, shape: 10.2 }), lamp = thing('lamp', [142, 90, 166, 150], 10);
+  check('right on the boxes is the boxes, whatever stands beside them', choose([boxes, lamp], 138, 125, finger) === 'boxes');
+  check('off the boxes and near the lamp is the lamp', choose([{ ...boxes, box: null, shape: null }, lamp], 138, 125, finger) === 'lamp');
+  const stool = thing('stool', [0, 0, 50, 50], 10, { box: 10, shape: 10 }), vase = thing('vase', [50, 20, 66, 50], 10);
+  check('how much bigger a thing must be to give way can be set', choose([stool, vase], 45, 35, finger) === 'vase' && choose([stool, vase], 45, 35, { ...finger, takesFrom: 6 }) === 'stool');
   check('a mug behind the sofa stays hidden', choose([thing('sofa', [0, 0, 200, 120], 6, { box: 6, shape: 6.4 }), { ...mug, depth: 8 }], 105, 56, mouse) === 'sofa');
   check('a mug behind a wall stays hidden', choose([mug], 105, 56, mouse, 5) === null);
 }
