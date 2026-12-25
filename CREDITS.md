@@ -16,7 +16,7 @@ moving parts, repainted, or combined with parts of our own.
 
 armchair, armchair_leather, bar_cart, beanbag, bed, bed_metal, corkboard, deer_head, desk, dresser, futon, gaming_chair,
 heater, kitchen_cart, mirror, nightstand, pineapple_neon, portable_ac, recliner, rug, sofa, sofa_leather, stool,
-study_desk, tripod_lamp, wall_clock, wall_lamp, wardrobe; parts of bench_press, stereo and weight_rack. The exact product number of each is in `scripts/models/scans.mjs`.
+study_desk, tripod_lamp, tv_stand, wall_clock, wall_lamp, wardrobe; parts of bench_press, stereo and weight_rack. The exact product number of each is in `scripts/models/scans.mjs`.
 
 ### Google Scanned Objects — CC BY-SA 4.0
 

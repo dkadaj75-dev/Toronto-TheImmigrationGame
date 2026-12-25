@@ -63,6 +63,58 @@ export function nearestFreeSurfaceSocket(
   return best;
 }
 
+/** How far from the middle of a spot something may stand and still be standing on it. */
+export const RESTING_REACH = 0.2;
+
+export interface StandingThing {
+  key: string;
+  asset: string;
+  pos: [number, number];
+  rotDeg: number;
+  /** What it stands on, when that is not the floor. */
+  surface?: SurfaceSocketRef & { y: number };
+}
+
+/** Works out what stands on what, and returns the same list. A bought thing remembers its spot for as
+ *  long as the table is there; anything else that fits on a table and was put right on one stands on
+ *  it too, so a map only has to say where the coffee machine is. The rest stands on the floor. */
+export function whatStandsWhere<T extends StandingThing>(
+  things: T[],
+  byId: ReadonlyMap<string, { surfaceSockets?: readonly SurfaceSocketDef[]; placeableOnSurface?: boolean }>,
+): T[] {
+  const hosts = things.flatMap((thing): SurfaceHost[] => {
+    const sockets = byId.get(thing.asset)?.surfaceSockets;
+    return sockets?.length ? [{ key: thing.key, pos: thing.pos, rotDeg: thing.rotDeg, sockets }] : [];
+  });
+  const taken = new Set<string>();
+  for (const thing of things) {
+    const { surface } = thing;
+    if (!surface) continue;
+    const socket = hosts.find((host) => host.key === surface.hostKey)?.sockets[surface.index];
+    thing.surface = socket && { hostKey: surface.hostKey, index: surface.index, y: socket.y };
+    if (socket) taken.add(`${surface.hostKey}/${surface.index}`);
+  }
+  for (const thing of things) {
+    if (thing.surface || !byId.get(thing.asset)?.placeableOnSurface) continue;
+    const spot = nearestFreeSurfaceSocket(hosts.filter((host) => host.key !== thing.key), thing.pos, RESTING_REACH, (key, index) => taken.has(`${key}/${index}`));
+    if (!spot) continue;
+    taken.add(`${spot.hostKey}/${spot.index}`);
+    thing.surface = { hostKey: spot.hostKey, index: spot.index, y: spot.pos[1] };
+  }
+  return things;
+}
+
+/** Where something ends up when the table under it is moved or turned. */
+export function carriedAlong(
+  thing: Pick<StandingThing, 'pos' | 'rotDeg'>,
+  from: Pick<SurfaceHost, 'pos' | 'rotDeg'>,
+  to: Pick<SurfaceHost, 'pos' | 'rotDeg'>,
+): { pos: [number, number]; rotDeg: number } {
+  const turn = to.rotDeg - from.rotDeg;
+  const { pos } = surfaceSocketWorld({ pos: to.pos, rotDeg: turn }, { offset: [thing.pos[0] - from.pos[0], thing.pos[1] - from.pos[1]], y: 0 });
+  return { pos: [pos[0], pos[2]], rotDeg: ((thing.rotDeg + turn) % 360 + 360) % 360 };
+}
+
 /** Resolve an item's existing socket only when that exact item still owns it. This lets an
  * interrupted table action keep the plate where it already is instead of releasing the claim and
  * selecting the table's other socket from the sim's current position. */

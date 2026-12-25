@@ -282,6 +282,8 @@ export function createCrowd(rt: Runtime, deps: CrowdDeps) {
 
   return {
     controllers: () => members.map((member) => member.controller),
+    /** Everybody's body has arrived from the server. */
+    loaded: () => members.every((member) => member.controller.isLoaded),
     clear,
     /** After every map switch: a public place is already lived-in when the player walks in. */
     fill(alsoTaken: readonly (string | null)[]): void {

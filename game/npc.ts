@@ -305,6 +305,8 @@ export class NpcVisitorController {
   get state(): Readonly<VisitSaveState> { return this.lifecycle.state; }
   get visitorObject(): THREE.Group | null { return this.live?.root ?? null; }
   get visitorAgent(): SimAgent | null { return this.live?.agent ?? null; }
+  /** False while their body is still being fetched. */
+  get isLoaded(): boolean { return !!this.live || this.preload.status !== 'pending'; }
   /** Inside, and not busy with the player. */
   get isFree(): boolean { return !!this.live && this.lifecycle.state.phase === 'visiting' && !this.live.autonomyPaused; }
 

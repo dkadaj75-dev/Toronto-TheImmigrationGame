@@ -607,7 +607,8 @@
           0.03
         ]
       },
-      "useHeight": 1
+      "useHeight": 0.45,
+      "placeableOnSurface": true
     },
     {
       "id": "bookshelf",
@@ -4221,6 +4222,74 @@
       "combustibility": {
         "chancePercent": 15,
         "delaySeconds": 18
+      }
+    },
+    {
+      "id": "tv_stand",
+      "name": "TV stand, three screws left over",
+      "category": "surfaces",
+      "mesh": "models/kit/tv_stand.glb",
+      "buyPrice": 140,
+      "sellPrice": 98,
+      "environmentScore": 2,
+      "footprint": [
+        1.48,
+        0.45
+      ],
+      "interactions": [
+        "untangle_cables"
+      ],
+      "icon": "icons/kit/tv_stand.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "useHeight": 0.4,
+      "surfaceSockets": [
+        {
+          "offset": [
+            0,
+            0
+          ],
+          "y": 0.51
+        }
+      ],
+      "combustibility": {
+        "chancePercent": 20,
+        "delaySeconds": 15
+      }
+    },
+    {
+      "id": "milk_crates",
+      "name": "Two milk crates and a board",
+      "category": "surfaces",
+      "mesh": "models/kit/milk_crates.glb",
+      "buyPrice": 8,
+      "sellPrice": 2,
+      "environmentScore": -1,
+      "footprint": [
+        1.37,
+        0.4
+      ],
+      "interactions": [
+        "untangle_cables"
+      ],
+      "icon": "icons/kit/milk_crates.png",
+      "meshFit": {
+        "realSize": true
+      },
+      "useHeight": 0.25,
+      "surfaceSockets": [
+        {
+          "offset": [
+            0,
+            0
+          ],
+          "y": 0.303
+        }
+      ],
+      "combustibility": {
+        "chancePercent": 10,
+        "delaySeconds": 15
       }
     },
     {

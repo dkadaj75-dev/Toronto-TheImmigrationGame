@@ -564,8 +564,8 @@
     {
       "asset": "coffee_machine",
       "pos": [
-        5.9,
-        3.325
+        5.7,
+        3.075
       ],
       "rotDeg": 180
     },
@@ -636,8 +636,8 @@
     {
       "asset": "canvas",
       "pos": [
-        11.0,
-        3.58
+        10.1,
+        0.595
       ],
       "rotDeg": 0
     },
@@ -726,6 +726,22 @@
       "pos": [
         13.7,
         8.3
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "counter",
+      "pos": [
+        5.7,
+        3.075
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "tv_stand",
+      "pos": [
+        9.0,
+        4.0
       ],
       "rotDeg": 0
     }

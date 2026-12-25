@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import type { InteractionsData, AssetsData, Condition, EventEffect, EventsData, JobsData, MapData, NotificationsData, QuestsData, SimStateData, StatsData, TuningData, VisasData } from '../game/data';
 import { isNpcAvailable, type NpcsData } from '../game/npc';
 import { bakeNavGrid, isWalkable, reachableFrom, wallBetween, worldToCell } from '../game/nav';
-import { standSpotsFor } from '../game/facing';
+import { facingVector, standSpotsFor } from '../game/facing';
+import { whatStandsWhere, type StandingThing } from '../game/surfaces';
 import type { SocialData } from '../game/social';
 import { ENGINE_ENDINGS, type ProgressData } from '../game/progress';
 import { LIFE_COUNTERS } from '../game/lifestats';
@@ -183,6 +184,31 @@ check('tuning names a real start', [A.map.has(tuning.game?.activeMap ?? 'condo')
   check('no place is deserted while it is open', quiet);
   const pictures = [...social.chat?.topics ?? [], ...social.interactions.flatMap((interaction) => interaction.topics ?? [])];
   check('speech bubbles have pictures', pictures.length && pictures.every((path) => present.has(path)) ? [] : pictures.filter((path) => !present.has(path)));
+}
+
+// Pictures, lamps and flags hang on a wall, not in the air in front of one.
+{
+  const defs = new Map(assets.assets.map((def) => [def.id, def]));
+  check('what hangs, hangs on a wall', maps.flatMap((map) => map.placedObjects.filter((object) => {
+    const def = defs.get(object.asset);
+    if (!def?.wallMounted) return false;
+    const [dx, dz] = facingVector(object.rotDeg ?? 0), back = def.footprint[1] / 2 + 0.1;
+    const x = object.pos[0] - dx * back, z = object.pos[1] - dz * back;
+    return !map.walls.some(({ from, to }) => {
+      const wx = to[0] - from[0], wz = to[1] - from[1];
+      const t = Math.min(1, Math.max(0, ((x - from[0]) * wx + (z - from[1]) * wz) / (wx * wx + wz * wz || 1)));
+      return Math.hypot(x - from[0] - t * wx, z - from[1] - t * wz) < 0.12;
+    });
+  }).map((object) => `${map.id}: ${object.asset} at ${object.pos.join(',')}`)));
+}
+
+// Kitchen machines and TVs stand on something, never on the bare floor.
+{
+  const defs = new Map(assets.assets.map((def) => [def.id, def]));
+  check('what belongs on a counter stands on one', maps.flatMap((map) =>
+    whatStandsWhere<StandingThing>(map.placedObjects.map((object, i) => ({ ...object, key: String(i) })), defs)
+      .filter((thing) => defs.get(thing.asset)?.placeableOnSurface && !thing.surface)
+      .map((thing) => `${map.id}: ${thing.asset} at ${thing.pos.join(',')}`)));
 }
 
 // Everything that can be used can also be walked up to, from where people come in.

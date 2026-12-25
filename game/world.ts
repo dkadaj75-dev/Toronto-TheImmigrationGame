@@ -16,6 +16,7 @@ import { wallBehind, wallCutShownHeight, wallShouldCut, type WallSpan, type Wall
 import { resolveAssetLight, defaultAssetOn, defaultStateId, LEGACY_ON, LEGACY_OFF } from './assetstate';
 import { resolveMetersPerTile, effectiveMetersPerTile, textureRepeat, polygonBounds, pointInPolygon } from './textures';
 import { EXTERIOR_SKY_NIGHT_SCALE, makeFloorShade, resolveLighting } from './lighting';
+import { whatStandsWhere, type StandingThing } from './surfaces';
 import { publicUrl } from './urls';
 import { aperturesForWall, wallSegments, gapDoorLintel, lintelVisibleUnderCut, isCurtainWall, resolveMullionSpacing, mullionPositions } from './wallaperture';
 
@@ -198,12 +199,17 @@ export function normalizeMeshUrl(mesh: string): string {
 export function attachMesh(group: THREE.Group, def: AssetDef, opts: { allowSprite?: boolean; trackInitialLoad?: TrackInitialLoad } = {}): Promise<void> | undefined {
   if (!def.mesh) return;
   const url = normalizeMeshUrl(def.mesh);
+  /** A coloured box is for things that have no model, or one that is missing; nobody should see it while the real one loads. */
+  const standIn = (visible: boolean): void => {
+    for (const child of group.children) if (!child.userData.assetPersistent) child.visible = visible;
+  };
   if (classifyMeshPath(url) === 'image') {
     if (opts.allowSprite === false) {
       console.warn(`Asset "${def.id}" mesh (${url}) is an image, but this attachment point doesn't support sprites (see world.ts's attachMesh doc comment) — keeping the stand-in.`);
       return;
     }
     const inst = createSpriteInstance(def, url);
+    standIn(false);
     const ready = inst.ready
       .then(() => {
         const persistent = group.children.filter((child) => child.userData.assetPersistent);
@@ -211,7 +217,7 @@ export function attachMesh(group: THREE.Group, def: AssetDef, opts: { allowSprit
         group.add(inst.object, ...persistent);
         group.userData.spriteUpdate = (dt: number) => inst.update(dt);
       })
-      .catch(() => console.warn(`Could not load sprite image for "${def.id}" (${url}) — keeping stand-in.`));
+      .catch(() => { standIn(true); console.warn(`Could not load sprite image for "${def.id}" (${url}) — keeping stand-in.`); });
     const tracked = opts.trackInitialLoad ? opts.trackInitialLoad(ready) : ready;
     void tracked;
     return tracked;
@@ -221,6 +227,7 @@ export function attachMesh(group: THREE.Group, def: AssetDef, opts: { allowSprit
   // only the variant matching the instance's power state is visible (setAssetObjectOn toggles).
   // A single-path asset (the overwhelmingly common case) behaves exactly as before.
   const paths = allStateMeshes(def);
+  standIn(false);
   const ready = Promise.all(paths.map((p) => loadMeshTemplate(normalizeMeshUrl(p))))
     .then((templates) => {
       const models = templates.map((template) => {
@@ -260,7 +267,7 @@ export function attachMesh(group: THREE.Group, def: AssetDef, opts: { allowSprit
         }
       }
     })
-    .catch(() => console.warn(`Could not load mesh for "${def.id}" (${url}) — keeping stand-in.`));
+    .catch(() => { standIn(true); console.warn(`Could not load mesh for "${def.id}" (${url}) — keeping stand-in.`); });
   const tracked = opts.trackInitialLoad ? opts.trackInitialLoad(ready) : ready;
   void tracked;
   return tracked;
@@ -647,11 +654,13 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
   // game/buymode.ts's BuyModeController can patch a designer-placed instance in-place (hide a
   // sold one, reposition a moved one) after each buildWorld() rebuild without needing its own
   // parallel rendering path for these objects — see BuyModeController.apply().
+  const standing = whatStandsWhere<StandingThing>(map.placedObjects.map((placed, i) => ({ ...placed, key: `designer#${i}` })), byId);
   map.placedObjects.forEach((placed, placedIndex) => {
     const def = byId.get(placed.asset);
     if (!def) { console.warn(`Unknown asset in map: ${placed.asset}`); return; }
     const obj = makeStandIn(def);
     applyAssetPlacement(obj, def, placed.pos, placed.rotDeg);
+    obj.position.y += standing[placedIndex].surface?.y ?? 0;
     obj.userData = { ...obj.userData, assetId: def.id, interactions: def.interactions, placedIndex, assetStateKey: `designer:${placedIndex}`, assetStateId: defaultStateId(def) };
     attachAssetLight(obj, def);
     attachScreenOverlay(obj, def, trackInitialLoad);

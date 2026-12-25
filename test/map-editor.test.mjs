@@ -174,6 +174,34 @@ console.log('map-editor.test — wall-mounted objects use PlacementBridge');
   check('wall-mounted test cleanup restores object count', st.doc.placedObjects.length === before);
 }
 
+console.log('map-editor.test — small things go onto counters, and along with them');
+{
+  const small = assets.assets.find((a) => a.placeableOnSurface).id, counter = assets.assets.find((a) => a.surfaceSockets?.length).id;
+  const before = st.doc.placedObjects.length;
+  let onto = null;
+  window.PlacementBridge = {
+    snapOnto: (object) => (object.asset === small && onto ? { pos: [...onto.pos], rotDeg: object.rotDeg } : null),
+    riders: (object, to) => (object === onto ? st.doc.placedObjects.filter((o) => o.asset === small && o.pos[0] === onto.pos[0]).map((o) => ({ object: o, pos: [...to.pos], rotDeg: to.rotDeg })) : []),
+    standsOn: (object) => (object.asset === small ? onto : null),
+  };
+  doc.querySelector(`#palette .item[data-asset="${counter}"]`).click();
+  onto = st.doc.placedObjects.at(-1);
+  doc.querySelector(`#palette .item[data-asset="${small}"]`).click();
+  const thing = st.doc.placedObjects.at(-1);
+  check('dropped near a counter it lands on its spot', thing.pos[0] === onto.pos[0] && thing.pos[1] === onto.pos[1]);
+  check('the inspector says what it stands on', doc.getElementById('inspector').textContent.includes('Stands on:'));
+  st.doc.placedObjects.push(st.doc.placedObjects.splice(st.doc.placedObjects.indexOf(onto), 1)[0]); // the counter listed last
+  check('a click takes the small thing, not the counter under it', st.doc.placedObjects[ME.hitTest(...onto.pos)?.index] === thing);
+  st.sel = { kind: 'object', index: st.doc.placedObjects.indexOf(onto) };
+  ME.rotateSelected();
+  check('turning the counter turns what is on it', onto.rotDeg === 90 && thing.rotDeg === 90);
+  ME.deleteSelected();
+  st.sel = { kind: 'object', index: st.doc.placedObjects.indexOf(thing) };
+  ME.deleteSelected();
+  delete window.PlacementBridge;
+  check('counter test cleans up after itself', st.doc.placedObjects.length === before);
+}
+
 // ------------------------------------------------------------------ slice 2: floors
 console.log('map-editor.test — floors: draw rect / material / edit / delete');
 {

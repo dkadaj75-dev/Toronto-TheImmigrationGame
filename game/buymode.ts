@@ -39,7 +39,7 @@ import {
   applyAssetPlacement, attachAssetLight, attachMesh, makeStandIn,
   resolveAssetPlacementTransform, resolveMeshFitTransform,
 } from './world';
-import { nearestFreeSurfaceSocket, type SurfaceHost, type SurfaceSocketCandidate, type SurfaceSocketRef } from './surfaces';
+import { carriedAlong, nearestFreeSurfaceSocket, whatStandsWhere, type SurfaceHost, type SurfaceSocketCandidate, type SurfaceSocketRef } from './surfaces';
 
 // ==================================================================== catalog (pure)
 
@@ -347,9 +347,26 @@ export type DesignerOverride =
 
 export interface BuyOverlaySaveState {
   additions: OverlayAddition[];
-  /** Map serialized as entries — designer object index → override. */
-  overrides: [number, DesignerOverride][];
+  /** Map serialized as entries — designer object index → override. `asset` = what that object was. */
+  overrides: [number, DesignerOverride & { asset?: string }][];
   seq: number;
+}
+
+/** A save points at the map's furniture by its place in the list. When the map was edited since then,
+ *  each move and sale follows its object to the nearest entry of the same kind, or is forgotten. */
+export function followMapEdits(overrides: BuyOverlaySaveState['overrides'], placed: readonly PlacedLike[]): BuyOverlaySaveState['overrides'] {
+  const fits = (index: number, asset: string | undefined) => !asset || placed[index]?.asset === asset;
+  const used = new Set(overrides.filter(([index, { asset }]) => fits(index, asset)).map(([index]) => index));
+  return overrides.flatMap(([index, override]): BuyOverlaySaveState['overrides'] => {
+    if (fits(index, override.asset)) return [[index, override]];
+    let best = -1;
+    placed.forEach((object, i) => {
+      if (object.asset === override.asset && !used.has(i) && (best < 0 || Math.abs(i - index) < Math.abs(best - index))) best = i;
+    });
+    if (best < 0) return [];
+    used.add(best);
+    return [[best, override]];
+  });
 }
 
 /**
@@ -388,10 +405,11 @@ export class BuyOverlay {
     return this.additions.splice(idx, 1)[0];
   }
 
-  moveAddition(key: string, pos: [number, number], rotDeg: number): boolean {
+  moveAddition(key: string, pos: [number, number], rotDeg: number, surface?: SurfaceSocketRef & { y: number }): boolean {
     const a = this.additions.find((x) => x.key === key);
     if (!a) return false;
-    a.pos = pos; a.rotDeg = rotDeg; delete a.surface;
+    a.pos = pos; a.rotDeg = rotDeg;
+    if (surface) a.surface = { ...surface }; else delete a.surface;
     return true;
   }
 
@@ -438,8 +456,13 @@ export interface EffectiveInstance {
   source: 'designer' | 'player';
   /** only set for source:'designer' — its index into map.placedObjects */
   designerIndex?: number;
+  /** What it stands on, when that is not the floor. */
   surface?: SurfaceSocketRef & { y: number };
 }
+
+/** An instance's key as the surface registry and the world's objects write it (`assetStateKey`). */
+export const surfaceKeyOf = (instanceKey: string): string =>
+  instanceKey.startsWith('designer#') ? `designer:${instanceKey.slice('designer#'.length)}` : `player:${instanceKey}`;
 
 /** Designer objects (minus sold, with moved overrides applied) + player additions, resolved
  *  against `assets.json` for footprint. Used for: placement-validity's "others" list, buy-mode
@@ -464,7 +487,7 @@ export function effectiveInstances(
     if (!def) continue;
     out.push({ key: a.key, asset: a.asset, pos: a.pos, rotDeg: a.rotDeg, footprint: def.footprint, source: 'player', surface: a.surface });
   }
-  return out;
+  return whatStandsWhere(out, byId);
 }
 
 /** The same list, in `MapData.placedObjects`'s own element shape — drops straight into
@@ -535,9 +558,9 @@ export function attemptDestroy(overlay: BuyOverlay, inst: EffectiveInstance): vo
 
 /** Applies a validated move (player addition or designer object) to the overlay. Validity must be
  *  checked by the caller via `isValidPlacement` (excluding the instance's own key) BEFORE calling. */
-export function attemptMove(overlay: BuyOverlay, inst: EffectiveInstance, pos: [number, number], rotDeg: number, valid: boolean): boolean {
+export function attemptMove(overlay: BuyOverlay, inst: EffectiveInstance, pos: [number, number], rotDeg: number, valid: boolean, surface?: SurfaceSocketRef & { y: number }): boolean {
   if (!valid) return false;
-  if (inst.source === 'player') return overlay.moveAddition(inst.key, pos, rotDeg);
+  if (inst.source === 'player') return overlay.moveAddition(inst.key, pos, rotDeg, surface);
   if (inst.designerIndex !== undefined) { overlay.moveDesigner(inst.designerIndex, pos, rotDeg); return true; }
   return false;
 }
@@ -697,7 +720,7 @@ interface GhostCacheEntry {
 export type BuyModeSelection =
   | { kind: 'placing'; def: AssetDef; pos: [number, number]; rotDeg: number; valid: boolean; surface?: SurfaceSocketCandidate }
   | { kind: 'selected'; inst: EffectiveInstance; def: AssetDef }
-  | { kind: 'moving'; inst: EffectiveInstance; def: AssetDef; pos: [number, number]; rotDeg: number; valid: boolean }
+  | { kind: 'moving'; inst: EffectiveInstance; def: AssetDef; pos: [number, number]; rotDeg: number; valid: boolean; surface?: SurfaceSocketCandidate }
   | null;
 
 /**
@@ -815,8 +838,12 @@ export class BuyModeController {
   private checkValidity(pos: [number, number], rotDeg: number, def: AssetDef, excludeKey?: string): boolean {
     const { map, tuning } = this.getData();
     const tolerance = tuning.buy?.placementTolerance ?? DEFAULT_PLACEMENT_TOLERANCE;
-    const others = this.instances().map((i): OtherInstance => ({ key: i.key, pos: i.pos, rotDeg: i.rotDeg, footprint: i.footprint }));
-    return isValidPlacement({ pos, rotDeg, footprint: def.footprint, def, bounds: map.bounds, walls: map.walls, others, floors: map.floors, gridSize: map.gridSize, excludeKey, tolerance });
+    return isValidPlacement({ pos, rotDeg, footprint: def.footprint, def, bounds: map.bounds, walls: map.walls, others: this.floorNeighbours(), floors: map.floors, gridSize: map.gridSize, excludeKey, tolerance });
+  }
+
+  /** What takes up floor. A thing on a table does not: its table does, and carries it along when it moves. */
+  private floorNeighbours(): OtherInstance[] {
+    return this.instances().filter((i) => !i.surface).map((i) => ({ key: i.key, pos: i.pos, rotDeg: i.rotDeg, footprint: i.footprint }));
   }
 
   // -------------------------------------------------------------- starting a purchase (ghost)
@@ -855,31 +882,31 @@ export class BuyModeController {
     const excludeKey = this.selection.kind === 'moving' ? this.selection.inst.key : undefined;
     if (!mounted && !def.wallMounted && this.edgeSnapEnabled) {
       const { map } = this.getData();
-      const others = this.instances().map((i): OtherInstance => ({ key: i.key, pos: i.pos, rotDeg: i.rotDeg, footprint: i.footprint }));
-      const snapped = snapToNeighborEdges(pos, rotDeg, def.footprint, map.walls, others, { excludeKey });
+      const snapped = snapToNeighborEdges(pos, rotDeg, def.footprint, map.walls, this.floorNeighbours(), { excludeKey });
       // 2026-07-25 less-picky pass: the convenience snap must never turn a valid finger
       // position invalid — fall back to the unsnapped spot when only it validates.
       pos = resolveSnappedPosition(pos, snapped, (p) => this.checkValidity(p, rotDeg, def, excludeKey));
     }
     const valid = this.checkValidity(pos, rotDeg, def, excludeKey);
-    this.selection = this.selection.kind === 'placing'
-      ? { ...this.selection, pos, rotDeg, valid, surface: undefined }
-      : { ...this.selection, pos, rotDeg, valid };
+    this.selection = { ...this.selection, pos, rotDeg, valid, surface: undefined };
     if (this.ghost) { this.placeGhost(def, pos, rotDeg); this.updateGhostAppearance(valid); }
   }
 
-  /** Clicking an authored counter/table while placing a surface-capable asset snaps to its nearest
-   * free socket. Ordinary ground placement remains available by clicking the floor. */
+  /** Pointing at a counter or table while holding something that fits on one puts it on the nearest
+   *  free spot there. The floor stays available by pointing at the floor. */
   moveGhostToSurface(hostObject: THREE.Object3D, worldX: number, worldZ: number): boolean {
-    if (!this.selection || this.selection.kind !== 'placing' || !this.selection.def.placeableOnSurface) return false;
-    const hostInst = this.instanceForObject(hostObject);
-    if (!hostInst) return false;
+    if (!this.selection || this.selection.kind === 'selected' || !this.selection.def.placeableOnSurface) return false;
+    const pointed = this.instanceForObject(hostObject), own = this.selection.kind === 'moving' ? this.selection.inst : undefined;
+    // Pointing at the thing already standing there means its table.
+    const hostInst = pointed?.surface ? this.instances().find((i) => i.key === pointed.surface!.hostKey) : pointed;
+    if (!hostInst || hostInst.key === own?.key) return false;
     const hostDef = this.byId().get(hostInst.asset);
     if (!hostDef?.surfaceSockets?.length) return false;
     const host: SurfaceHost = { key: hostInst.key, pos: hostInst.pos, rotDeg: hostInst.rotDeg, sockets: hostDef.surfaceSockets };
-    const occupiedByAddition = new Set(this.overlay.allAdditions.filter((a) => a.surface?.hostKey === host.key).map((a) => a.surface!.index));
     const socket = nearestFreeSurfaceSocket([host], [worldX, worldZ], Infinity, (key, index) =>
-      occupiedByAddition.has(index) || this.surfaceOccupancy?.isOccupied(key, index) === true);
+      !(own?.surface?.hostKey === key && own.surface.index === index)
+      && (this.instances().some((i) => i.surface?.hostKey === key && i.surface.index === index)
+        || this.surfaceOccupancy?.isOccupied(surfaceKeyOf(key), index) === true));
     if (!socket) return false;
     const pos: [number, number] = [socket.pos[0], socket.pos[2]];
     this.selection = { ...this.selection, pos, rotDeg: socket.rotDeg, valid: true, surface: socket };
@@ -894,7 +921,7 @@ export class BuyModeController {
     if (!this.selection || this.selection.kind === 'selected') return;
     const rotDeg = rotateStep(this.selection.rotDeg);
     const def = this.selection.def;
-    if (this.selection.kind === 'placing' && this.selection.surface) {
+    if (this.selection.surface) {
       const surface = this.selection.surface;
       this.selection = { ...this.selection, rotDeg, valid: true };
       if (this.ghost) {
@@ -915,26 +942,40 @@ export class BuyModeController {
   confirm(funds: number): { kind: 'bought'; def: AssetDef; cost: number } | { kind: 'moved' } | { kind: 'failed'; reason: BuyFailReason } | null {
     if (!this.selection) return null;
     if (this.selection.kind === 'placing') {
-      const { def, pos, rotDeg, valid, surface } = this.selection;
-      const surfaceRef = surface ? { hostKey: surface.hostKey, index: surface.index, y: surface.pos[1] } : undefined;
-      const result = attemptBuy(this.overlay, def, pos, rotDeg, funds, valid, surfaceRef);
+      const { def, pos, rotDeg, valid } = this.selection;
+      const result = attemptBuy(this.overlay, def, pos, rotDeg, funds, valid, this.spotOf(this.selection.surface));
       if (!result.ok) { this.clearGhost(); this.selection = null; return { kind: 'failed', reason: result.reason! }; }
       this.buildAdditionGroup(result.addition!, def);
-      if (surfaceRef) this.surfaceOccupancy?.claim(surfaceRef.hostKey, surfaceRef.index, `buy:${result.addition!.key}`);
+      this.arrange();
       this.clearGhost();
       this.selection = null;
       return { kind: 'bought', def, cost: def.buyPrice };
     }
     if (this.selection.kind === 'moving') {
       const { inst, def, pos, rotDeg, valid } = this.selection;
-      const ok = attemptMove(this.overlay, inst, pos, rotDeg, valid);
-      if (ok && inst.surface) this.surfaceOccupancy?.releaseOccupant(`buy:${inst.key}`);
+      const surface = this.spotOf(this.selection.surface);
+      const ok = this.moveInstance(inst, pos, rotDeg, valid, surface);
       this.clearGhost();
-      this.selection = ok ? { kind: 'selected', inst: { ...inst, pos, rotDeg }, def } : { kind: 'selected', inst, def };
-      this.applyOverridesToWorld();
+      this.selection = { kind: 'selected', inst: ok ? { ...inst, pos, rotDeg, surface } : inst, def };
+      this.arrange();
       return ok ? { kind: 'moved' } : { kind: 'failed', reason: 'invalid_placement' };
     }
     return null;
+  }
+
+  private spotOf(socket: SurfaceSocketCandidate | undefined): (SurfaceSocketRef & { y: number }) | undefined {
+    return socket && { hostKey: socket.hostKey, index: socket.index, y: socket.pos[1] };
+  }
+
+  /** Moves something together with whatever stands on it. */
+  private moveInstance(inst: EffectiveInstance, pos: [number, number], rotDeg: number, valid: boolean, surface?: SurfaceSocketRef & { y: number }): boolean {
+    const riders = this.instances().filter((other) => other.surface?.hostKey === inst.key);
+    if (!attemptMove(this.overlay, inst, pos, rotDeg, valid, surface)) return false;
+    for (const rider of riders) {
+      const spot = carriedAlong(rider, inst, { pos, rotDeg });
+      attemptMove(this.overlay, rider, spot.pos, spot.rotDeg, true, rider.surface);
+    }
+    return true;
   }
 
   /** Cancels a pending placement/move, discarding the ghost (moving reverts to the plain
@@ -984,9 +1025,12 @@ export class BuyModeController {
   beginMoveSelected() {
     if (this.selection?.kind !== 'selected') return;
     const { inst, def } = this.selection;
-    const valid = this.checkValidity(inst.pos, inst.rotDeg, def, inst.key);
-    this.selection = { kind: 'moving', inst, def, pos: inst.pos, rotDeg: inst.rotDeg, valid };
+    const surface: SurfaceSocketCandidate | undefined = inst.surface
+      && { hostKey: inst.surface.hostKey, index: inst.surface.index, pos: [inst.pos[0], inst.surface.y, inst.pos[1]], rotDeg: inst.rotDeg, distance: 0 };
+    const valid = !!surface || this.checkValidity(inst.pos, inst.rotDeg, def, inst.key);
+    this.selection = { kind: 'moving', inst, def, pos: inst.pos, rotDeg: inst.rotDeg, valid, surface };
     this.buildGhost(def, inst.pos, inst.rotDeg, valid);
+    this.placeGhost(def, inst.pos, inst.rotDeg, surface?.pos[1]);
   }
 
   /** "Rotate" chip: rotates the selected instance in place immediately (no ghost/confirm step),
@@ -997,11 +1041,11 @@ export class BuyModeController {
     if (this.selection?.kind !== 'selected') return false;
     const { inst, def } = this.selection;
     const rotDeg = rotateStep(inst.rotDeg);
-    const valid = this.checkValidity(inst.pos, rotDeg, def, inst.key);
+    const valid = !!inst.surface || this.checkValidity(inst.pos, rotDeg, def, inst.key);
     if (!valid) return false;
-    attemptMove(this.overlay, inst, inst.pos, rotDeg, true);
+    this.moveInstance(inst, inst.pos, rotDeg, true, inst.surface);
     this.selection = { kind: 'selected', inst: { ...inst, rotDeg }, def };
-    this.applyOverridesToWorld();
+    this.arrange();
     return true;
   }
 
@@ -1020,9 +1064,8 @@ export class BuyModeController {
   sellInstance(inst: EffectiveInstance, def: AssetDef): number {
     const result = attemptSell(this.overlay, inst, def);
     if (!result.ok) return 0;
-    if (inst.surface) this.surfaceOccupancy?.releaseOccupant(`buy:${inst.key}`);
     if (inst.source === 'player') this.removeAdditionGroup(inst.key);
-    else this.applyOverridesToWorld();
+    this.arrange();
     return result.refund;
   }
 
@@ -1032,9 +1075,8 @@ export class BuyModeController {
    *  afterward, same as every other overlay mutation here (buy/move/sell). */
   destroyInstance(inst: EffectiveInstance) {
     attemptDestroy(this.overlay, inst);
-    if (inst.surface) this.surfaceOccupancy?.releaseOccupant(`buy:${inst.key}`);
     if (inst.source === 'player') this.removeAdditionGroup(inst.key);
-    else this.applyOverridesToWorld();
+    this.arrange();
   }
 
   // -------------------------------------------------------------- rendering
@@ -1113,28 +1155,12 @@ export class BuyModeController {
 
   private buildAdditionGroup(addition: OverlayAddition, def: AssetDef) {
     const group = makeStandIn(def);
-    this.applyAdditionPlacement(group, addition, def);
+    applyAssetPlacement(group, def, addition.pos, addition.rotDeg);
     group.userData = { ...group.userData, assetId: def.id, interactions: def.interactions, buyKey: addition.key, assetStateKey: `player:${addition.key}` };
     attachAssetLight(group, def);
     attachMesh(group, def);
     this.additionGroups.set(addition.key, group);
     this.getWorld().add(group);
-  }
-
-  /** One placement path for player additions. applyAssetPlacement intentionally grounds an asset;
-   * a stacked purchase must then regain its socket height on initial build, restore, overlay
-   * refresh, and hot-reload reattach alike. Prefer the current authored socket height so editing a
-   * host does not strand purchases at an obsolete height; the saved snapshot remains the fallback. */
-  private applyAdditionPlacement(group: THREE.Object3D, addition: OverlayAddition, def: AssetDef) {
-    applyAssetPlacement(group, def, addition.pos, addition.rotDeg);
-    if (!addition.surface) return;
-    const host = this.instances().find((instance) => instance.key === addition.surface!.hostKey);
-    const hostDef = host ? this.byId().get(host.asset) : undefined;
-    const authoredY = hostDef?.surfaceSockets?.[addition.surface.index]?.y;
-    const savedY = addition.surface.y;
-    const y = Number.isFinite(authoredY) ? authoredY! : Number.isFinite(savedY) ? savedY : 0;
-    addition.surface.y = y;
-    group.position.y += y;
   }
 
   private removeAdditionGroup(key: string) {
@@ -1160,79 +1186,57 @@ export class BuyModeController {
     }
   }
 
-  /** Repositions/hides already-built groups (designer overrides via world.ts's `placedIndex`
-   *  tagging, player additions via their own group map) to match the current overlay state —
-   *  called after a move/rotate/sell so the live scene matches the overlay without a full rebuild. */
-  private applyOverridesToWorld() {
-    const world = this.getWorld();
+  private readonly surfaceClaims = new Set<string>();
+
+  /** Puts every placed thing where it belongs right now: sold and burnt ones leave the world, moved
+   *  ones stand in their new place, and what stands on a table is as high as that table. Runs after
+   *  every change here and after every world rebuild. */
+  private arrange(world = this.getWorld()): void {
     const byId = this.byId();
+    const groups = new Map<string, THREE.Object3D>(this.additionGroups);
     const removed: THREE.Object3D[] = [];
     for (const child of world.children) {
-      const idx = child.userData?.placedIndex as number | undefined;
-      if (idx === undefined) continue;
-      if (this.overlay.isRemoved(idx)) { removed.push(child); continue; }
-      const ov = this.overlay.overrideFor(idx);
-      if (ov?.type === 'moved') {
-        const def = byId.get(child.userData.assetId as string);
-        if (def) applyAssetPlacement(child, def, ov.pos, ov.rotDeg);
-      }
+      const index = child.userData?.placedIndex as number | undefined;
+      if (index === undefined) continue;
+      if (this.overlay.isRemoved(index)) removed.push(child); else groups.set(`designer#${index}`, child);
     }
     this.removeFromWorld(world, removed);
-    for (const [key, group] of this.additionGroups) {
-      const a = this.overlay.allAdditions.find((x) => x.key === key);
-      if (!a) continue;
-      const def = byId.get(a.asset);
-      if (def) this.applyAdditionPlacement(group, a, def);
+    for (const occupant of this.surfaceClaims) this.surfaceOccupancy?.releaseOccupant(occupant);
+    this.surfaceClaims.clear();
+    for (const inst of this.instances()) {
+      const group = groups.get(inst.key), def = byId.get(inst.asset);
+      if (!group || !def) continue;
+      applyAssetPlacement(group, def, inst.pos, inst.rotDeg);
+      if (!inst.surface) continue;
+      group.position.y += inst.surface.y;
+      const occupant = `buy:${inst.key}`;
+      if (this.surfaceOccupancy?.claim(surfaceKeyOf(inst.surface.hostKey), inst.surface.index, occupant)) this.surfaceClaims.add(occupant);
     }
   }
 
-  /**
-   * Hot-reload hook: main.ts's `buildWorld(data)` rebuilds `world` from scratch on every data
-   * poll with no notion of this runtime overlay (designer overrides/player additions are never in
-   * map data) — call this right after `scene.add(world)`, same convention as
-   * AccidentsController.reattach: patches the fresh designer-object children (hide sold,
-   * reposition moved) and re-parents every live player-addition group into the new world.
-   */
+  /** After a world rebuild, which knows nothing of purchases, moves and sales: put them back. */
   reattach(world: THREE.Group) {
-    const byId = this.byId();
-    const removed: THREE.Object3D[] = [];
-    for (const child of world.children) {
-      const idx = child.userData?.placedIndex as number | undefined;
-      if (idx === undefined) continue;
-      if (this.overlay.isRemoved(idx)) { removed.push(child); continue; }
-      const ov = this.overlay.overrideFor(idx);
-      if (ov?.type === 'moved') {
-        const def = byId.get(child.userData.assetId as string);
-        if (def) applyAssetPlacement(child, def, ov.pos, ov.rotDeg);
-      }
-    }
-    this.removeFromWorld(world, removed);
-    for (const [key, group] of this.additionGroups) {
-      const addition = this.overlay.allAdditions.find((entry) => entry.key === key);
-      const def = addition ? byId.get(addition.asset) : undefined;
-      if (addition && def) this.applyAdditionPlacement(group, addition, def);
-      world.add(group);
-    }
+    for (const group of this.additionGroups.values()) world.add(group);
+    this.arrange(world);
     if (this.gridOverlay && this.active) world.add(this.gridOverlay);
     // prepareForWorldRebuild deliberately cancels pending ghosts before this reattach path.
   }
 
-  serialize(): BuyOverlaySaveState { return this.overlay.serialize(); }
+  serialize(): BuyOverlaySaveState {
+    const { placedObjects } = this.getData().map, state = this.overlay.serialize();
+    return { ...state, overrides: state.overrides.map(([index, override]) => [index, { ...override, asset: placedObjects[index]?.asset }]) };
+  }
 
-  /** Full restore (future save system): rebuilds both the pure overlay and every live group. */
+  /** Rebuilds both the pure overlay and every live group from a save. */
   restore(s: BuyOverlaySaveState) {
-    for (const key of this.additionGroups.keys()) this.surfaceOccupancy?.releaseOccupant(`buy:${key}`);
     for (const group of this.additionGroups.values()) { group.parent?.remove(group); disposeGroupLocal(group); }
     this.additionGroups.clear();
-    this.overlay.restore(s);
+    this.overlay.restore({ ...s, overrides: followMapEdits(s.overrides, this.getData().map.placedObjects) });
     const byId = this.byId();
     for (const a of this.overlay.allAdditions) {
       const def = byId.get(a.asset);
-      if (def) {
-        this.buildAdditionGroup(a, def);
-        if (a.surface) this.surfaceOccupancy?.claim(a.surface.hostKey, a.surface.index, `buy:${a.key}`);
-      }
+      if (def) this.buildAdditionGroup(a, def);
     }
-    this.applyOverridesToWorld();
+    this.arrange();
   }
 }

@@ -1266,6 +1266,7 @@
   },
   "travel": {
     "overlaySeconds": 2.6,
+    "loadSeconds": 8,
     "homeLabel": "Home",
     "energyCost": 4,
     "phrases": [
@@ -1280,7 +1281,16 @@
       "Attention passengers: signal problems at St. Clair, emotional problems everywhere.",
       "A pigeon boards at Bloor and gets off at Dundas. It paid more than you did."
     ],
-    "_source": "Community lots (PROJECT_CONTEXT §7.80). overlaySeconds = shortest time the transit screen shows; energyCost per trip; fares, opening hours and minutes live on each map's Lot card."
+    "movingTitle": "Moving day",
+    "movingPhrases": [
+      "Two suitcases, one mattress and a friend who 'has a van'. The van is a Corolla.",
+      "The elevator is booked until 2031. You take the stairs.",
+      "Your new landlord asks for first, last, and your blood type.",
+      "You find the previous tenant's mail. All of it is from collections.",
+      "Everything you own fits in one Uber. The driver looks sad for you.",
+      "New keys! One of them opens something. Nobody knows what."
+    ],
+    "_source": "Community lots (PROJECT_CONTEXT §7.80). overlaySeconds = shortest time the travel or moving screen shows; loadSeconds = the longest it waits for furniture and people to load; energyCost per trip; fares, opening hours and minutes live on each map's Lot card."
   },
   "carry": {
     "height": 0.92,

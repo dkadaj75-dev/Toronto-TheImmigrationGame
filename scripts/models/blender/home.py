@@ -323,6 +323,27 @@ def boxes():
     carton((-.23, .165, -.06), (.52, .33, .44), 3, False, 'COCINA'); carton((.29, .14, .02), (.42, .28, .38), -11, False, 'papeles ???'); carton((-.20, .455, -.07), (.42, .24, .36), -8, True, 'FRÁGIL (yo)', '#a3171c'); carton((.33, .39, -.02), (.30, .20, .28), 14, False, 'invierno')
     poncho = grid(1, 1, 24, 24, lambda u, v: (-.20 + (u - .5) * .42, .72 + .02 * math.sin(u * 8), -.05 + (v - .5) * .44), mat('ruana', '#8c6a4a', .95, 0, tex='fabric_boucle', size=.35, bump=.8)); base = sphere((-.20, .50, -.07), .15, None, (1, .9, .9)); cloth(poncho, 40, None, None, .3, 3, [base]); bpy.data.objects.remove(base); modify(poncho, 'SOLIDIFY', thickness=.006)
     m = raw('mug_scan'); scale(m, 1); move(m, (.10, .0, .27)); finish(512)
+def milk_crates():
+    """Two stolen milk crates and a board: the first TV stand of everybody who ever moved to this city."""
+    W, H, T = .335, .275, .012
+    def crate(x, z, yaw, col, tag):
+        p = mat('crate' + tag, col, .5, 0, vary=.05, grime=.55, stain=('#3a3128', .25, 7)); y0 = .004; obs = []
+        def holes(cols, rows, w, h, mid):  # the lattice; the hand hole sits in the top middle
+            hs = [rrect(w, h, .006, ((i - (cols - 1) / 2) * (w + .011), y0 + .042 + h / 2 + r * (h + .011))) for r in range(rows) for i in range(cols)]
+            return hs + [rrect(.10, .030, .012, (0, y0 + H - .045))] if mid else hs
+        for k, (dx, dz) in enumerate(((0, 1), (1, 0), (0, -1), (-1, 0))):
+            w_ = prism(rrect(W, H - .01, .012, (0, y0 + H / 2)), T, p, r=.002, holes=holes(6, 3, .038, .042, True)); move(w_, (0, 0, W / 2 - T / 2)); turn(w_, (0, 90 * k, 0)); obs.append(w_)
+        for y, h in ((y0 + .014, .026), (y0 + H - .012, .022)):
+            for k in range(4): r_ = box((0, y, W / 2 - .002), (W + .012, h, .010), p, .003); turn(r_, (0, 90 * k, 0)); obs.append(r_)
+        for sx in (-1, 1):
+            for sz in (-1, 1): obs.append(cyl((sx * (W / 2 - .004), y0 + H / 2, sz * (W / 2 - .004)), .013, H - .012, p, n=14))
+        for i in range(7): obs.append(box((0, y0 + .008, (i - 3) * .044), (W - .02, .008, .012), p, .002, 1)); obs.append(box(((i - 3) * .044, y0 + .008, 0), (.012, .008, W - .02), p, .002, 1))
+        turn(obs, (0, yaw, 0)); move(obs, (x, 0, z)); return obs
+    crate(-.36, 0, 4, '#b8322a', 'a'); crate(.37, .01, -6, '#2c5d8f', 'b')
+    ply = mat('ply', '#cfa873', .7, 0, tex='floor_oak', size=.9, grain='x', mix=.7, vary=.05, grime=.45, stain=('#6b4a2c', .35, 5)); b = box((0, H + .017, 0), (1.36, .022, .37), ply, .003, 2); turn(b, (0, -1.2, 0))
+    # what everybody keeps in there: a router that blinks, and somebody else's phone book
+    box((-.36, .055, .03), (.19, .032, .13), plastic('router', '#23262b', .4), .006); [cyl((-.36 + dx, .115, -.02), .004, .10, plastic('router', '#23262b', .4), n=8) for dx in (-.07, .07)]; [cyl((-.40 + i * .018, .056, .0955), .003, .002, glow('led', '#58e07a'), 'z', b=0, n=8) for i in range(4)]
+    bk = box((.37, .035, .01), (.20, .035, .26), mat('book_y', '#d9b52e', .8, 0, grime=.4), .004); turn(bk, (0, 2, 0), (.37, 0, .01)); finish(512)
 def paint_scrawl(s, c):
     im = Image.new('RGBA', (512, 194), (0, 0, 0, 0)); d = ImageDraw.Draw(im); k = 150
     while d.textlength(s, font=font('permanent-marker-400', k)) > 490: k -= 4
@@ -448,4 +469,4 @@ def paint_news(front):
     for c in range(3): column(16 + c * 140, y0, 126, int((H - y0 - 14) / 11))
     return put(im, 'news' + str(int(front)))
 
-MODELS += [hammock, treadmill, shrine, flag_colombia, flag_canada, poster_canada, poster_raccoon, canvas_, party_lights, boxes, raccoon, wardrobe, counter, bar_cart, corkboard, phone, book, smartphone, newspaper]
+MODELS += [hammock, treadmill, shrine, flag_colombia, flag_canada, poster_canada, poster_raccoon, canvas_, party_lights, milk_crates, boxes, raccoon, wardrobe, counter, bar_cart, corkboard, phone, book, smartphone, newspaper]

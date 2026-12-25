@@ -968,7 +968,12 @@ export interface MarkerTuning {
 export interface TravelTuning {
   /** Real seconds the transit card stays up at minimum, so the jokes can be read. */
   overlaySeconds: number;
+  /** The longest that card waits for furniture and people to load. */
+  loadSeconds?: number;
   phrases: string[];
+  /** Moving house: heading and lines of its card. */
+  movingTitle?: string;
+  movingPhrases?: string[];
   homeLabel?: string;
   /** Energy spent per one-way trip. Toronto transit is not restful. */
   energyCost?: number;

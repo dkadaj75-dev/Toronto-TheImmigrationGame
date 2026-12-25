@@ -283,12 +283,82 @@ console.log('buymode.test — elevated-surface purchases');
   const result = attemptBuy(overlay, def, [2, 3], 90, 9999, true, { hostKey: 'designer#4', index: 1, y: 0.9 });
   check('surface purchase records host/socket/height', result.addition?.surface?.hostKey === 'designer#4'
     && result.addition.surface.index === 1 && result.addition.surface.y === 0.9);
-  const resolved = effectiveInstances([], overlay, new Map([[def.id, def]]));
+  const table = asset({ id: 'table', category: 'surfaces', footprint: [2, 1], surfaceSockets: [{ offset: [-0.5, 0], y: 0.8 }, { offset: [0.5, 0], y: 0.8 }] });
+  const both = new Map([[def.id, def], [table.id, table]]);
+  const tables = [0, 1, 2, 3, 4].map((i) => ({ asset: 'table', pos: [i * 5, 0] as [number, number], rotDeg: 0 }));
+  check('effective instance keeps its spot, at the height the table has now',
+    effectiveInstances(tables, overlay, both).find((i) => i.asset === def.id)?.surface?.y === 0.8);
+  const resolved = effectiveInstances(tables, overlay, both).filter((i) => i.asset === def.id);
   check('effective instance preserves surface reference', resolved[0]?.surface?.index === 1);
+  check('without its table it stands on the floor', effectiveInstances([], overlay, both)[0]?.surface === undefined);
   check('ordinary effective list includes stacked assets for value/environment', effectivePlacedObjects(resolved).length === 1);
   check('nav effective list excludes stacked assets from the host floor footprint', effectivePlacedObjects(resolved, false).length === 0);
   const saved = overlay.serialize(); const restored = new BuyOverlay(); restored.restore(saved);
   check('surface reference survives save round-trip', restored.allAdditions[0]?.surface?.hostKey === 'designer#4');
+}
+
+console.log('buymode.test — things standing on things');
+{
+  const counter = asset({ id: 'counter', category: 'surfaces', footprint: [0.8, 0.8], buyPrice: 100, sellPrice: 50, surfaceSockets: [{ offset: [0, 0.1], y: 0.9 }] });
+  const machine = asset({ id: 'machine', category: 'electronics', footprint: [0.3, 0.3], buyPrice: 40, sellPrice: 20, placeableOnSurface: true, mesh: '' });
+  const chair = asset({ id: 'chair', category: 'seating', footprint: [0.5, 0.5], buyPrice: 10, sellPrice: 5, mesh: '' });
+  const data = {
+    map: {
+      bounds: { w: 10, h: 10 }, gridSize: 0.25, walls: [], floors: [{ polygon: [[0, 0], [10, 0], [10, 10], [0, 10]] }],
+      placedObjects: [
+        { asset: 'counter', pos: [2, 2], rotDeg: 0 }, { asset: 'machine', pos: [2, 2.1], rotDeg: 0 },
+        { asset: 'machine', pos: [6, 6], rotDeg: 0 }, { asset: 'counter', pos: [8, 2], rotDeg: 0 },
+      ],
+    },
+    assets: { categories: ['surfaces', 'electronics', 'seating'], assets: [counter, machine, chair] }, tuning: {},
+  } as unknown as GameData;
+  const world = new THREE.Group();
+  data.map.placedObjects.forEach((placed, placedIndex) => {
+    const group = new THREE.Group();
+    group.userData = { assetId: placed.asset, placedIndex };
+    world.add(group);
+  });
+  const claims = new Map<string, string>();
+  const ctrl = new BuyModeController(() => data, () => world, {
+    isOccupied: (key, index) => claims.has(`${key}/${index}`),
+    claim: (key, index, who) => { if (claims.has(`${key}/${index}`)) return false; claims.set(`${key}/${index}`, who); return true; },
+    releaseOccupant: (who) => { for (const [spot, holder] of claims) if (holder === who) claims.delete(spot); },
+  });
+  const group = (index: number) => world.children.find((child) => child.userData.placedIndex === index);
+  const inst = (index: number) => ctrl.instances().find((i) => i.designerIndex === index)!;
+  ctrl.reattach(world);
+  check('put right on a counter by the map, it stands on it', approx(group(1)!.position.y, 0.9));
+  check('put on the floor by the map, it stays there', approx(group(2)!.position.y, 0));
+  check('its spot is taken, under the name plates look for', claims.get('designer:0/0') === 'buy:designer#1');
+  check('only the counter blocks the floor', ctrl.effectivePlacedObjectsList(false).length === 3 && ctrl.effectivePlacedObjectsList().length === 4);
+
+  ctrl.select(inst(0)); ctrl.beginMoveSelected(); ctrl.moveGhostTo(4, 2);
+  check('a counter can be moved with something on it', ctrl.confirm(0)?.kind === 'moved');
+  const now = inst(0).pos;
+  check('… and carries it along', approx(group(1)!.position.x, now[0]) && approx(group(1)!.position.z, now[1] + 0.1) && approx(group(1)!.position.y, 0.9));
+  ctrl.rotateSelectedInPlace();
+  check('… also when it turns', approx(group(1)!.position.x, now[0] + 0.1) && approx(group(1)!.position.z, now[1]) && inst(1).rotDeg === 90);
+
+  ctrl.select(inst(2)); ctrl.beginMoveSelected();
+  check('a taken spot is not offered', ctrl.moveGhostToSurface(group(0)!, 4, 2) === false);
+  check('something on the floor can be put on a counter', ctrl.moveGhostToSurface(group(3)!, 8, 2) && ctrl.confirm(0)?.kind === 'moved' && approx(group(2)!.position.y, 0.9));
+  ctrl.select(inst(2)); ctrl.beginMoveSelected();
+  check('picking it up again starts from that counter', ctrl.selection?.kind === 'moving' && ctrl.selection.valid && ctrl.selection.surface?.hostKey === 'designer#3');
+  ctrl.moveGhostTo(6, 8); ctrl.confirm(0);
+  check('and it can go back to the floor', approx(group(2)!.position.y, 0) && !claims.has('designer:3/0'));
+
+  const selling = inst(0);
+  ctrl.sellInstance(selling, counter);
+  check('sold from under it, the machine ends up on the floor', approx(group(1)!.position.y, 0) && inst(1).surface === undefined && !claims.has('designer:0/0'));
+
+  // The designer adds something to the top of the list; the save still means the same objects.
+  const saved = JSON.parse(JSON.stringify(ctrl.serialize()));
+  data.map.placedObjects.unshift({ asset: 'chair', pos: [9, 9], rotDeg: 0 });
+  ctrl.restore(saved);
+  check('a save follows its furniture through a map edit', ctrl.overlay.isSold(1) && !ctrl.overlay.isRemoved(0) && !ctrl.overlay.isRemoved(4));
+  data.map.placedObjects = data.map.placedObjects.filter((object) => object.asset !== 'counter');
+  ctrl.restore(saved);
+  check('… and forgets what is no longer on the map', ctrl.instances().every((i) => !ctrl.overlay.isRemoved(i.designerIndex!)) && ctrl.instances().length === 3);
 }
 
 console.log('buymode.test — elevated purchase restore and world rebuild');

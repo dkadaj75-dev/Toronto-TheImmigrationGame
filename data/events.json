@@ -4487,6 +4487,78 @@
       ]
     },
     {
+      "id": "event_cables",
+      "name": "Behind the TV",
+      "chancePercent": 45,
+      "cooldownSeconds": 1200,
+      "effects": [
+        {
+          "type": "fireEvent",
+          "event": "event_cables_loonie",
+          "or": [
+            "event_cables_mystery",
+            "event_cables_wifi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event_cables_loonie",
+      "name": "Money behind the TV",
+      "effects": [
+        {
+          "type": "funds",
+          "at": "sim",
+          "amount": 2
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "A toonie!",
+          "body": "It was behind the TV, stuck to something. You peel it off and do not look at the something."
+        }
+      ]
+    },
+    {
+      "id": "event_cables_mystery",
+      "name": "The extra cable",
+      "effects": [
+        {
+          "type": "skillDelta",
+          "at": "sim",
+          "skill": "engineering",
+          "amount": 1
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "One cable left over",
+          "body": "It is not connected to anything. When you pull it, a neighbour screams."
+        }
+      ]
+    },
+    {
+      "id": "event_cables_wifi",
+      "name": "The neighbour's password",
+      "effects": [
+        {
+          "type": "needDelta",
+          "at": "sim",
+          "need": "fun",
+          "amount": 8
+        },
+        {
+          "type": "notification",
+          "at": "sim",
+          "event": "eventResult",
+          "title": "A note on the router",
+          "body": "The last tenant wrote down a Wi-Fi password. It works. It is not your router."
+        }
+      ]
+    },
+    {
       "id": "event_gordon",
       "name": "Gordon speaks",
       "effects": [

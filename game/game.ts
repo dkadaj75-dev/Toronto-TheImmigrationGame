@@ -318,6 +318,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     claim: (hostKey, index, occupantId) => surfaceOccupancy.claim(hostKey, index, occupantId),
     releaseOccupant: (occupantId) => surfaceOccupancy.releaseOccupant(occupantId),
   });
+  buyMode.reattach(world); // the coffee machine goes up onto its counter
   /** Nav uses the EFFECTIVE furniture (purchases in, sales out) in its current state: an open
    *  murphy bed blocks floor a closed one leaves free. */
   const rebakeNav = () => {
@@ -753,6 +754,17 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   };
   reportActionGraphIssues();
 
+  /** Settles once every model of the current map has arrived (or turned out to be missing). */
+  let furnished: Promise<unknown> = Promise.resolve();
+  /** Keeps a full-screen card up for `shortest` seconds, and until the place behind it is ready to be seen. */
+  const untilReady = async (shortest: number): Promise<void> => {
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    const start = performance.now(), longest = (data.tuning.travel?.loadSeconds ?? 8) * 1000;
+    await Promise.race([furnished, wait(longest)]);
+    while (!stage.crowd.loaded() && performance.now() - start < longest) await wait(100);
+    await wait(Math.max(0, shortest * 1000 - (performance.now() - start)));
+  };
+
   /** The one rebuild path: designer edits, moving house, loading a save and TTC trips all use it. */
   const applyFreshData = (fresh: GameData) => {
     const mapChanged = fresh.map.id !== data.map.id;
@@ -764,8 +776,11 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     buyMode.prepareForWorldRebuild(); // a pending ghost belongs to the old scene
     scene.remove(world);
     disposeGroup(world);
-    world = buildWorld(data);
-    doors = buildDoors(data);
+    const loading: Promise<unknown>[] = [];
+    const track = <T>(task: Promise<T>): Promise<T> => { loading.push(task); return task; };
+    world = buildWorld(data, track);
+    doors = buildDoors(data, track);
+    furnished = Promise.allSettled(loading);
     world.add(doors.group);
     applyWallView();
     scene.add(world);
@@ -895,8 +910,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
       if (travel?.energyCost) stats.addNeed('energy', -travel.energyCost);
       afterMapState();
       refreshPresentation();
-      const remaining = (travel?.overlaySeconds ?? 2) * 1000 - (performance.now() - shownAt);
-      if (remaining > 0) await new Promise((done) => setTimeout(done, remaining));
+      await untilReady((travel?.overlaySeconds ?? 2) - (performance.now() - shownAt) / 1000);
     } finally {
       mapSwitching = false;
       away.showAfterTravel();
@@ -908,7 +922,10 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   /** Moving house keeps the person (needs, job, visa, money, bills) and leaves the furniture, the
    *  mess, the leftovers and this period's hydro usage behind at the old address. */
   const moveHouse = async (mapId: string): Promise<void> => {
+    const travel = data.tuning.travel;
     mapSwitching = true;
+    hud.closePhone();
+    hud.overlays.transit({ title: travel?.movingTitle ?? 'Moving day', text: travelPhrase(travel?.movingPhrases, Math.random() * 1e6) });
     let moved = false;
     try {
       moved = await rebuildForMap(mapId, () => { dropInFlight(); keeper.leaveHome(data.map, []); keeper.discard(); hydro.reset(); });
@@ -916,11 +933,13 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
       quests.vars.homeMap = mapId;
       life.add(LIFE_COUNTERS.moves);
       afterMapState();
-      notify('moveInCompleted', `Moved in: ${data.map.name || mapId}`);
       phone.refresh();
+      await untilReady(travel?.overlaySeconds ?? 2);
     } finally {
       mapSwitching = false;
+      hud.overlays.transit(null);
     }
+    notify('moveInCompleted', `Moved in: ${data.map.name || mapId}`);
     saves.autosaveOnEvent('moveIn');
   };
 

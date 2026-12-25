@@ -2468,6 +2468,23 @@
         "actionId": "consume_food"
       },
       "faceTarget": false
+    },
+    {
+      "id": "untangle_cables",
+      "name": "Untangle the cables (again)",
+      "needGains": {
+        "fun": -0.4
+      },
+      "skillGains": {
+        "engineering": 0.12
+      },
+      "animation": "press",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 11
+      },
+      "emitsEvent": "event_cables"
     }
   ]
 }

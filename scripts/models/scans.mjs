@@ -33,6 +33,7 @@ export const SCANS = {
     parts: [['drawer_1', 0.223, 0.399], ['drawer_2', 0.424, 0.602], ['drawer_3', 0.624, 0.801]].map(([node, y0, y1]) => ({ node, pivot: [0, (y0 + y1) / 2, 0.2], box: [[-0.48, y0 - 0.004, 0.187], [0.48, y1 + 0.004, 0.24]] })),
     boxes: [['drawer_1', 0.24, 0.37], ['drawer_2', 0.44, 0.57], ['drawer_3', 0.64, 0.77]].map(([n, y0, y1]) => [n, [-0.44, y0, -0.18], [0.44, y1, 0.192], '#cfae7d', { open: '+y' }]) }],
   mirror: ['abo:B084DQ4YVX', { tris: 4000 }],
+  tv_stand: ['abo:B07HSG5DGP', { tris: 4500 }],
   study_desk: ['abo:B07HSCRFTN', { tris: 4500, raw: true }],
   desk: ['abo:B07XL85YDN', { tris: 4500, raw: true }],
   stool: ['abo:B07CZ6P7QP', { tris: 4500 }],

@@ -254,8 +254,8 @@
     {
       "asset": "coffee_machine",
       "pos": [
-        4.0,
-        2.825
+        4.2,
+        2.575
       ],
       "rotDeg": 180
     },
@@ -306,6 +306,22 @@
         5.825
       ],
       "rotDeg": 90
+    },
+    {
+      "asset": "counter",
+      "pos": [
+        4.2,
+        2.575
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "tv_stand",
+      "pos": [
+        5.0,
+        3.2
+      ],
+      "rotDeg": 0
     }
   ],
   "music": [

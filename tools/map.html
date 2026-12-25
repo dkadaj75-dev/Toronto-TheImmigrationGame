@@ -314,6 +314,8 @@ const snapPoint = (x, z) => [snapVal(x), snapVal(z)];
 // in-game buy menu (game/buymode.ts's snapToNeighborEdges), gated by the "edge snap" checkbox.
 function snapWallObject(p, requested, maxDistance = Infinity) {
   const def = assetById(p.asset);
+  const onto = window.PlacementBridge?.snapOnto?.(p, requested, state.doc, state.assets);
+  if (onto) return onto;
   if (!def?.wallMounted) {
     let pos = [requested[0], requested[1]];
     if (def && document.getElementById('edge-snap')?.checked) {
@@ -326,6 +328,13 @@ function snapWallObject(p, requested, maxDistance = Infinity) {
     return { pos, rotDeg: p.rotDeg };
   }
   return window.PlacementBridge?.snapWallMounted(requested, def, state.doc, maxDistance) ?? null;
+}
+
+/** Moves an object, and what stands on it with it. */
+function moveObject(p, pos, rotDeg) {
+  const riders = window.PlacementBridge?.riders?.(p, { pos, rotDeg }, state.doc, state.assets) ?? [];
+  p.pos = pos; p.rotDeg = rotDeg;
+  for (const { object, pos: at, rotDeg: turned } of riders) { object.pos = at; object.rotDeg = turned; }
 }
 
 // D1: human-readable aperture summary for the door inspector. The actual sizing math lives in
@@ -346,6 +355,12 @@ function apertureInfoText(d) {
     ? `height ${fmt(explicitH)} m (explicit)`
     : `height ${size ? fmt(size.height) + ' m ' : ''}(derived: 2.1 m panel x meshFit)`;
   return `aperture: ${wPart}, ${hPart} - override via the door asset's Door card (Asset Editor)`;
+}
+
+/** Bottom to top: what fits on a table is drawn over it, and clicked before it. */
+function stackOrder(objects) {
+  const small = (i) => (assetById(objects[i].asset)?.placeableOnSurface ? 1 : 0);
+  return objects.map((_, i) => i).sort((a, b) => small(a) - small(b) || a - b);
 }
 
 function objectRect(p) {
@@ -466,7 +481,7 @@ function hitTest(x, z, mode = state.mode) {
   if (mode === 'objects') {
     const worker = (doc.lot?.staff ?? []).findIndex((post) => Math.hypot(post.pos[0] - x, post.pos[1] - z) < 0.25);
     if (worker >= 0) return { kind: 'staff', index: worker };
-    for (let i = doc.placedObjects.length - 1; i >= 0; i--) {
+    for (const i of stackOrder(doc.placedObjects).reverse()) {
       const r = objectRect(doc.placedObjects[i]);
       if (x >= r.x && x <= r.x + r.w && z >= r.z && z <= r.z + r.d) return { kind: 'object', index: i };
     }
@@ -552,7 +567,7 @@ function rotateSelected() {
     const p = state.doc.placedObjects[state.sel.index];
     if (assetById(p.asset)?.wallMounted) { setStatus('wall-mounted assets face into the room automatically'); return; }
     pushUndo();
-    p.rotDeg = normRot(p.rotDeg + 90);
+    moveObject(p, p.pos, normRot(p.rotDeg + 90));
   } else if (state.sel?.kind === 'staff') {
     pushUndo();
     const post = state.doc.lot.staff[state.sel.index];
@@ -712,7 +727,7 @@ function redraw() {
   }
 
   // placed objects
-  for (let i = 0; i < doc.placedObjects.length; i++) {
+  for (const i of stackOrder(doc.placedObjects)) {
     const p = doc.placedObjects[i];
     const r = objectRect(p);
     const [px, py] = worldToPx(r.x, r.z);
@@ -868,7 +883,7 @@ function worldPointerMove(x, z) {
     if (state.sel?.kind === 'object') {
       const p = state.doc.placedObjects[state.sel.index];
       const snapped = snapWallObject(p, [nx, nz], Math.max(state.doc.gridSize, 0.75));
-      if (snapped) { p.pos = snapped.pos; p.rotDeg = snapped.rotDeg; }
+      if (snapped) moveObject(p, snapped.pos, snapped.rotDeg);
     }
     if (state.sel?.kind === 'staff') state.doc.lot.staff[state.sel.index].pos = [nx, nz];
     if (state.sel?.kind === 'door') state.doc.doors[state.sel.index].at = [nx, nz];
@@ -1363,11 +1378,17 @@ function renderInspector() {
     const setObjectAxis = (axis, v) => {
       const requested = [...p.pos]; requested[axis] = v;
       const snapped = snapWallObject(p, requested);
-      if (snapped) { p.pos = snapped.pos; p.rotDeg = snapped.rotDeg; }
+      if (snapped) moveObject(p, snapped.pos, snapped.rotDeg);
     };
     host.appendChild(field('x', p.pos[0], edit((v) => setObjectAxis(0, v)), { data: 'obj.x' }));
     host.appendChild(field('z', p.pos[1], edit((v) => setObjectAxis(1, v)), { data: 'obj.z' }));
-    host.appendChild(field('rot °', p.rotDeg, edit((v) => { if (!assetById(p.asset)?.wallMounted) p.rotDeg = normRot(v); }), { data: 'obj.rot' }));
+    host.appendChild(field('rot °', p.rotDeg, edit((v) => { if (!assetById(p.asset)?.wallMounted) moveObject(p, p.pos, normRot(v)); }), { data: 'obj.rot' }));
+    if (assetById(p.asset)?.placeableOnSurface) {
+      const under = window.PlacementBridge?.standsOn?.(p, doc, state.assets);
+      host.appendChild(Object.assign(document.createElement('div'), { className: 'hint', textContent: under
+        ? `Stands on: ${assetById(under.asset)?.name ?? under.asset}. It goes along when you move that.`
+        : 'Stands on the floor. Drag it onto a counter or table to put it up there.' }));
+    }
     host.appendChild(del);
   } else if (s.kind === 'floor') {
     const f = doc.floors[s.index];
@@ -1597,13 +1618,40 @@ boot();
 // Nav overlay — the game's own nav module via Vite (never a reimplementation).
 import { bakeNavGrid } from '/game/nav.ts';
 import { snapToNeighborEdges, snapWallMountedPlacement } from '/game/buymode.ts';
+import { carriedAlong, nearestFreeSurfaceSocket, whatStandsWhere } from '/game/surfaces.ts';
 import { apertureSizeFor } from '/game/wallaperture.ts';
 import { floorsAreaM2 } from '/game/textures.ts';
 // D1: the door inspector's aperture readout resolves through the game's own sizing math.
 window.ApertureBridge = { apertureSizeFor };
 // R1: the Rental card's computed m² readout resolves through the game's own shoelace area math.
 window.AreaBridge = { floorsAreaM2 };
+const defsOf = (assets) => new Map(assets.assets.map((def) => [def.id, def]));
+/** The placed objects with what each stands on, worked out by the game's own rule. */
+const standing = (map, assets) => whatStandsWhere(map.placedObjects.map((object, i) => ({ ...object, key: String(i) })), defsOf(assets));
 window.PlacementBridge = {
+  /** Something small dropped near a free spot of a counter goes right onto it. */
+  snapOnto(object, requested, map, assets) {
+    const defs = defsOf(assets), self = String(map.placedObjects.indexOf(object));
+    if (!defs.get(object.asset)?.placeableOnSurface) return null;
+    const all = standing(map, assets);
+    const hosts = all.filter((thing) => thing.key !== self && defs.get(thing.asset)?.surfaceSockets?.length)
+      .map((thing) => ({ key: thing.key, pos: thing.pos, rotDeg: thing.rotDeg, sockets: defs.get(thing.asset).surfaceSockets }));
+    const spot = nearestFreeSurfaceSocket(hosts, requested, 0.35, (key, index) =>
+      all.some((thing) => thing.key !== self && thing.surface?.hostKey === key && thing.surface.index === index));
+    return spot && { pos: [spot.pos[0], spot.pos[2]].map((v) => Math.round(v * 1000) / 1000), rotDeg: object.rotDeg };
+  },
+  /** What moves along when this object goes to `to`. */
+  riders(object, to, map, assets) {
+    const self = String(map.placedObjects.indexOf(object));
+    return standing(map, assets).filter((thing) => thing.surface?.hostKey === self).map((thing) => {
+      const { pos, rotDeg } = carriedAlong(thing, object, to);
+      return { object: map.placedObjects[Number(thing.key)], pos: pos.map((v) => Math.round(v * 1000) / 1000), rotDeg };
+    });
+  },
+  standsOn(object, map, assets) {
+    const surface = standing(map, assets)[map.placedObjects.indexOf(object)]?.surface;
+    return surface ? map.placedObjects[Number(surface.hostKey)] : null;
+  },
   snapWallMounted(requested, def, map, maxDistance) {
     return snapWallMountedPlacement(requested, def, map.walls, map.floors, map.gridSize, maxDistance);
   },

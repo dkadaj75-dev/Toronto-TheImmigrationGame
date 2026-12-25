@@ -1,4 +1,4 @@
-import { nearestFreeSurfaceSocket, placeSettingFor, retainedSurfaceSocket, surfaceOccupantId, surfaceSocketWorld } from '../game/surfaces';
+import { carriedAlong, nearestFreeSurfaceSocket, placeSettingFor, retainedSurfaceSocket, surfaceOccupantId, surfaceSocketWorld, whatStandsWhere } from '../game/surfaces';
 
 let failures = 0;
 function eq(name: string, actual: unknown, expected: unknown) {
@@ -51,4 +51,21 @@ console.log('surfaces.test - a plate goes straight ahead of whoever sits there')
 }
 
 if (failures) process.exit(1);
+console.log('surfaces.test - what stands on what');
+{
+  const byId = new Map(Object.entries({ table: { surfaceSockets: [{ offset: [-0.5, 0] as [number, number], y: 0.8 }, { offset: [0.5, 0] as [number, number], y: 0.8 }] }, pot: { placeableOnSurface: true }, chair: {} }));
+  const things = whatStandsWhere([
+    { key: 'table', asset: 'table', pos: [2, 2], rotDeg: 90 },
+    { key: 'left', asset: 'pot', pos: [2, 2.45], rotDeg: 0 }, // the table is turned: its left spot is at +z
+    { key: 'second', asset: 'pot', pos: [2.05, 2.5], rotDeg: 0 }, // that spot is taken by then
+    { key: 'floor', asset: 'pot', pos: [2, 2], rotDeg: 0 }, // the middle of the table is no spot
+    { key: 'chair', asset: 'chair', pos: [2, 1.5], rotDeg: 0 }, // not something one puts on a table
+    { key: 'gone', asset: 'pot', pos: [9, 9], rotDeg: 0, surface: { hostKey: 'sold', index: 0, y: 0.8 } },
+  ], byId);
+  eq('each stands where it was put', Object.fromEntries(things.map((thing) => [thing.key, thing.surface ? `${thing.surface.hostKey}/${thing.surface.index} ${thing.surface.y}` : 'floor'])),
+    { table: 'floor', left: 'table/0 0.8', second: 'floor', floor: 'floor', chair: 'floor', gone: 'floor' });
+  const moved = carriedAlong({ pos: [2, 2.45], rotDeg: 0 }, { pos: [2, 2], rotDeg: 90 }, { pos: [5, 6], rotDeg: 180 });
+  eq('it keeps its place on a table that is moved and turned', [moved.pos.map((v) => Math.round(v * 100) / 100), moved.rotDeg], [[5.45, 6], 90]);
+}
+
 console.log('\nall surface tests passed');
