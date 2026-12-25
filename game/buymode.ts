@@ -34,6 +34,7 @@
 import * as THREE from 'three';
 import type { AssetDef, AssetsData, GameData } from './data';
 import { footprintRect, rectsOverlap, type Rect } from './accidents';
+import { pointInPolygon } from './textures';
 import {
   applyAssetPlacement, attachAssetLight, attachMesh, makeStandIn,
   resolveAssetPlacementTransform, resolveMeshFitTransform,
@@ -128,18 +129,6 @@ export function wallRect(wall: WallSeg, thickness = WALL_THICKNESS): Rect {
 export interface OtherInstance { key: string; pos: [number, number]; rotDeg: number; footprint: [number, number]; }
 
 export interface FloorDef { id: string; polygon: [number, number][]; material?: string }
-
-/** Same point-in-polygon test nav.ts's bakeNavGrid uses for cell walkability (kept private there),
- *  duplicated here (pure, no import cycle) so placement validity and nav agree on what "floor"
- *  means for a single point. */
-function pointInPolygon(x: number, z: number, poly: [number, number][]): boolean {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, zi] = poly[i], [xj, zj] = poly[j];
-    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
-  }
-  return inside;
-}
 
 export interface WallMountPlacement { pos: [number, number]; rotDeg: number; wallIndex: number }
 
@@ -1125,7 +1114,7 @@ export class BuyModeController {
   private buildAdditionGroup(addition: OverlayAddition, def: AssetDef) {
     const group = makeStandIn(def);
     this.applyAdditionPlacement(group, addition, def);
-    group.userData = { assetId: def.id, interactions: def.interactions, buyKey: addition.key, assetStateKey: `player:${addition.key}` };
+    group.userData = { ...group.userData, assetId: def.id, interactions: def.interactions, buyKey: addition.key, assetStateKey: `player:${addition.key}` };
     attachAssetLight(group, def);
     attachMesh(group, def);
     this.additionGroups.set(addition.key, group);

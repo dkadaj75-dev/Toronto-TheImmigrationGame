@@ -26,7 +26,7 @@
 import * as THREE from 'three';
 import type { AssetDef, GameData, TuningData } from './data';
 import {
-  attachMesh, loadMeshTemplate, normalizeModelToFootprint, applyMeshFit, normalizeMeshUrl,
+  attachMesh, loadMeshTemplate, fitModel, normalizeMeshUrl,
   type TrackInitialLoad,
 } from './world';
 import { DEFAULT_APERTURE_HEIGHT } from './wallaperture';
@@ -387,7 +387,7 @@ export class ExteriorDoorTransit {
  *  sharedResource so the disposal sweep skips template-shared geometry/materials. */
 function tagClonedMeshes(obj: THREE.Object3D): void {
   obj.traverse((o) => {
-    if (o instanceof THREE.Mesh) { o.castShadow = true; o.userData.sharedResource = true; }
+    if (o instanceof THREE.Mesh) { o.castShadow = o.receiveShadow = true; o.userData.sharedResource = true; }
   });
 }
 
@@ -559,8 +559,7 @@ export function createDoorInstance(door: DoorEntry, def: AssetDef, tuning: Tunin
     ready = loadMeshTemplate(url)
       .then((template) => {
         const model = template.clone(true); // never mutate the cached template
-        normalizeModelToFootprint(model, def.footprint);
-        applyMeshFit(model, def.meshFit);
+        fitModel(model, def);
         const paneObj = model.getObjectByName(pane.paneNode!);
         if (!paneObj) {
           console.warn(`Door "${def.id}": pane node "${pane.paneNode}" not found in ${url} — swinging the whole asset instead.`);
@@ -584,8 +583,7 @@ export function createDoorInstance(door: DoorEntry, def: AssetDef, tuning: Tunin
         console.warn(`Door "${def.id}": pane mesh "${paneUrl}" failed to load — keeping frame + stand-in pane swing.`);
         if (frameT) {
           const fm = frameT.clone(true);
-          normalizeModelToFootprint(fm, def.footprint);
-          applyMeshFit(fm, def.meshFit);
+          fitModel(fm, def);
           tagClonedMeshes(fm);
           frameGroup.add(fm);
         } else {
@@ -600,8 +598,7 @@ export function createDoorInstance(door: DoorEntry, def: AssetDef, tuning: Tunin
       const combined = new THREE.Group();
       combined.add(frameT.clone(true), paneT.clone(true));
       const paneModel = combined.children[1];
-      normalizeModelToFootprint(combined, def.footprint);
-      applyMeshFit(combined, def.meshFit);
+      fitModel(combined, def);
       performSplit(combined, paneModel);
     });
   }

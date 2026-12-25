@@ -23,8 +23,8 @@
       "sellPrice": 340,
       "environmentScore": 3,
       "footprint": [
-        2,
-        1
+        2.05,
+        0.95
       ],
       "seats": 2,
       "interactions": [
@@ -35,18 +35,18 @@
       "usePose": {
         "sit": {
           "offset": [
-            0,
-            0
+            -0.48,
+            0.08
           ],
-          "y": -0.05
+          "y": 0.1
         },
         "lie": {
           "offset": [
-            0,
-            0
+            -0.09,
+            0.06
           ],
-          "facingDeg": 90,
-          "y": -0.35
+          "y": -0.375,
+          "facingDeg": 90
         }
       },
       "combustibility": {
@@ -63,20 +63,23 @@
       "useLocations": {
         "sit": [
           {
-            "y": 0.5,
             "offset": [
-              -0.45,
-              0
-            ]
+              -0.48,
+              0.08
+            ],
+            "y": 0.1
           },
           {
-            "y": 0.5,
             "offset": [
-              0.45,
-              0
-            ]
+              0.48,
+              0.08
+            ],
+            "y": 0.1
           }
         ]
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -88,8 +91,8 @@
       "sellPrice": 135,
       "environmentScore": 2,
       "footprint": [
-        1,
-        1
+        0.75,
+        0.8
       ],
       "seats": 1,
       "interactions": [
@@ -98,7 +101,11 @@
       "seatTarget": true,
       "usePose": {
         "sit": {
-          "y": 0.15,
+          "offset": [
+            0,
+            0.01
+          ],
+          "y": 0.045,
           "facingDeg": 0
         }
       },
@@ -109,7 +116,10 @@
       "needMultipliers": {
         "comfort": 1.1
       },
-      "icon": "icons/kit/armchair.png"
+      "icon": "icons/kit/armchair.png",
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "dining_chair",
@@ -130,7 +140,11 @@
       "seatTarget": true,
       "usePose": {
         "sit": {
-          "y": 0.15
+          "offset": [
+            0,
+            0.01
+          ],
+          "y": 0.08
         }
       },
       "combustibility": {
@@ -152,8 +166,8 @@
       "environmentScore": 3,
       "survivalImportance": 100,
       "footprint": [
-        1.75,
-        2.5
+        1.65,
+        2.25
       ],
       "interactions": [
         "sleep"
@@ -162,15 +176,17 @@
         "lie": {
           "offset": [
             0,
-            -0.2
+            -0.17
           ],
-          "y": -0.4
+          "y": -0.335
         },
         "sit": {
           "offset": [
-            0,
-            -0.5
-          ]
+            0.36,
+            0.1
+          ],
+          "y": 0.13,
+          "facingDeg": 90
         }
       },
       "combustibility": {
@@ -180,6 +196,45 @@
       "icon": "icons/kit/bed.png",
       "needMultipliers": {
         "comfort": 1.5
+      },
+      "meshFit": {
+        "realSize": true
+      },
+      "useLocations": {
+        "sit": [
+          {
+            "offset": [
+              0.36,
+              0.1
+            ],
+            "y": 0.13,
+            "facingDeg": 90
+          },
+          {
+            "offset": [
+              -0.36,
+              0.1
+            ],
+            "y": 0.13,
+            "facingDeg": 270
+          }
+        ],
+        "lie": [
+          {
+            "offset": [
+              -0.36,
+              -0.17
+            ],
+            "y": -0.335
+          },
+          {
+            "offset": [
+              0.36,
+              -0.17
+            ],
+            "y": -0.335
+          }
+        ]
       }
     },
     {
@@ -192,8 +247,8 @@
       "environmentScore": 1,
       "survivalImportance": 90,
       "footprint": [
-        1,
-        1
+        0.75,
+        0.75
       ],
       "interactions": [
         "eat",
@@ -221,7 +276,10 @@
           ]
         }
       ],
-      "useHeight": 1.1
+      "useHeight": 1.1,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "stove",
@@ -286,7 +344,15 @@
           ]
         }
       ],
-      "useHeight": 0.93
+      "useHeight": 0.93,
+      "meshFit": {
+        "realSize": true,
+        "scale": [
+          1.1,
+          1,
+          1
+        ]
+      }
     },
     {
       "id": "counter",
@@ -314,7 +380,10 @@
           "y": 0.92
         }
       ],
-      "icon": "icons/kit/counter.png"
+      "icon": "icons/kit/counter.png",
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "dining_table",
@@ -335,14 +404,14 @@
             -0.55,
             0
           ],
-          "y": 0.78
+          "y": 0.77
         },
         {
           "offset": [
             0.55,
             0
           ],
-          "y": 0.78
+          "y": 0.77
         }
       ],
       "meshFit": {
@@ -363,19 +432,19 @@
       "sellPrice": 225,
       "environmentScore": 0,
       "footprint": [
-        1,
-        1
+        0.6,
+        0.9
       ],
       "interactions": [
         "use_toilet"
       ],
       "usePose": {
         "sit": {
-          "y": 0.05,
           "offset": [
             0,
-            0.15
-          ]
+            0.1
+          ],
+          "y": 0.08
         }
       },
       "icon": "icons/kit/toilet.png",
@@ -386,7 +455,10 @@
           "angleDeg": -95,
           "openSeconds": 0.4
         }
-      ]
+      ],
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "shower",
@@ -434,7 +506,8 @@
           "offset": [
             0,
             0
-          ]
+          ],
+          "y": 0.06
         }
       },
       "_usePoseNote": "ROADMAP_NEXT B2-3: offset [0,0] = footprint center = inside the shower stall (the shower action's animation is 'stand_use', a standing pose — without this explicit usePose.use entry the sim would stay at its walk-up approach spot just outside the footprint, per usePoseFor's 'no default for use' rule).",
@@ -454,7 +527,10 @@
           "holdSeconds": 1.2
         }
       ],
-      "useHeight": 1
+      "useHeight": 1,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "sink",
@@ -477,7 +553,7 @@
         0,
         0
       ],
-      "useHeight": 0.88
+      "useHeight": 0.8
     },
     {
       "id": "tv",
@@ -574,8 +650,8 @@
       "sellPrice": 375,
       "environmentScore": 1,
       "footprint": [
-        1,
-        1
+        0.45,
+        0.45
       ],
       "interactions": [
         "use_phone",
@@ -583,7 +659,10 @@
         "play"
       ],
       "icon": "icons/kit/phone.png",
-      "useHeight": 0.02
+      "useHeight": 0.86,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "lamp",
@@ -630,8 +709,8 @@
       "sellPrice": 75,
       "environmentScore": 2,
       "footprint": [
-        0.45,
-        0.16
+        0.2,
+        0.2
       ],
       "interactions": [
         "turn_on",
@@ -655,7 +734,10 @@
       "needMultipliers": {
         "environment": 0.5
       },
-      "useHeight": 0
+      "useHeight": 0,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "canvas",
@@ -666,15 +748,18 @@
       "sellPrice": 60,
       "environmentScore": 3,
       "footprint": [
-        1.2,
-        0.1
+        0.8,
+        0.06
       ],
       "interactions": [],
       "wallMounted": {
         "heightY": 1.75
       },
       "icon": "icons/kit/canvas.png",
-      "blocksNav": false
+      "blocksNav": false,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "door_basic",
@@ -852,8 +937,8 @@
       "sellPrice": 65,
       "environmentScore": -1,
       "footprint": [
-        0.5,
-        0.5
+        0.42,
+        0.45
       ],
       "interactions": [
         "empty_garbage"
@@ -880,7 +965,10 @@
           "holdSeconds": 1.5
         }
       ],
-      "useHeight": 0.72
+      "useHeight": 0.64,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "dirty_dishes",
@@ -891,8 +979,8 @@
       "sellPrice": 0,
       "environmentScore": -5,
       "footprint": [
-        0.25,
-        0.25
+        0.27,
+        0.27
       ],
       "interactions": [
         "wash_dishes",
@@ -905,22 +993,25 @@
       "_note": "Spawned waste transient. Its authored Clean up action carries this exact instance to a compatible container and consumes one capacity unit.",
       "carryHandle": [
         0,
-        0,
-        -0.126
+        0.01,
+        -0.13
       ],
-      "containerSpace": 1
+      "containerSpace": 1,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "snack",
       "name": "Arepa con queso",
       "category": "transient",
-      "mesh": "models/kit/arepa.glb",
+      "mesh": "models/kit/snack.glb",
       "buyPrice": 0,
       "sellPrice": 0,
       "environmentScore": 0,
       "footprint": [
-        0.25,
-        0.25
+        0.2,
+        0.2
       ],
       "interactions": [
         "consume_food",
@@ -939,25 +1030,28 @@
       ],
       "carryHandle": [
         0,
-        0.08,
-        -0.06
+        0.01,
+        -0.095
       ],
       "containerSpace": 1,
       "featureCategories": [
         "kitchen"
-      ]
+      ],
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "meal",
       "name": "Bandeja paisa",
       "category": "transient",
-      "mesh": "models/kit/bandeja.glb",
+      "mesh": "models/kit/meal.glb",
       "buyPrice": 0,
       "sellPrice": 0,
       "environmentScore": 0,
       "footprint": [
-        0.25,
-        0.25
+        0.27,
+        0.27
       ],
       "interactions": [
         "consume_food",
@@ -976,10 +1070,13 @@
       ],
       "carryHandle": [
         0,
-        0,
-        -0.127
+        0.01,
+        -0.13
       ],
-      "containerSpace": 2
+      "containerSpace": 2,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "rotten_food",
@@ -990,8 +1087,8 @@
       "sellPrice": 0,
       "environmentScore": -2,
       "footprint": [
-        0.25,
-        0.25
+        0.26,
+        0.26
       ],
       "interactions": [
         "throw_away_food"
@@ -1002,10 +1099,13 @@
       "buyable": false,
       "carryHandle": [
         0,
-        0,
-        -0.14
+        0.01,
+        -0.125
       ],
-      "containerSpace": 1
+      "containerSpace": 1,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "garbage_bag",
@@ -1085,7 +1185,7 @@
         {
           "node": "fridge_door",
           "axis": "y",
-          "angleDeg": -85,
+          "angleDeg": 85,
           "openSeconds": 0.8,
           "closeSeconds": 0.55,
           "holdSeconds": 2.4
@@ -1093,7 +1193,7 @@
         {
           "node": "freezer_door",
           "axis": "y",
-          "angleDeg": -95,
+          "angleDeg": 95,
           "openSeconds": 0.35,
           "holdSeconds": 1.6,
           "actions": [
@@ -1101,7 +1201,11 @@
           ]
         }
       ],
-      "useHeight": 1.1
+      "useHeight": 1.1,
+      "meshFit": {
+        "realSize": true,
+        "scale": 0.93
+      }
     },
     {
       "id": "kitchen_sink",
@@ -1172,11 +1276,11 @@
       },
       "usePose": {
         "lie": {
-          "y": -0.2,
           "offset": [
             0,
-            -0.1
-          ]
+            -0.06
+          ],
+          "y": -0.3
         }
       },
       "icon": "icons/kit/rustic_bed.png"
@@ -1190,19 +1294,19 @@
       "sellPrice": 225,
       "environmentScore": 0,
       "footprint": [
-        1,
-        1
+        0.62,
+        0.8
       ],
       "interactions": [
         "use_toilet"
       ],
       "usePose": {
         "sit": {
-          "y": 0.05,
           "offset": [
             0,
-            0.15
-          ]
+            0.08
+          ],
+          "y": 0.08
         }
       },
       "icon": "icons/kit/basement_toilet.png",
@@ -1307,8 +1411,12 @@
       "seatTarget": true,
       "usePose": {
         "sit": {
-          "facingDeg": 0,
-          "y": -0.08
+          "offset": [
+            0,
+            0.03
+          ],
+          "y": 0.015,
+          "facingDeg": 0
         }
       },
       "combustibility": {
@@ -1317,13 +1425,6 @@
       },
       "needMultipliers": {
         "comfort": 1
-      },
-      "useLocations": {
-        "sit": [
-          {
-            "y": 0
-          }
-        ]
       },
       "icon": "icons/kit/oldarmchair.png"
     },
@@ -1355,6 +1456,7 @@
       ],
       "icon": "icons/kit/mirror.png",
       "meshFit": {
+        "realSize": true,
         "yOffset": 1.05,
         "zOffset": -0.03
       },
@@ -1369,8 +1471,8 @@
       "sellPrice": 0,
       "environmentScore": 0,
       "footprint": [
-        0.15,
-        0.1
+        0.18,
+        0.14
       ],
       "interactions": [
         "drink_coffee",
@@ -1397,10 +1499,13 @@
       ],
       "carryHandle": [
         0,
-        0.08,
-        -0.06
+        0.05,
+        -0.045
       ],
-      "containerSpace": 1
+      "containerSpace": 1,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "coffee_machine",
@@ -1412,7 +1517,7 @@
       "environmentScore": 1,
       "footprint": [
         0.25,
-        0.25
+        0.33
       ],
       "interactions": [
         "make_coffee"
@@ -1430,7 +1535,10 @@
         "ratePerHour": 0.01
       },
       "icon": "icons/kit/coffee_machine.png",
-      "useHeight": 0.2
+      "useHeight": 0.26,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "book",
@@ -1459,7 +1567,10 @@
         0,
         0.081
       ],
-      "buyable": false
+      "buyable": false,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "beer",
@@ -1491,9 +1602,12 @@
       "carryHandle": [
         0,
         0.08,
-        -0.06
+        -0.035
       ],
-      "containerSpace": 1
+      "containerSpace": 1,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "wine",
@@ -1524,10 +1638,13 @@
       ],
       "carryHandle": [
         0,
-        0.08,
-        -0.06
+        0.07,
+        -0.03
       ],
-      "containerSpace": 1
+      "containerSpace": 1,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "empty_bottle",
@@ -1538,8 +1655,8 @@
       "sellPrice": 0,
       "environmentScore": -3,
       "footprint": [
-        0.25,
-        0.25
+        0.07,
+        0.07
       ],
       "interactions": [
         "clean_up"
@@ -1551,10 +1668,13 @@
       "_note": "Alcohol slice: waste transient left after drinking, mirrors dirty_dishes. Its Clean up deposit action carries it to a compatible garbage can.",
       "carryHandle": [
         0,
-        0.08,
-        -0.06
+        0.09,
+        -0.03
       ],
-      "containerSpace": 1
+      "containerSpace": 1,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "washer",
@@ -1607,13 +1727,16 @@
       "surfaceSockets": [
         {
           "offset": [
-            0,
-            0
+            -0.12,
+            0.1
           ],
-          "y": 0.88
+          "y": 0.9
         }
       ],
-      "useHeight": 0.55
+      "useHeight": 0.55,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "microwave",
@@ -1654,7 +1777,10 @@
         "chancePercent": 25,
         "delaySeconds": 5
       },
-      "useHeight": 0.12
+      "useHeight": 0.14,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "greca",
@@ -1665,8 +1791,8 @@
       "sellPrice": 18,
       "environmentScore": 1,
       "footprint": [
-        0.25,
-        0.25
+        0.2,
+        0.15
       ],
       "interactions": [
         "make_tinto"
@@ -1679,14 +1805,17 @@
       "movingParts": [
         {
           "node": "lid",
-          "axis": "y",
-          "angleDeg": 70,
+          "axis": "z",
+          "angleDeg": -100,
           "openSeconds": 0.3,
           "holdSeconds": 0.8
         }
       ],
       "placeableOnSurface": true,
-      "useHeight": 0.18
+      "useHeight": 0.2,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "desk",
@@ -1698,7 +1827,7 @@
       "environmentScore": 2,
       "footprint": [
         1.25,
-        0.75
+        1.15
       ],
       "interactions": [
         "refresh_ircc",
@@ -1714,7 +1843,7 @@
         {
           "node": "laptop_lid",
           "axis": "x",
-          "angleDeg": -22,
+          "angleDeg": -75,
           "openSeconds": 0.5
         },
         {
@@ -1730,7 +1859,21 @@
       "power": {
         "ratePerHour": 0.1
       },
-      "useHeight": 0.78
+      "useHeight": 0.76,
+      "meshFit": {
+        "realSize": true
+      },
+      "usePose": {
+        "sit": {
+          "offset": [
+            0,
+            0.28
+          ],
+          "y": 0.13,
+          "facingDeg": 180
+        }
+      },
+      "seatTarget": true
     },
     {
       "id": "hammock",
@@ -1741,8 +1884,8 @@
       "sellPrice": 168,
       "environmentScore": 4,
       "footprint": [
-        2.13,
-        0.96
+        2.1,
+        0.95
       ],
       "interactions": [
         "swing_hammock"
@@ -1755,15 +1898,18 @@
       "usePose": {
         "lie": {
           "offset": [
-            0,
+            -0.09,
             0
           ],
-          "y": 0.02,
+          "y": -0.4,
           "facingDeg": 90
         }
       },
       "needMultipliers": {
         "comfort": 1.3
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -1775,12 +1921,15 @@
       "sellPrice": 98,
       "environmentScore": 4,
       "footprint": [
-        2,
+        2.3,
         1.5
       ],
       "interactions": [],
       "icon": "icons/kit/rug.png",
-      "blocksNav": false
+      "blocksNav": false,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "plant",
@@ -1791,14 +1940,17 @@
       "sellPrice": 31,
       "environmentScore": 3,
       "footprint": [
-        0.68,
-        0.6
+        0.7,
+        0.68
       ],
       "interactions": [
         "talk_to_plant"
       ],
       "icon": "icons/kit/plant.png",
-      "useHeight": 0.55
+      "useHeight": 0.5,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "stereo",
@@ -1810,7 +1962,7 @@
       "environmentScore": 3,
       "footprint": [
         1,
-        0.42
+        0.47
       ],
       "interactions": [
         "dance_salsa"
@@ -1856,7 +2008,10 @@
       "power": {
         "ratePerHour": 0.1
       },
-      "useHeight": 0.85
+      "useHeight": 0.92,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "treadmill",
@@ -1867,7 +2022,7 @@
       "sellPrice": 420,
       "environmentScore": 0,
       "footprint": [
-        0.75,
+        0.85,
         1.5
       ],
       "interactions": [
@@ -1880,14 +2035,17 @@
             0,
             0.1
           ],
-          "y": 0.17,
+          "y": 0.115,
           "facingDeg": 180
         }
       },
       "power": {
         "ratePerHour": 0.15
       },
-      "useHeight": 1.1
+      "useHeight": 1.1,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "shrine",
@@ -1898,8 +2056,8 @@
       "sellPrice": 49,
       "environmentScore": 3,
       "footprint": [
-        0.5,
-        0.42
+        0.46,
+        0.46
       ],
       "interactions": [
         "pray"
@@ -1913,7 +2071,10 @@
         "defaultOn": true,
         "environmentBonus": 2
       },
-      "useHeight": 1
+      "useHeight": 0.95,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "flag_colombia",
@@ -1932,7 +2093,10 @@
       "wallMounted": {
         "heightY": 2
       },
-      "blocksNav": false
+      "blocksNav": false,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "poster_canada",
@@ -1951,7 +2115,10 @@
       "wallMounted": {
         "heightY": 1.6
       },
-      "blocksNav": false
+      "blocksNav": false,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "poster_raccoon",
@@ -1970,7 +2137,10 @@
       "wallMounted": {
         "heightY": 1.6
       },
-      "blocksNav": false
+      "blocksNav": false,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "party_lights",
@@ -1997,6 +2167,9 @@
         "yOffset": 0,
         "defaultOn": true,
         "environmentBonus": 2
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -2008,8 +2181,8 @@
       "sellPrice": 42,
       "environmentScore": 1,
       "footprint": [
-        0.5,
-        0.28
+        0.3,
+        0.35
       ],
       "interactions": [
         "warm_up"
@@ -2041,7 +2214,11 @@
         "defaultOn": true,
         "environmentBonus": 0
       },
-      "useHeight": 0.8
+      "useHeight": 0.35,
+      "meshFit": {
+        "realSize": true,
+        "scale": 1.2
+      }
     },
     {
       "id": "dresser",
@@ -2093,7 +2270,10 @@
           "holdSeconds": 1.6
         }
       ],
-      "useHeight": 0.85
+      "useHeight": 0.9,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "nightstand",
@@ -2129,7 +2309,7 @@
       "sellPrice": 0,
       "environmentScore": -4,
       "footprint": [
-        1.04,
+        1.07,
         0.73
       ],
       "interactions": [
@@ -2137,13 +2317,16 @@
         "toss_boxes"
       ],
       "icon": "icons/kit/boxes.png",
-      "useHeight": 0.5,
+      "useHeight": 0.75,
       "buyable": false,
       "sellable": false,
       "clearedBy": [
         "unpack_boxes",
         "toss_boxes"
-      ]
+      ],
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "raccoon",
@@ -2154,8 +2337,8 @@
       "sellPrice": 91,
       "environmentScore": 2,
       "footprint": [
-        0.45,
-        0.82
+        0.4,
+        0.78
       ],
       "interactions": [
         "pet_raccoon"
@@ -2169,7 +2352,10 @@
           "openSeconds": 0.5
         }
       ],
-      "useHeight": 0.34
+      "useHeight": 0.42,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "cafe_counter",
@@ -2194,7 +2380,10 @@
         0,
         0
       ],
-      "useHeight": 1
+      "useHeight": 1,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "espresso_machine",
@@ -2217,7 +2406,10 @@
         "kitchen"
       ],
       "placeableOnSurface": true,
-      "useHeight": 0.2
+      "useHeight": 0.3,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "cafe_table",
@@ -2228,8 +2420,8 @@
       "sellPrice": 77,
       "environmentScore": 1,
       "footprint": [
-        0.75,
-        0.75
+        0.8,
+        0.8
       ],
       "interactions": [],
       "icon": "icons/kit/cafe_table.png",
@@ -2237,11 +2429,14 @@
         {
           "offset": [
             0,
-            0.1
+            0.12
           ],
-          "y": 0.74
+          "y": 0.75
         }
-      ]
+      ],
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "stool",
@@ -2252,8 +2447,8 @@
       "sellPrice": 31,
       "environmentScore": 1,
       "footprint": [
-        0.4,
-        0.4
+        0.42,
+        0.42
       ],
       "interactions": [
         "sit"
@@ -2266,11 +2461,18 @@
       "seatTarget": true,
       "usePose": {
         "sit": {
-          "y": 0.22
+          "offset": [
+            0,
+            0
+          ],
+          "y": 0.23
         }
       },
       "needMultipliers": {
         "comfort": 0.6
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -2290,7 +2492,10 @@
       "wallMounted": {
         "heightY": 1.9
       },
-      "blocksNav": false
+      "blocksNav": false,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "bar_counter",
@@ -2311,7 +2516,10 @@
       ],
       "icon": "icons/kit/bar_counter.png",
       "buyable": false,
-      "useHeight": 1.1
+      "useHeight": 1.1,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "bar_shelf",
@@ -2323,10 +2531,13 @@
       "environmentScore": 3,
       "footprint": [
         2,
-        0.4
+        0.43
       ],
       "interactions": [],
-      "icon": "icons/kit/bar_shelf.png"
+      "icon": "icons/kit/bar_shelf.png",
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "dance_floor",
@@ -2350,7 +2561,8 @@
           "offset": [
             0,
             0
-          ]
+          ],
+          "y": 0.035
         }
       },
       "light": {
@@ -2360,6 +2572,9 @@
         "yOffset": 1.6,
         "defaultOn": true,
         "environmentBonus": 2
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -2372,7 +2587,7 @@
       "environmentScore": 4,
       "footprint": [
         1.5,
-        0.75
+        0.68
       ],
       "interactions": [
         "request_song"
@@ -2399,7 +2614,10 @@
           ]
         }
       ],
-      "useHeight": 1.05
+      "useHeight": 1.0,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "neon_rumba",
@@ -2426,6 +2644,9 @@
         "yOffset": 0,
         "defaultOn": true,
         "environmentBonus": 2
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -2437,11 +2658,15 @@
       "sellPrice": 210,
       "environmentScore": 5,
       "footprint": [
-        1.5,
-        1.5
+        0.8,
+        0.8
       ],
       "interactions": [],
-      "icon": "icons/kit/maple_tree.png"
+      "icon": "icons/kit/maple_tree.png",
+      "meshFit": {
+        "realSize": true,
+        "scale": 0.85
+      }
     },
     {
       "id": "green_tree",
@@ -2452,11 +2677,15 @@
       "sellPrice": 154,
       "environmentScore": 4,
       "footprint": [
-        1.5,
-        1.5
+        0.8,
+        0.8
       ],
       "interactions": [],
-      "icon": "icons/kit/green_tree.png"
+      "icon": "icons/kit/green_tree.png",
+      "meshFit": {
+        "realSize": true,
+        "scale": 0.9
+      }
     },
     {
       "id": "park_bench",
@@ -2468,7 +2697,7 @@
       "environmentScore": 2,
       "footprint": [
         1.5,
-        0.75
+        0.7
       ],
       "interactions": [
         "sit",
@@ -2482,37 +2711,44 @@
       "seatTarget": true,
       "usePose": {
         "sit": {
-          "y": 0.16
+          "offset": [
+            -0.38,
+            -0.05
+          ],
+          "y": 0.075
         },
         "lie": {
           "offset": [
-            0,
-            0
+            -0.09,
+            -0.02
           ],
-          "y": -0.05,
+          "y": -0.415,
           "facingDeg": 90
         }
       },
       "useLocations": {
         "sit": [
           {
-            "y": 0.16,
             "offset": [
               -0.38,
-              0
-            ]
+              -0.05
+            ],
+            "y": 0.075
           },
           {
-            "y": 0.16,
             "offset": [
               0.38,
-              0
-            ]
+              -0.05
+            ],
+            "y": 0.075
           }
         ]
       },
       "needMultipliers": {
         "comfort": 0.8
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -2524,7 +2760,7 @@
       "sellPrice": 630,
       "environmentScore": 1,
       "footprint": [
-        1.5,
+        1.55,
         1.5
       ],
       "interactions": [
@@ -2541,7 +2777,10 @@
         }
       ],
       "buyable": false,
-      "useHeight": 1
+      "useHeight": 0.95,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "streetlamp",
@@ -2564,6 +2803,9 @@
         "yOffset": 2.4,
         "defaultOn": true,
         "environmentBonus": 2
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -2575,11 +2817,14 @@
       "sellPrice": 490,
       "environmentScore": 6,
       "footprint": [
-        3,
+        3.16,
         2.1
       ],
       "interactions": [],
-      "icon": "icons/kit/pond.png"
+      "icon": "icons/kit/pond.png",
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "goose",
@@ -2591,7 +2836,7 @@
       "environmentScore": 0,
       "footprint": [
         0.4,
-        0.78
+        0.82
       ],
       "interactions": [
         "negotiate_goose"
@@ -2607,7 +2852,10 @@
         }
       ],
       "buyable": false,
-      "useHeight": 0.5
+      "useHeight": 0.72,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "bbq",
@@ -2618,8 +2866,8 @@
       "sellPrice": 105,
       "environmentScore": 2,
       "footprint": [
-        0.8,
-        0.55
+        0.84,
+        0.58
       ],
       "interactions": [
         "grill_chorizo"
@@ -2652,7 +2900,10 @@
           ]
         }
       ],
-      "useHeight": 0.76
+      "useHeight": 0.85,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "picnic_table",
@@ -2675,24 +2926,27 @@
       "useLocations": {
         "sit": [
           {
-            "y": 0.17,
             "offset": [
               -0.4,
               -0.6
-            ]
+            ],
+            "y": 0.08
           },
           {
-            "y": 0.17,
             "offset": [
               0.4,
               0.6
             ],
+            "y": 0.08,
             "facingDeg": 180
           }
         ]
       },
       "needMultipliers": {
         "comfort": 0.6
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -2704,8 +2958,8 @@
       "sellPrice": 0,
       "environmentScore": -1,
       "footprint": [
-        0.55,
-        0.42
+        0.57,
+        0.49
       ],
       "interactions": [
         "collect_empties"
@@ -2715,7 +2969,10 @@
       "container": {
         "capacity": 20
       },
-      "useHeight": 0.82
+      "useHeight": 1.0,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "study_desk",
@@ -2727,7 +2984,7 @@
       "environmentScore": 2,
       "footprint": [
         1.25,
-        0.7
+        1.25
       ],
       "interactions": [
         "study_english",
@@ -2737,14 +2994,20 @@
       ],
       "icon": "icons/kit/study_desk.png",
       "usePose": {
-        "use": {
+        "sit": {
           "offset": [
             0,
-            0.62
-          ]
+            0.34
+          ],
+          "y": 0.13,
+          "facingDeg": 180
         }
       },
-      "useHeight": 0.78
+      "useHeight": 0.76,
+      "meshFit": {
+        "realSize": true
+      },
+      "seatTarget": true
     },
     {
       "id": "bench_press",
@@ -2756,7 +3019,7 @@
       "environmentScore": 0,
       "footprint": [
         1.5,
-        1.35
+        1.3
       ],
       "interactions": [
         "bench_press"
@@ -2779,8 +3042,11 @@
             0,
             0.05
           ],
-          "y": -0.08
+          "y": -0.42
         }
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -2793,7 +3059,7 @@
       "environmentScore": 1,
       "footprint": [
         0.75,
-        0.75
+        0.78
       ],
       "interactions": [
         "punch_landlord"
@@ -2808,7 +3074,10 @@
           "holdSeconds": 0
         }
       ],
-      "useHeight": 1.2
+      "useHeight": 1.25,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "weight_rack",
@@ -2819,14 +3088,17 @@
       "sellPrice": 182,
       "environmentScore": 0,
       "footprint": [
-        1.45,
-        0.4
+        1.42,
+        0.43
       ],
       "interactions": [
         "lift_dumbbells"
       ],
       "icon": "icons/kit/weight_rack.png",
-      "useHeight": 0.75
+      "useHeight": 0.8,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "service_desk",
@@ -2848,7 +3120,10 @@
       ],
       "icon": "icons/kit/service_desk.png",
       "buyable": false,
-      "useHeight": 1.06
+      "useHeight": 1.06,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "ticket_machine",
@@ -2867,7 +3142,10 @@
       ],
       "icon": "icons/kit/ticket_machine.png",
       "buyable": false,
-      "useHeight": 1
+      "useHeight": 1.05,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "waiting_chairs",
@@ -2878,8 +3156,8 @@
       "sellPrice": 84,
       "environmentScore": -1,
       "footprint": [
-        1.9,
-        0.56
+        1.86,
+        0.54
       ],
       "interactions": [
         "sit"
@@ -2893,30 +3171,33 @@
       "useLocations": {
         "sit": [
           {
-            "y": 0.16,
             "offset": [
               -0.66,
-              0.03
-            ]
+              -0.02
+            ],
+            "y": 0.045
           },
           {
-            "y": 0.16,
             "offset": [
               0,
-              0.03
-            ]
+              -0.02
+            ],
+            "y": 0.045
           },
           {
-            "y": 0.16,
             "offset": [
               0.66,
-              0.03
-            ]
+              -0.02
+            ],
+            "y": 0.055
           }
         ]
       },
       "needMultipliers": {
         "comfort": 0.5
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -2944,6 +3225,9 @@
         "yOffset": 0,
         "defaultOn": true,
         "environmentBonus": 2
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -2955,11 +3239,14 @@
       "sellPrice": 42,
       "environmentScore": 2,
       "footprint": [
-        0.72,
-        0.32
+        0.35,
+        0.35
       ],
       "interactions": [],
-      "icon": "icons/kit/flag_canada.png"
+      "icon": "icons/kit/flag_canada.png",
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "water_cooler",
@@ -2970,14 +3257,17 @@
       "sellPrice": 91,
       "environmentScore": 1,
       "footprint": [
-        0.36,
-        0.36
+        0.4,
+        0.38
       ],
       "interactions": [
         "water_cooler_gossip"
       ],
       "icon": "icons/kit/water_cooler.png",
-      "useHeight": 0.78
+      "useHeight": 0.95,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "filing_cabinet",
@@ -3003,7 +3293,10 @@
           ]
         }
       ],
-      "useHeight": 0.85
+      "useHeight": 1.1,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "blackboard",
@@ -3015,14 +3308,17 @@
       "environmentScore": 1,
       "footprint": [
         2,
-        0.06
+        0.08
       ],
       "interactions": [],
       "icon": "icons/kit/blackboard.png",
       "wallMounted": {
         "heightY": 1.55
       },
-      "blocksNav": false
+      "blocksNav": false,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "school_desk",
@@ -3034,7 +3330,7 @@
       "environmentScore": 0,
       "footprint": [
         0.7,
-        0.55
+        1.05
       ],
       "interactions": [
         "attend_lecture"
@@ -3042,14 +3338,20 @@
       "icon": "icons/kit/school_desk.png",
       "buyable": false,
       "usePose": {
-        "use": {
+        "sit": {
           "offset": [
             0,
-            0.5
-          ]
+            0.26
+          ],
+          "y": 0.13,
+          "facingDeg": 180
         }
       },
-      "useHeight": 0.76
+      "useHeight": 0.76,
+      "meshFit": {
+        "realSize": true
+      },
+      "seatTarget": true
     },
     {
       "id": "diploma_printer",
@@ -3061,7 +3363,7 @@
       "environmentScore": 0,
       "footprint": [
         1,
-        0.62
+        0.75
       ],
       "interactions": [
         "enrol",
@@ -3084,7 +3386,10 @@
         }
       ],
       "buyable": false,
-      "useHeight": 0.98
+      "useHeight": 0.9,
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "potted_palm",
@@ -3095,11 +3400,14 @@
       "sellPrice": 38,
       "environmentScore": 3,
       "footprint": [
-        0.7,
-        0.7
+        0.62,
+        0.64
       ],
       "interactions": [],
-      "icon": "icons/kit/potted_palm.png"
+      "icon": "icons/kit/potted_palm.png",
+      "meshFit": {
+        "realSize": true
+      }
     },
     {
       "id": "double_double",
@@ -3124,14 +3432,17 @@
       ],
       "carryHandle": [
         0,
-        0.05,
-        -0.06
+        0.07,
+        -0.045
       ],
       "containerSpace": 1,
       "food": {
         "hungerGain": 3,
         "perishHours": 4,
         "rottenAssetId": "rotten_food"
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -3143,8 +3454,8 @@
       "sellPrice": 0,
       "environmentScore": 0,
       "footprint": [
-        0.25,
-        0.25
+        0.17,
+        0.17
       ],
       "interactions": [
         "eat_donut",
@@ -3157,14 +3468,17 @@
       ],
       "carryHandle": [
         0,
-        0.05,
-        -0.06
+        0.02,
+        -0.08
       ],
       "containerSpace": 1,
       "food": {
         "hungerGain": 14,
         "perishHours": 8,
         "rottenAssetId": "rotten_food"
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -3190,14 +3504,17 @@
       ],
       "carryHandle": [
         0,
-        0.05,
-        -0.06
+        0.025,
+        -0.05
       ],
       "containerSpace": 1,
       "food": {
         "hungerGain": 34,
         "perishHours": 2,
         "rottenAssetId": "rotten_food"
+      },
+      "meshFit": {
+        "realSize": true
       }
     },
     {
@@ -3209,7 +3526,7 @@
       "sellPrice": 0,
       "environmentScore": 0,
       "footprint": [
-        0.12,
+        0.13,
         0.07
       ],
       "interactions": [
@@ -3223,14 +3540,17 @@
       ],
       "carryHandle": [
         0,
-        0.05,
-        -0.06
+        0.03,
+        -0.03
       ],
       "containerSpace": 1,
       "food": {
         "hungerGain": 1,
         "perishHours": 12,
         "rottenAssetId": "rotten_food"
+      },
+      "meshFit": {
+        "realSize": true
       }
     }
   ]

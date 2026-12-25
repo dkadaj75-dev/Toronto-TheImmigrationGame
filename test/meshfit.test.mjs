@@ -1,7 +1,7 @@
 // Headless test for normalizeModelToFootprint: any authoring scale must end up
 // fitting the asset footprint in XZ, centered, and grounded at y = 0.
 import * as THREE from 'three';
-import { normalizeModelToFootprint, applyMeshFit } from '../game/world';
+import { normalizeModelToFootprint, applyMeshFit, fitModel } from '../game/world';
 
 function boundsOf(o) {
   const b = new THREE.Box3().setFromObject(o);
@@ -123,6 +123,21 @@ function boundsOf(o) {
   approx(b.center.x, 0.3, 'offset nudges x from re-anchored center');
   approx(b.center.z, -0.4, 'offset nudges z from re-anchored center');
   approx(b.min.y, 0.1, 'offset nudges y from ground');
+}
+
+// --- realSize: a model made in metres keeps its size, and still gets centered and grounded
+{
+  const g = new THREE.Group();
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.8, 0.6));
+  mesh.position.set(3, 4, -2);
+  g.add(mesh);
+  fitModel(g, { footprint: [1, 1], meshFit: { realSize: true } });
+  const b = boundsOf(g);
+  approx(b.size.x, 0.7, 'realSize keeps the width');
+  approx(b.size.y, 1.8, 'realSize keeps the height');
+  approx(b.center.x, 0, 'realSize still centers x');
+  approx(b.center.z, 0, 'realSize still centers z');
+  approx(b.min.y, 0, 'realSize still grounds the model');
 }
 
 console.log('ALL MESH-NORMALIZE TESTS PASSED');

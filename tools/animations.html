@@ -595,6 +595,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { normalizeModelToHeight, loadFbxClips, collectBoneNames, isFbxPath } from '/game/world.ts';
+import { makeLights, makeReflections, prepareRenderer } from '/game/lighting.ts';
 import { createMarkerInstance } from '/game/marker.ts';
 
 const API = '/api/data/';
@@ -621,10 +622,10 @@ host.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0d1017);
 scene.add(new THREE.GridHelper(4, 8, 0x33415c, 0x232a3a));
-const hemi = new THREE.HemisphereLight(0xdde6ff, 0x2a2f3a, 1.4);
-const dir = new THREE.DirectionalLight(0xffffff, 1.6);
-dir.position.set(3, 5, 4);
-scene.add(hemi, dir);
+prepareRenderer(renderer);
+scene.environment = makeReflections(renderer);
+scene.environmentIntensity = 0.55;
+scene.add(makeLights());
 
 const camera = new THREE.PerspectiveCamera(40, host.clientWidth / host.clientHeight, 0.01, 100);
 const controls = new OrbitControls(camera, renderer.domElement);

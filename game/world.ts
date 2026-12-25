@@ -11,9 +11,10 @@ import { classifyMeshPath, createSpriteInstance, createOverlayInstance, preloadG
 import { resolveScreenOverlay, overlayVisibleWhenOn, meshForStateId, allStateMeshes, type ResolvedScreenOverlay } from './stateviz';
 import { retargetTrackName, stripPositionTracks, resolveClipName, fileStem } from './fbxclips';
 import { resolveWindowConfig, windowFacePositions, windowPaneRect } from './windows';
-import { wallCutShownHeight, wallShouldCut, type WallViewMode } from './wallview';
+import { wallBehind, wallCutShownHeight, wallShouldCut, type WallSpan, type WallViewMode } from './wallview';
 import { resolveAssetLight, defaultAssetOn, defaultStateId, LEGACY_ON, LEGACY_OFF } from './assetstate';
-import { resolveMetersPerTile, effectiveMetersPerTile, textureRepeat, polygonBounds } from './textures';
+import { resolveMetersPerTile, effectiveMetersPerTile, textureRepeat, polygonBounds, pointInPolygon } from './textures';
+import { EXTERIOR_SKY_NIGHT_SCALE, makeFloorShade, resolveLighting } from './lighting';
 import { publicUrl } from './urls';
 import { aperturesForWall, wallSegments, gapDoorLintel, lintelVisibleUnderCut, isCurtainWall, resolveMullionSpacing, mullionPositions } from './wallaperture';
 
@@ -55,7 +56,7 @@ function loadTexture(url: string): Promise<THREE.Texture> {
  * The mesh MUST own a non-shared material (walls share one otherwise) so the swap is per-surface.
  */
 function applySurfaceTexture(
-  mat: THREE.MeshLambertMaterial,
+  mat: THREE.MeshStandardMaterial,
   url: string,
   repeat: [number, number],
   trackInitialLoad?: TrackInitialLoad,
@@ -90,14 +91,14 @@ function normalizeFloorUVs(geo: THREE.BufferGeometry, bounds: { minX: number; mi
 /**
  * Uniformly scale a model so its XZ bounds fit the asset footprint, center it, and
  * ground it at y = 0. Makes any authoring scale (meters, centimeters…) drop in cleanly
- * and keeps the visual matching the nav-grid footprint.
+ * and keeps the visual matching the nav-grid footprint. `realSize` skips the scaling.
  */
-export function normalizeModelToFootprint(model: THREE.Object3D, footprint: [number, number]) {
+export function normalizeModelToFootprint(model: THREE.Object3D, footprint: [number, number], realSize = false) {
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
   const [fw, fd] = footprint;
   const s = Math.min(fw / Math.max(size.x, 1e-6), fd / Math.max(size.z, 1e-6));
-  model.scale.multiplyScalar(s);
+  if (!realSize) model.scale.multiplyScalar(s);
   const box2 = new THREE.Box3().setFromObject(model);
   const center = box2.getCenter(new THREE.Vector3());
   model.position.x -= center.x;
@@ -143,6 +144,12 @@ export function applyMeshFit(model: THREE.Object3D, fit: AssetDef['meshFit']) {
   model.position.x += resolved.offset[0];
   model.position.y += resolved.offset[1];
   model.position.z += resolved.offset[2];
+}
+
+/** Everything between a loaded model and its place on the footprint. */
+export function fitModel(model: THREE.Object3D, def: Pick<AssetDef, 'footprint' | 'meshFit'>) {
+  normalizeModelToFootprint(model, def.footprint, def.meshFit?.realSize);
+  applyMeshFit(model, def.meshFit);
 }
 
 /** Pure numeric half of applyMeshFit, also consumed by Buy Mode's ghost-transform descriptor. */
@@ -217,8 +224,7 @@ export function attachMesh(group: THREE.Group, def: AssetDef, opts: { allowSprit
     .then((templates) => {
       const models = templates.map((template) => {
         const model = template.clone(true);
-        normalizeModelToFootprint(model, def.footprint);
-        applyMeshFit(model, def.meshFit);
+        fitModel(model, def);
         if (def.wallMounted) {
           // Center the (already scale/offset-corrected) mesh vertically on its mount point; runs
           // AFTER applyMeshFit so a wall asset carrying meshFit.scale still centers on its final size.
@@ -226,7 +232,7 @@ export function attachMesh(group: THREE.Group, def: AssetDef, opts: { allowSprit
           model.position.y -= box.getCenter(new THREE.Vector3()).y;
         }
         model.traverse((o) => {
-          if (o instanceof THREE.Mesh) { o.castShadow = true; o.userData.sharedResource = true; }
+          if (o instanceof THREE.Mesh) { o.castShadow = o.receiveShadow = true; o.userData.sharedResource = true; }
         });
         return model;
       });
@@ -244,12 +250,24 @@ export function attachMesh(group: THREE.Group, def: AssetDef, opts: { allowSprit
       const persistent = group.children.filter((child) => child.userData.assetPersistent);
       group.clear();
       group.add(...models, ...persistent);
+      if (standsOnFloor(def)) {
+        const box = new THREE.Box3().setFromObject(models[0]);
+        const size = box.getSize(new THREE.Vector3());
+        if (size.y > 0.1) {
+          const shade = makeFloorShade('patch', def.footprint[0] + 0.3, def.footprint[1] + 0.3, resolveLighting(lightingTuning).contactShadow);
+          group.add(shade);
+        }
+      }
     })
     .catch(() => console.warn(`Could not load mesh for "${def.id}" (${url}) — keeping stand-in.`));
   const tracked = opts.trackInitialLoad ? opts.trackInitialLoad(ready) : ready;
   void tracked;
   return tracked;
 }
+
+/** Furniture darkens the floor under it; wall things, doors and whatever fits in a hand do not. */
+const standsOnFloor = (def: AssetDef) => !def.wallMounted && !def.door && !def.placeableOnSurface && def.category !== 'transient';
+let lightingTuning: GameData['tuning']['lighting'];
 
 /** B6-12 thin THREE layer: runtime state lives in the pure AssetStateRegistry. */
 export function attachAssetLight(group: THREE.Group, def: AssetDef): THREE.PointLight | null {
@@ -373,6 +391,8 @@ const FLOOR_COLORS: Record<string, number> = {
   carpet: 0x8a9bb4,
 };
 
+const FLOOR_ROUGHNESS: Record<string, number> = { wood: 0.55, tile: 0.35, carpet: 1 };
+
 const CATEGORY_COLORS: Record<string, number> = {
   seating: 0x6fae5c,
   beds: 0x8a6fd1,
@@ -387,6 +407,7 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
   const root = new THREE.Group();
   root.name = 'world';
   const { map, assets } = data;
+  lightingTuning = data.tuning.lighting;
   const byId = new Map(assets.assets.map((a) => [a.id, a]));
   warmTransientAssets(data, trackInitialLoad); // B7-7 counts initial transient cache warmups too
   const metersPerTile = resolveMetersPerTile(data.tuning); // B9-1 physical texture tile size
@@ -397,7 +418,7 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
     const geo = new THREE.ShapeGeometry(shape);
     geo.rotateX(Math.PI / 2); // shape XY → world XZ
     // Textured floors need their own material (color fallback until the image loads).
-    const mat = new THREE.MeshLambertMaterial({ color: FLOOR_COLORS[floor.material] ?? 0x999999, side: THREE.DoubleSide });
+    const mat = new THREE.MeshStandardMaterial({ color: FLOOR_COLORS[floor.material] ?? 0x999999, roughness: FLOOR_ROUGHNESS[floor.material] ?? 0.85, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.receiveShadow = true;
     if (floor.texture) {
@@ -415,7 +436,8 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
   // single-box path; a cut wall is rebuilt from left/right solid segments + a lintel above each
   // aperture, pure box arithmetic (no CSG). EVERY segment carries the wall's full material
   // behavior: per-side texture/textureB, the shared black top, and the wall-cut view userData.
-  const wallMat = new THREE.MeshLambertMaterial({ color: 0xf0ead9 });
+  const plaster = () => new THREE.MeshStandardMaterial({ color: 0xf0ead9, roughness: 0.92 });
+  const wallMat = plaster();
   // Designer request (B9-1 follow-up): every wall's TOP face renders flat black — no texture, no
   // lighting shading — for an "architecture plan" look in the wall-cut view. MeshBasicMaterial is
   // unlit so it can't be shaded; one shared instance across all walls (never mutated per-wall).
@@ -426,7 +448,7 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
   // its top face still gets the shared black wallTopMat (B10-1), and it still composes with D1 door
   // apertures (wallSegments below cuts it) and the wall-cut view (same 'wall' userData tags).
   const curtainGlazingMat = new THREE.MeshPhysicalMaterial({ color: 0x9edff4, transparent: true, opacity: 0.34, roughness: 0.05, metalness: 0.05, side: THREE.DoubleSide, depthWrite: false });
-  const mullionMat = new THREE.MeshLambertMaterial({ color: 0x555a60 });
+  const mullionMat = new THREE.MeshStandardMaterial({ color: 0x555a60, roughness: 0.4, metalness: 0.6 });
   const WALL_H = 2.5, WALL_T = 0.12;
   const MULLION_W = 0.06, MULLION_D = WALL_T + 0.02; // slightly proud of the glazing so it reads
   const mullionSpacing = resolveMullionSpacing(data.tuning.facade?.mullionSpacingMeters);
@@ -460,6 +482,7 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
         glassMesh.rotation.y = -Math.atan2(dz, dx);
         glassMesh.userData.wallCutVisual = seg.kind === 'lintel' ? 'lintel' : 'wall';
         glassMesh.userData.wallCutFullHeight = WALL_H;
+        if (seg.kind !== 'lintel') glassMesh.userData.wallSpan = { center: [glassMesh.position.x, glassMesh.position.z], along: [ux, uz], half: seg.alongLength / 2 } satisfies WallSpan;
         root.add(glassMesh);
         continue;
       }
@@ -470,18 +493,18 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
       // (index 4/5), since the box is long in x (length) and thin in z (WALL_T). Index 2 (+y, top)
       // is always the shared flat-black wallTopMat regardless of texture/textureB; index 3 (-y,
       // bottom) stays side A, same as the edge faces.
-      let matA: THREE.MeshLambertMaterial | undefined;
-      let matB: THREE.MeshLambertMaterial | undefined;
+      let matA: THREE.MeshStandardMaterial | undefined;
+      let matB: THREE.MeshStandardMaterial | undefined;
       let sideA: THREE.Material;
       // textureB semantics: undefined = same as side A (single material); a path = that texture on
       // side B; null = side B stays PLAIN COLOR even though side A is textured ("(none)" in the tool).
       if (wall.textureB !== undefined) {
-        matA = new THREE.MeshLambertMaterial({ color: 0xf0ead9 });
-        matB = new THREE.MeshLambertMaterial({ color: 0xf0ead9 });
+        matA = plaster();
+        matB = plaster();
         sideA = matA;
       } else {
-        sideA = wall.texture ? new THREE.MeshLambertMaterial({ color: 0xf0ead9 }) : wallMat;
-        if (wall.texture) matA = sideA as THREE.MeshLambertMaterial;
+        sideA = wall.texture ? plaster() : wallMat;
+        if (wall.texture) matA = sideA as THREE.MeshStandardMaterial;
       }
       const materials: THREE.Material[] = [sideA, sideA, wallTopMat, sideA, sideA, sideA];
       if (matB) {
@@ -496,7 +519,8 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
       // cut instead (window precedent) — see wallaperture.ts's lintelVisibleUnderCut.
       mesh.userData.wallCutVisual = seg.kind === 'lintel' ? 'lintel' : 'wall';
       mesh.userData.wallCutFullHeight = WALL_H;
-      mesh.castShadow = true;
+      if (seg.kind !== 'lintel') mesh.userData.wallSpan = { center: [mesh.position.x, mesh.position.z], along: [ux, uz], half: seg.alongLength / 2 } satisfies WallSpan;
+      mesh.castShadow = mesh.receiveShadow = true;
       if (wall.texture || wall.textureB) {
         // Repeat comes from THIS SEGMENT's dimensions so tiling stays physical on every box; a
         // solid segment's v-repeat still spans the FULL height (its height IS WALL_H) and the
@@ -507,6 +531,17 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
         if (wall.textureB && matB) applySurfaceTexture(matB, normalizeMeshUrl(wall.textureB), repeat, trackInitialLoad);
       }
       root.add(mesh);
+    }
+    // The floor darkens towards a wall, on every side that has a floor.
+    for (const side of [1, -1]) {
+      const nx = -uz * side, nz = ux * side, depth = 0.55;
+      const probe: [number, number] = [(x1 + x2) / 2 + nx * 0.3, (z1 + z2) / 2 + nz * 0.3];
+      if (!map.floors.some((floor) => pointInPolygon(probe[0], probe[1], floor.polygon))) continue;
+      const shade = makeFloorShade('edge', len, depth, resolveLighting(data.tuning.lighting).wallShadow);
+      shade.position.x = (x1 + x2) / 2 + nx * (WALL_T / 2 + depth / 2);
+      shade.position.z = (z1 + z2) / 2 + nz * (WALL_T / 2 + depth / 2);
+      shade.rotation.y = Math.atan2(-nx, -nz); // its dark edge (+z) lies against the wall
+      root.add(shade);
     }
     if (curtain) {
       // D3: vertical mullion posts at the tuned spacing, skipping door-aperture spans (pure
@@ -540,7 +575,7 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
     mesh.rotation.y = spec.orientation === 'vertical' ? -Math.PI / 2 : 0;
     mesh.userData.wallCutVisual = 'lintel';
     mesh.userData.wallCutFullHeight = WALL_H;
-    mesh.castShadow = true;
+    mesh.castShadow = mesh.receiveShadow = true;
     root.add(mesh);
   }
 
@@ -549,7 +584,7 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
   // instead (main.ts adds its group into this same root). Doors without an assetId, or whose
   // assetId doesn't resolve to a door-capable asset, keep this exact old behavior unchanged —
   // old maps stay valid with zero visual/behavioral change.
-  const doorMat = new THREE.MeshLambertMaterial({ color: 0x8a5a2b });
+  const doorMat = new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.6 });
   for (const door of map.doors) {
     const doorDef = door.assetId ? byId.get(door.assetId) : undefined;
     if (doorDef?.door) continue; // handled by doors.ts
@@ -570,7 +605,7 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
   // precedent as several other sparse fields in this codebase (e.g. AssetDef.combustibility
   // before ROADMAP item 6 landed).
   const windowPaneMat = new THREE.MeshPhysicalMaterial({ color: 0x9edff4, transparent: true, opacity: 0.58, roughness: 0.05, metalness: 0.05, side: THREE.DoubleSide, depthWrite: false });
-  const windowFrameMat = new THREE.MeshLambertMaterial({ color: 0xe8e2d0 });
+  const windowFrameMat = new THREE.MeshStandardMaterial({ color: 0xe8e2d0, roughness: 0.6 });
   for (const win of map.windows ?? []) {
     const config = resolveWindowConfig(win, data.tuning);
     const rect = windowPaneRect(win, config);
@@ -578,6 +613,7 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
     const windowGroup = new THREE.Group();
     windowGroup.name = 'window-visual';
     windowGroup.userData.wallCutVisual = 'window';
+    windowGroup.userData.wallCutAt = win.at;
     for (const position of windowFacePositions(win, config, WALL_T)) {
       const face = new THREE.Group();
       face.position.set(...position);
@@ -615,7 +651,7 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
     if (!def) { console.warn(`Unknown asset in map: ${placed.asset}`); return; }
     const obj = makeStandIn(def);
     applyAssetPlacement(obj, def, placed.pos, placed.rotDeg);
-    obj.userData = { assetId: def.id, interactions: def.interactions, placedIndex, assetStateKey: `designer:${placedIndex}`, assetStateId: defaultStateId(def) };
+    obj.userData = { ...obj.userData, assetId: def.id, interactions: def.interactions, placedIndex, assetStateKey: `designer:${placedIndex}`, assetStateId: defaultStateId(def) };
     attachAssetLight(obj, def);
     attachScreenOverlay(obj, def, trackInitialLoad);
     attachMesh(obj, def, { trackInitialLoad });
@@ -633,11 +669,6 @@ export function buildWorld(data: GameData, trackInitialLoad?: TrackInitialLoad):
   return root;
 }
 
-// D4 constants: how dark the custom sky / ground go at night (multiplied into the day color, the
-// same "lerp between a dim and a bright value by the daylight factor" idea the sun/ambient use).
-const EXTERIOR_SKY_NIGHT_SCALE = 0.32;
-const EXTERIOR_GROUND_NIGHT_SCALE = 0.4;
-
 /** Build the D4 exterior visuals (ground plane + backdrop) into the world root. No-op when the map
  *  has no exterior block (today's void). Pure config resolution is game/exterior.ts. */
 function buildExteriorInto(root: THREE.Group, map: MapData, trackInitialLoad?: TrackInitialLoad) {
@@ -652,7 +683,7 @@ function buildExteriorInto(root: THREE.Group, map: MapData, trackInitialLoad?: T
     const geo = new THREE.PlaneGeometry(size, size);
     geo.rotateX(-Math.PI / 2);
     const day = new THREE.Color(resolved.groundColor);
-    const mat = new THREE.MeshLambertMaterial({ color: day.clone() });
+    const mat = new THREE.MeshStandardMaterial({ color: day.clone(), roughness: 1 });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = 'exteriorGround';
     mesh.position.set(cx, -0.05, cz); // just below the floor so it never z-fights the interior
@@ -749,20 +780,33 @@ export function applyWallCutView(
 ) {
   const mode: WallViewMode = typeof modeOrActive === 'boolean' ? (modeOrActive ? 'cut' : 'full') : modeOrActive;
   const worldPos = new THREE.Vector3();
+  const visuals: THREE.Object3D[] = [];
+  const spans: WallSpan[] = [];
   root.traverse((object) => {
-    const kind = object.userData.wallCutVisual as string | undefined;
+    if (object.userData.wallCutVisual) visuals.push(object);
+    if (object.userData.wallSpan) spans.push(object.userData.wallSpan as WallSpan);
+  });
+  for (const object of visuals) {
+    const kind = object.userData.wallCutVisual as string;
     object.getWorldPosition(worldPos);
-    const active = wallShouldCut(mode, [worldPos.x, worldPos.z], cameraPos, mapCenter);
+    const own = (object.userData.wallCutAt as [number, number] | undefined) ?? [worldPos.x, worldPos.z];
+    const hangs = kind === 'window' || kind === 'mounted';
+    const active = wallShouldCut(mode, (hangs && wallBehind(spans, own)) || own, cameraPos, mapCenter);
     if (kind === 'window') {
       object.visible = !active;
-      return;
+      continue;
+    }
+    // A lamp on a cut wall shrinks to nothing but keeps shining (its visibility belongs to others).
+    if (kind === 'mounted') {
+      object.scale.setScalar(active ? 1e-4 : 1);
+      continue;
     }
     // D1: a lintel segment hangs entirely above its door aperture — scaling it from the ground
     // would drop a floating slab into the doorway, so it hides like a window instead (pure
     // decision in game/wallaperture.ts's lintelVisibleUnderCut, headless-tested).
     if (kind === 'lintel') {
       object.visible = lintelVisibleUnderCut(active);
-      return;
+      continue;
     }
     const fullHeight = object.userData.wallCutFullHeight as number | undefined;
     if ((kind === 'wall' || kind === 'door-marker') && fullHeight) {
@@ -772,7 +816,7 @@ export function applyWallCutView(
     } else if (kind === 'animated-door' && fullHeight) {
       object.scale.y = wallCutShownHeight(active, requestedHeight, fullHeight) / fullHeight;
     }
-  });
+  }
 }
 
 /** Footprint-sized colored box + tiny label plate. Replaced by GLBs when the pack lands.
@@ -781,9 +825,10 @@ export function applyWallCutView(
 export function makeStandIn(def: AssetDef): THREE.Group {
   const g = new THREE.Group();
   g.name = `asset:${def.id}`;
+  if (def.wallMounted) g.userData.wallCutVisual = 'mounted';
   const [fw, fd] = def.footprint;
   const height = def.category === 'beds' ? 0.6 : def.category === 'seating' ? 0.9 : 1.1;
-  const mat = new THREE.MeshLambertMaterial({ color: CATEGORY_COLORS[def.category] ?? 0xaaaaaa });
+  const mat = new THREE.MeshStandardMaterial({ color: CATEGORY_COLORS[def.category] ?? 0xaaaaaa, roughness: 0.9 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(fw * 0.9, height, fd * 0.9), mat);
   body.position.y = def.wallMounted ? 0 : height / 2;
   body.castShadow = true;
@@ -949,7 +994,7 @@ export function loadRiggedCharacter(character: CharacterTuning, trackInitialLoad
 function finishCharacter(model: THREE.Group, clips: THREE.AnimationClip[]): LoadedCharacter {
   model.traverse((o) => {
     if (o instanceof THREE.Mesh) {
-      o.castShadow = true;
+      o.castShadow = o.receiveShadow = true;
       o.frustumCulled = false; // skinned bounds don't track bones; never cull the one sim
     }
   });
@@ -969,67 +1014,4 @@ export function makeSimStandIn(): THREE.Group {
   nose.position.set(0, 1.15, 0.24);
   g.add(body, nose);
   return g;
-}
-
-export function makeLights(): THREE.Group {
-  const g = new THREE.Group();
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-  sun.name = 'sun';
-  sun.position.set(8, 14, 6);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
-  sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12;
-  const ambient = new THREE.AmbientLight(0xbfd0e8, 0.9);
-  ambient.name = 'ambient';
-  g.add(sun, ambient);
-  return g;
-}
-
-/**
- * 0 = full night, 1 = full day, with a 1-game-hour cosmetic ramp at dawn and dusk.
- * The night window itself comes from tuning.json (time.nightStartHour/nightEndHour).
- */
-export function daylightFactor(hour: number, nightStartHour: number, nightEndHour: number): number {
-  const RAMP = 1; // visual transition length (cosmetic, not gameplay)
-  const h = ((hour % 24) + 24) % 24;
-  // hours since dawn (nightEndHour), in a 24h wrap
-  const sinceDawn = (h - nightEndHour + 24) % 24;
-  const dayLength = (nightStartHour - nightEndHour + 24) % 24;
-  if (sinceDawn >= dayLength) return 0;                    // night
-  if (sinceDawn < RAMP) return sinceDawn / RAMP;           // dawn ramp
-  if (sinceDawn > dayLength - RAMP) return (dayLength - sinceDawn) / RAMP; // dusk ramp
-  return 1;                                                // day
-}
-
-const SKY_DAY = new THREE.Color(0x2a3346);
-const SKY_NIGHT = new THREE.Color(0x0d1220);
-const SUN_DAY = new THREE.Color(0xffffff);
-const SUN_NIGHT = new THREE.Color(0x7a8fc4); // moonlight
-
-/** Blend sun/ambient/background between day and night. Call per frame with the game hour. */
-export function applyDayNight(lights: THREE.Group, scene: THREE.Scene, hour: number, nightStartHour: number, nightEndHour: number) {
-  const f = daylightFactor(hour, nightStartHour, nightEndHour);
-  const sun = lights.getObjectByName('sun') as THREE.DirectionalLight | null;
-  const ambient = lights.getObjectByName('ambient') as THREE.AmbientLight | null;
-  if (sun) {
-    sun.intensity = THREE.MathUtils.lerp(0.35, 2.2, f);
-    sun.color.lerpColors(SUN_NIGHT, SUN_DAY, f);
-  }
-  if (ambient) ambient.intensity = THREE.MathUtils.lerp(0.4, 0.9, f);
-  // Sky: a D4 exterior map supplies its own day/night pair (applyExteriorScene); otherwise the
-  // default interior sky pair is used — same lerp-by-daylight-factor as the lights above.
-  const exSky = scene.userData.exteriorSky as { day: THREE.Color; night: THREE.Color } | undefined;
-  if (scene.background instanceof THREE.Color) {
-    if (exSky) scene.background.lerpColors(exSky.night, exSky.day, f);
-    else scene.background.lerpColors(SKY_NIGHT, SKY_DAY, f);
-  }
-  // D4 ground plane: tint its material between a dimmed night value and its authored day color,
-  // exactly like the sky. The handle is cached on the scene so this stays O(1) per frame.
-  const ground = scene.userData.exteriorGround as THREE.Mesh | null | undefined;
-  if (ground) {
-    const day = ground.userData.exteriorDayColor as THREE.Color | undefined;
-    const mat = ground.material as THREE.MeshLambertMaterial | undefined;
-    if (day && mat && mat.color) mat.color.copy(day).multiplyScalar(THREE.MathUtils.lerp(EXTERIOR_GROUND_NIGHT_SCALE, 1, f));
-  }
 }

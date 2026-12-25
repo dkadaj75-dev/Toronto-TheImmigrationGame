@@ -1576,7 +1576,8 @@ window.MapEditor?.navBridgeReady?.();
 // applyFreshData does (skip userData.sharedResource — GLB clones share cached template buffers).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildWorld, applyWallCutView, applyExteriorScene, makeLights } from '/game/world.ts';
+import { buildWorld, applyWallCutView, applyExteriorScene } from '/game/world.ts';
+import { fitLights, makeLights, makeReflections, prepareRenderer } from '/game/lighting.ts';
 import { buildDoors } from '/game/doors.ts';
 
 let renderer = null, scene, camera, controls, raf = 0;
@@ -1611,8 +1612,11 @@ function ensure() {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   } catch { renderer = null; return false; }
+  prepareRenderer(renderer);
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x2a3346);
+  scene.environment = makeReflections(renderer);
+  scene.environmentIntensity = 0.55;
   camera = new THREE.PerspectiveCamera(50, 1, 0.05, 500);
   camera.position.set(8, 9, 12);
   // D5b: the edit listeners are registered BEFORE OrbitControls is constructed, so when a gesture is
@@ -1627,7 +1631,6 @@ function ensure() {
   controls.enableDamping = true;
   lights = makeLights(); // the game's own light rig, so materials read as in-game
   scene.add(lights);
-  scene.add(new THREE.AmbientLight(0xbfd0e8, 0.5)); // a touch of fill for the editor pane
   // reusable selection highlight: a unit wireframe box, positioned/scaled per selection, drawn on top
   highlight = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
@@ -1679,6 +1682,7 @@ function rebuild() {
     world.add(buildDoors(data).group); // main.ts adds the door group into the same world root
     applyWallCutView(world, wallCut, st.tuning.view?.wallCutHeight ?? 1);
     scene.add(world);
+    fitLights(lights, st.doc.bounds);
     applyExteriorScene(scene, world, st.doc); // sky/ground/fog for this map (sparse — void map clears)
     if (st.doc.id !== framedMapId) { frameCamera(); framedMapId = st.doc.id; } // keep orbit across edits
     updateHighlight();

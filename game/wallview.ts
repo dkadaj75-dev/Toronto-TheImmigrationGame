@@ -30,6 +30,21 @@ export function wallShouldCut(
   return wallIsCameraSide(wallPos, cameraPos, mapCenter);
 }
 
+/** One drawn piece of wall: its middle, its direction and half its length. */
+export interface WallSpan { center: [number, number]; along: [number, number]; half: number }
+
+/** The middle of the wall something hangs on, so that the two disappear together. */
+export function wallBehind(spans: readonly WallSpan[], [x, z]: readonly [number, number]): [number, number] | null {
+  let best: WallSpan | null = null, nearest = Infinity;
+  for (const span of spans) {
+    const dx = x - span.center[0], dz = z - span.center[1];
+    const t = Math.max(-span.half, Math.min(span.half, dx * span.along[0] + dz * span.along[1]));
+    const distance = Math.hypot(dx - t * span.along[0], dz - t * span.along[1]);
+    if (distance < nearest - 1e-6) { nearest = distance; best = span; }
+  }
+  return best && best.center;
+}
+
 /** Resolve a wall/door visual's shown height. Invalid tuning falls back to 1m; authored cut
  * heights never extend a visual beyond its normal height and retain a small visible curb. */
 export function wallCutShownHeight(active: boolean, requestedHeight: number, fullHeight: number): number {

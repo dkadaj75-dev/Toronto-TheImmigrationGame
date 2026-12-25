@@ -472,7 +472,7 @@
       "name": "Eat a snack",
       "needGains": {},
       "skillGains": {},
-      "animation": "sit",
+      "animation": "sit_eat",
       "autonomyEligible": true,
       "primaryNeed": null,
       "duration": {
@@ -587,7 +587,8 @@
         "skillEffAtMax": 3,
         "refuseBelow": 30
       },
-      "faceTarget": false
+      "faceTarget": false,
+      "standBack": 0.2
     },
     {
       "id": "drink_coffee",
@@ -1075,7 +1076,8 @@
       "primaryNeed": "social",
       "duration": {
         "baseSeconds": 12
-      }
+      },
+      "standBack": 0.25
     },
     {
       "id": "dance_salsa",
@@ -1093,7 +1095,8 @@
       "autonomyEligible": true,
       "primaryNeed": "fun",
       "faceTarget": false,
-      "sound": "sounds/fx/salsa.mp3"
+      "sound": "sounds/fx/salsa.mp3",
+      "standBack": 0.75
     },
     {
       "id": "run_treadmill",
@@ -1268,7 +1271,8 @@
       "duration": {
         "baseSeconds": 16
       },
-      "emitsEvent": "event_order_practice"
+      "emitsEvent": "event_order_practice",
+      "standBack": 0.15
     },
     {
       "id": "order_aguardiente",
@@ -1454,7 +1458,8 @@
         "baseSeconds": 7
       },
       "emitsEvent": "event_goose",
-      "sound": "sounds/fx/goose.mp3"
+      "sound": "sounds/fx/goose.mp3",
+      "standBack": 0.55
     },
     {
       "id": "grill_chorizo",
@@ -1753,7 +1758,8 @@
       "primaryNeed": "social",
       "duration": {
         "baseSeconds": 10
-      }
+      },
+      "standBack": 0.25
     },
     {
       "id": "enrol",

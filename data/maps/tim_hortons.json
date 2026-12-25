@@ -265,7 +265,7 @@
       "asset": "fridge",
       "pos": [
         7.25,
-        1.1
+        0.975
       ],
       "rotDeg": 0
     },
@@ -368,8 +368,8 @@
     {
       "asset": "plant",
       "pos": [
-        10,
-        8
+        9.99,
+        7.96
       ],
       "rotDeg": 180
     },
@@ -377,7 +377,7 @@
       "asset": "flag_canada",
       "pos": [
         9.9,
-        0.85
+        0.865
       ],
       "rotDeg": 0
     },
@@ -385,7 +385,7 @@
       "asset": "garbage_can",
       "pos": [
         2.5,
-        0.9
+        0.875
       ],
       "rotDeg": 0
     },
@@ -401,15 +401,15 @@
       "asset": "cafe_table",
       "pos": [
         4.25,
-        8
+        7.975
       ],
       "rotDeg": 0
     },
     {
       "asset": "toilet",
       "pos": [
-        1.1,
-        8
+        1.05,
+        8.135
       ],
       "rotDeg": 90
     },
@@ -432,7 +432,7 @@
     {
       "asset": "wall_lamp",
       "pos": [
-        0.64,
+        0.66,
         3
       ],
       "rotDeg": 90
@@ -441,7 +441,7 @@
       "asset": "wall_lamp",
       "pos": [
         9,
-        0.64
+        0.66
       ],
       "rotDeg": 0
     }

@@ -2,3 +2,5 @@ node_modules/
 dist/
 data/save/*.json
 .DS_Store
+scripts/models/.cache/
+__pycache__/

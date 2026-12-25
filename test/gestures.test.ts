@@ -1,7 +1,7 @@
 // gestures.test.ts — hands find the stove, the plate and the mouth. Run: npx tsx test/gestures.test.ts
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { contactOf, handAt, leanFor, type Gesture, type HandAnchors, type HandKey } from '../game/gestures';
+import { contactOf, handAt, leanFor, mouthAt, type Gesture, type HandAnchors, type HandKey } from '../game/gestures';
 import type { AssetDef, InteractionsData, TuningData } from '../game/data';
 import type { ActiveAction } from '../game/sim';
 
@@ -64,6 +64,13 @@ console.log('gestures.test — shipped data');
   check('every gesture has a length, a clip and sane keys', !bad.length, bad.join(' | '));
   const unmapped = actions.map((action) => action.animation).filter((state) => state && !character.clipMap[state]);
   check('every action animation is mapped to a clip', !unmapped.length, [...new Set(unmapped)].join(', '));
+}
+
+{
+  const straight = mouthAt([0, 1.4, 0], [0, 0.2, 0]), bent = mouthAt([0, 1.1, 0.25], [0, 0.14, 0.14]);
+  check('sitting up: the wrist waits in front of the chin', straight[2] > 0.12 && straight[1] < 1.4 && straight[1] > 1.25, straight);
+  check('bent over a plate: it follows the face down', bent[1] < 1.1 - 0.12 && bent[2] > 0.25 + 0.1, bent);
+  check('it is the right hand', straight[0] < 0 && bent[0] < 0);
 }
 
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }

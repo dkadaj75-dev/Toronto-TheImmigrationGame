@@ -76,6 +76,8 @@ export interface TitleOptionDef {
 export interface TitleConfig {
   logoText?: string; logoImage?: string | null; background?: string | null; music?: string | null;
   menu: TitleMenuDef[]; options: TitleOptionDef[]; credits?: string | null;
+  /** Whose models, fonts and pictures the game uses: one paragraph each, under "Credits" in the Options panel. */
+  thanks?: string[];
   /** Strip the centered card chrome so only the logo/menu/credits float over the background. */
   hideCard?: boolean;
   /** Optional screen-anchored positions for the menu buttons and the logo block. */
@@ -253,6 +255,8 @@ export interface ActionDef {
    *  the sofa's pose says, not spun around to stare at the bookshelf). See game/sim.ts's
    *  update() arrival block. */
   faceTarget?: boolean;
+  /** Extra metres between the person and the thing while they stand and do this (dancing needs room). */
+  standBack?: number;
 }
 export interface InteractionsData { actions: ActionDef[]; }
 
@@ -320,8 +324,10 @@ export interface AssetDef {
    *  model along each world axis post-grounding (e.g. a door needing to sit flush in its frame).
    *  All three offsets are sparse: an absent axis means 0 (no nudge). yOffset predates
    *  xOffset/zOffset (single-axis vertical nudge) and keeps its exact old meaning — the two new
-   *  axes are a backward-compatible superset, so old data with only yOffset is unchanged. */
-  meshFit?: { scale?: number | [number, number, number]; yawOffsetDeg?: number; xOffset?: number; yOffset?: number; zOffset?: number };
+   *  axes are a backward-compatible superset, so old data with only yOffset is unchanged.
+   *  realSize: the model is authored in metres — keep its own size, and let the footprint only
+   *  say how much floor it takes. */
+  meshFit?: { realSize?: boolean; scale?: number | [number, number, number]; yawOffsetDeg?: number; xOffset?: number; yOffset?: number; zOffset?: number };
   /** B11-x per-asset need multipliers (sparse, absent = {}): scales the effective per-tick gain of
    *  selected needs while an action is performed ON this asset. effective gain for need N =
    *  action.needGains[N] * (needMultipliers[N] ?? 1). A value >1 makes this asset better than
@@ -1031,6 +1037,8 @@ export interface TuningData {
    *  twistDeadzoneDeg: minimum per-move-event two-finger angle change (degrees) before it's treated
    *  as an intentional twist rather than pinch jitter — must coexist with pinch-zoom in one gesture.
    *  twistSpeed: multiplier applied to the raw two-finger angle delta once past the deadzone. */
+  /** How places are lit (game/lighting.ts); every field falls back to its default there. */
+  lighting?: import('./lighting').LightingTuning;
   camera: {
     minZoom: number; maxZoom: number; minPitchDeg: number; maxPitchDeg: number; panBoundsPadding: number;
     rotateSpeedDegPerPx?: number; twistDeadzoneDeg?: number; twistSpeed?: number;

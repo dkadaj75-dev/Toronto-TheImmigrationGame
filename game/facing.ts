@@ -103,8 +103,8 @@ export interface StandSpot { pos: [number, number]; cost: number }
 
 /** Places to stand while using an asset, best first: straight in front, further along the front,
  *  the sides, and only then the back. */
-export function standSpotsFor(instance: FacingInstance, def: AssetDef, tuning: TuningData): StandSpot[] {
-  const clearance = tuning.interaction?.useSpotClearance ?? 0.4;
+export function standSpotsFor(instance: FacingInstance, def: AssetDef, tuning: TuningData, standBack = 0): StandSpot[] {
+  const clearance = (tuning.interaction?.useSpotClearance ?? 0.4) + standBack;
   const step = tuning.interaction?.standSpotStep ?? 0.5;
   const front = def.facingDeg ?? 0;
   const spots: StandSpot[] = [];

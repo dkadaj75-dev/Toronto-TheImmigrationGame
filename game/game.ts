@@ -9,7 +9,8 @@ import { loadAll, setRuntimeHomeMap, watchData, type ActionDef, type AssetDef, t
 import { createRuntime } from './runtime';
 import { createBootScreen, showBootFailure } from './bootscreen';
 import { TouchCamera } from './camera';
-import { applyDayNight, applyExteriorScene, applyWallCutView, buildWorld, loadRiggedCharacter, makeLights, makeSimStandIn, setAssetObjectState } from './world';
+import { applyExteriorScene, applyWallCutView, buildWorld, loadRiggedCharacter, makeSimStandIn, setAssetObjectState } from './world';
+import { applyDayNight, fitLights, makeLights, makeReflections, prepareRenderer } from './lighting';
 import { DEFAULT_WALL_VIEW_MODE, nextWallViewMode, type WallViewMode } from './wallview';
 import { buildDoors, ExteriorDoorTransit, type ExteriorDoorTransitRequest } from './doors';
 import { AnimController } from './anim';
@@ -122,16 +123,17 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   const canvas = renderer.domElement;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // mobile perf budget
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  prepareRenderer(renderer, data.tuning.lighting);
   shell.container.appendChild(canvas);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x2a3346);
+  scene.environment = makeReflections(renderer);
 
   let world = buildWorld(data, trackLoad);
   let doors = buildDoors(data, trackLoad);
   world.add(doors.group);
-  const lights = makeLights();
+  const lights = makeLights(data.tuning.lighting);
+  fitLights(lights, data.map.bounds);
   scene.add(world, lights);
   applyExteriorScene(scene, world, data.map);
 
@@ -706,7 +708,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   hud.onSystemMenuSave = () => { closeSystemMenu(); phone.openAt('save'); };
   hud.onSystemMenuOptions = () => {
     const root = document.createElement('div');
-    const panel = new OptionsPanel(root, (data.title ?? DEFAULT_TITLE_CONFIG).options, preferences, audio, () => hud.showSystemMenuEntries());
+    const panel = new OptionsPanel(root, (data.title ?? DEFAULT_TITLE_CONFIG).options, preferences, audio, () => hud.showSystemMenuEntries(), data.title?.thanks);
     hud.showSystemOptions((host) => { host.replaceChildren(root); panel.render(); });
   };
   hud.onSystemMenuQuit = () => location.reload();
@@ -764,6 +766,8 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     applyWallView();
     scene.add(world);
     applyExteriorScene(scene, world, data.map);
+    fitLights(lights, data.map.bounds);
+    prepareRenderer(renderer, data.tuning.lighting);
     // Runtime-only objects are unknown to the map file; put them back into the new world.
     accidents.reattach(world);
     buyMode.reattach(world);
@@ -1051,7 +1055,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     const hour = gameSeconds / 3600;
     if (crossedNightWindowBoundary(hourBefore, hour, nightStartHour, nightEndHour)) applyEnvironment();
     hud.setClock(Math.floor(hour), Math.floor((hour % 1) * 60), weekdayName(away.time(), data.tuning.calendar));
-    applyDayNight(lights, scene, hour, nightStartHour, nightEndHour);
+    applyDayNight(lights, scene, hour, nightStartHour, nightEndHour, data.tuning.lighting);
     // Opening hours, countdowns and cooldowns on an open phone are hour-grained.
     if (Math.floor(rt.hourNow()) !== lastPhoneHour) { lastPhoneHour = Math.floor(rt.hourNow()); phone.refresh(); refreshQuestLog(); }
   };

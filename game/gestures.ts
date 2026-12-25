@@ -38,6 +38,21 @@ export interface HandAnchors { contact: Vec3; mouth: Vec3; ear: { [side: number]
 
 const LOW = 0.82; // hands below this make people bend down
 const MAX_REACH = 0.46;
+/** Where the wrist goes so that the fingers end at the lips: up and ahead along the face, then towards
+ *  the hand's own side, down and away. Metres. */
+const LIPS = { up: 0.035, ahead: 0.12, wrist: [0.075, -0.09, 0.055] as Vec3 };
+
+/** The right wrist while the hand is at the mouth. `up` is where the top of the head points, so it
+ *  still finds the lips of somebody bent over a plate. Pure. */
+export function mouthAt(head: Vec3, up: Vec3): Vec3 {
+  const length = Math.hypot(...up) || 1;
+  const [, uy, uz] = up.map((value) => value / length);
+  return [
+    head[0] - LIPS.wrist[0],
+    head[1] + uy * LIPS.up - uz * LIPS.ahead + LIPS.wrist[1],
+    head[2] + uz * LIPS.up + uy * LIPS.ahead + LIPS.wrist[2],
+  ];
+}
 
 /** Hand position (holder space, +x = the person's left) at a moment of the loop. Pure. */
 export function handAt(keys: readonly HandKey[], phase: number, side: 1 | -1, anchors: HandAnchors): Vec3 {
@@ -94,7 +109,7 @@ export class GesturePlayer {
   private nod = 0;
   private hands: Hand[] = ([-1, 1] as const).map((side) => ({ side, at: new THREE.Vector3(), weight: 0 }));
   private arms: ArmSolver | null = null;
-  private bones: Partial<Record<'spine' | 'spine1' | 'spine2' | 'head', THREE.Object3D>> = {};
+  private bones: Partial<Record<'spine' | 'spine1' | 'spine2' | 'head' | 'headtopend', THREE.Object3D>> = {};
 
   constructor(private rig: THREE.Object3D) {}
 
@@ -124,11 +139,12 @@ export class GesturePlayer {
     const local = (bone: THREE.Object3D | undefined, fallback: Vec3) => (bone
       ? holder.worldToLocal(bone.getWorldPosition(new THREE.Vector3())).toArray() as Vec3 : fallback);
     const head = local(this.bones.head, [0, 1.4, 0]);
+    const crown = local(this.bones.headtopend, [head[0], head[1] + 0.2, head[2]]);
     const chest = local(this.bones.spine2, [0, 1.1, 0]);
     const anchors: HandAnchors = {
       contact: gesture?.from === 'chest' ? chest
         : [this.contact.side ?? 0, height - holder.position.y, this.contact.forward ?? gesture?.forward ?? 0.4],
-      mouth: [head[0] - 0.04, head[1] - 0.01, head[2] + 0.17],
+      mouth: mouthAt(head, [crown[0] - head[0], crown[1] - head[1], crown[2] - head[2]]),
       ear: { [-1]: [head[0] - 0.12, head[1] + 0.03, head[2] + 0.04], 1: [head[0] + 0.12, head[1] + 0.03, head[2] + 0.04] },
     };
     for (const hand of this.hands) {
@@ -146,7 +162,7 @@ export class GesturePlayer {
     this.arms = new ArmSolver(holder);
     this.rig.traverse((object) => {
       const key = normalizeCarryBoneName(object.name) as keyof typeof this.bones;
-      if ((key === 'spine' || key === 'spine1' || key === 'spine2' || key === 'head') && !this.bones[key]) this.bones[key] = object;
+      if ((key === 'spine' || key === 'spine1' || key === 'spine2' || key === 'head' || key === 'headtopend') && !this.bones[key]) this.bones[key] = object;
     });
   }
 

@@ -59,5 +59,11 @@
       "_note": "PROJECT_CONTEXT 7.77: live full-screen switch. Mirrors the browser state (never the stored pref) and hides itself on platforms without the Fullscreen API (iPhone Safari). Same row appears in the in-game system menu Options."
     }
   ],
-  "credits": "Septentrion Games"
+  "credits": "Septentrion Games",
+  "thanks": [
+    "Game design and direction: Septentrion.",
+    "Most furniture: Amazon Berkeley Objects. Data, images and models by Amazon.com; dataset by Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins and Jitendra Malik. Licence CC BY 4.0 (creativecommons.org/licenses/by/4.0). Resized, simplified and repainted for this game.",
+    "The raccoon and several kitchen things: Google Scanned Objects, by Google Research. Licence CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Simplified and repainted; our versions are shared under the same licence.",
+    "Plants, cafe tables, wood, fabric and brick: the artists of Poly Haven (polyhaven.com), who give their work away. Trees grown with ez-tree by Daniel Greenheck. Lettering: open fonts from Fontsource."
+  ]
 }

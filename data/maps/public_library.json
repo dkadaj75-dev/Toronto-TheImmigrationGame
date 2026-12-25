@@ -247,49 +247,25 @@
       "asset": "study_desk",
       "pos": [
         3.25,
-        4.25
+        4.52
       ],
       "rotDeg": 0
-    },
-    {
-      "asset": "dining_chair",
-      "pos": [
-        3.25,
-        5.1
-      ],
-      "rotDeg": 180
     },
     {
       "asset": "study_desk",
       "pos": [
         5.75,
-        4.25
+        4.52
       ],
       "rotDeg": 0
-    },
-    {
-      "asset": "dining_chair",
-      "pos": [
-        5.75,
-        5.1
-      ],
-      "rotDeg": 180
     },
     {
       "asset": "study_desk",
       "pos": [
         8.25,
-        4.25
+        4.52
       ],
       "rotDeg": 0
-    },
-    {
-      "asset": "dining_chair",
-      "pos": [
-        8.25,
-        5.1
-      ],
-      "rotDeg": 180
     },
     {
       "asset": "oldarmchair",
@@ -318,8 +294,8 @@
     {
       "asset": "plant",
       "pos": [
-        1,
-        8
+        1.04,
+        7.99
       ],
       "rotDeg": 90
     },
@@ -327,7 +303,7 @@
       "asset": "plant",
       "pos": [
         10.9,
-        1
+        1.04
       ],
       "rotDeg": 0
     },
@@ -342,7 +318,7 @@
     {
       "asset": "water_cooler",
       "pos": [
-        11.15,
+        11.14,
         3
       ],
       "rotDeg": 270
@@ -366,7 +342,7 @@
     {
       "asset": "toilet",
       "pos": [
-        11,
+        10.985,
         7.75
       ],
       "rotDeg": 270

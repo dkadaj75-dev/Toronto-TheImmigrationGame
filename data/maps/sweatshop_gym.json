@@ -246,7 +246,7 @@
       "asset": "weight_rack",
       "pos": [
         8.25,
-        0.8
+        0.815
       ],
       "rotDeg": 0
     },
@@ -254,7 +254,7 @@
       "asset": "weight_rack",
       "pos": [
         10.25,
-        0.8
+        0.815
       ],
       "rotDeg": 0
     },
@@ -302,14 +302,14 @@
       "asset": "stereo",
       "pos": [
         1.5,
-        0.8
+        0.825
       ],
       "rotDeg": 0
     },
     {
       "asset": "water_cooler",
       "pos": [
-        0.8,
+        0.81,
         3
       ],
       "rotDeg": 90
@@ -325,8 +325,8 @@
     {
       "asset": "plant",
       "pos": [
-        1,
-        8
+        1.04,
+        7.99
       ],
       "rotDeg": 90
     },
@@ -349,8 +349,8 @@
     {
       "asset": "toilet",
       "pos": [
-        10.9,
-        7.95
+        10.95,
+        8.135
       ],
       "rotDeg": 270
     },

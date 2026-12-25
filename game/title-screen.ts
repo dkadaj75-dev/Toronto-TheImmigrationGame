@@ -24,6 +24,7 @@ export class OptionsPanel {
     private readonly store: PreferencesStore,
     private readonly audio: VolumeAudioTarget,
     private readonly onBack: () => void,
+    private readonly thanks: readonly string[] = [],
   ) {
     this.prefs = store.read(definitions);
     // §7.77: whichever way fullscreen actually changes (this panel, the HUD button, ESC/F11, the
@@ -70,7 +71,16 @@ export class OptionsPanel {
     }
     const back = document.createElement('button'); back.type = 'button'; back.className = 'title-menu-button';
     back.textContent = 'Back'; back.addEventListener('click', this.onBack);
-    this.root.append(heading, fields, back);
+    this.root.append(heading, fields);
+    if (this.thanks.length) {
+      const box = document.createElement('details'); box.className = 'title-thanks';
+      const summary = document.createElement('summary'); summary.textContent = 'Credits';
+      box.append(summary, ...this.thanks.map((line) => {
+        const paragraph = document.createElement('p'); paragraph.textContent = line; return paragraph;
+      }));
+      this.root.append(box);
+    }
+    this.root.append(back);
   }
 }
 
@@ -93,7 +103,7 @@ export class TitleScreen {
     this.menu = root.querySelector<HTMLElement>('#title-menu')!;
     this.panel = root.querySelector<HTMLElement>('#title-panel')!;
     this.hint = root.querySelector<HTMLElement>('#title-hint')!;
-    this.optionsPanel = new OptionsPanel(this.panel, config.options, store, audio, () => this.showMenu());
+    this.optionsPanel = new OptionsPanel(this.panel, config.options, store, audio, () => this.showMenu(), config.thanks);
     // T3 keeps Load available when slots are empty so file import is still reachable.
     this.hasSaves = slots ? true : hasSaves;
     this.paintIdentity();

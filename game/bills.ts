@@ -2,6 +2,7 @@
 // No DOM/three.js dependency: map/asset math, arrival snapshots, payment decisions, hot-retune,
 // and persistence are headless-tested. Both the game and Finance Editor import these helpers.
 
+import { pointInPolygon } from './textures';
 import type { AssetDef, AssetsData, BillDef, BillsData, CreditTuning, FinanceData, MapData, PropertyType } from './data';
 
 export const DEFAULT_BILL_INTERVAL_DAYS = 3;
@@ -131,16 +132,6 @@ export interface FinancePreview {
 }
 
 const PROPERTY_TYPES: PropertyType[] = ['condo', 'basement', 'townhouse', 'house', 'penthouse'];
-
-function pointInPolygon(x: number, z: number, polygon: [number, number][]): boolean {
-  let inside = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [xi, zi] = polygon[i];
-    const [xj, zj] = polygon[j];
-    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
-  }
-  return inside;
-}
 
 /** Counts unique map-grid cells whose centres lie on any INDOOR floor polygon. ROADMAP_APT D3
  *  (§6.3 RESOLVED): floors flagged `outdoor: true` (balconies/terraces) are excluded from the rent

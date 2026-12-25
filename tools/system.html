@@ -225,6 +225,14 @@ function renderTitle() {
   credits.value = t.credits ?? ''; credits.placeholder = 'Credits text shown under the menu (blank = none)';
   credits.addEventListener('input', () => { t.credits = credits.value || ''; markDirty('title.json'); });
   root.appendChild(frow('credits', credits));
+  const thanks = document.createElement('textarea'); thanks.dataset.path = 'title.thanks'; thanks.rows = 6;
+  thanks.value = (t.thanks ?? []).join('\n'); thanks.placeholder = 'One paragraph per line, shown under "Credits" in the Options panel';
+  thanks.addEventListener('input', () => {
+    const lines = thanks.value.split('\n').map((line) => line.trim()).filter(Boolean);
+    if (lines.length) t.thanks = lines; else delete t.thanks;
+    markDirty('title.json');
+  });
+  root.appendChild(frow('who made the models', thanks));
 }
 
 // ------------------------------------------------------------------ notifications.json

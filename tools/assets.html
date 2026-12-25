@@ -1411,6 +1411,12 @@ function renderEditor() {
   card4b.innerHTML = '<h2>Mesh fit</h2><div class="hint">Corrections applied after the automatic footprint-fit scaling — for a mesh that comes in mis-scaled or mis-oriented (e.g. a door). Leave everything blank to skip.</div>';
   const ensureFit = () => (a.meshFit ??= {});
   const pruneFit = () => { if (a.meshFit && Object.keys(a.meshFit).length === 0) delete a.meshFit; };
+  const realSize = document.createElement('input');
+  realSize.type = 'checkbox';
+  realSize.checked = !!a.meshFit?.realSize;
+  realSize.dataset.path = 'meshFit.realSize';
+  realSize.addEventListener('change', () => { if (realSize.checked) ensureFit().realSize = true; else if (a.meshFit) delete a.meshFit.realSize; pruneFit(); markDirty(); });
+  card4b.appendChild(frow('keep its own size (the model is made in metres)', realSize));
   card4b.appendChild(frow('additional scale × (uniform, blank = ×1)', numInput(
     () => (typeof a.meshFit?.scale === 'number' ? a.meshFit.scale : undefined),
     (v) => { if (v === undefined) { if (a.meshFit) delete a.meshFit.scale; } else ensureFit().scale = v; pruneFit(); },
@@ -1680,7 +1686,8 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { AnimController } from '/game/anim.ts';
 import { facingVector, seatLocationEntries, useFacingTargetFor, usePoseFor, usePoseForEntry, useSpotFor } from '/game/facing.ts';
 import { classifyMeshPath, createSpriteInstance, createOverlayInstance } from '/game/sprites.ts';
-import { normalizeModelToFootprint, applyMeshFit, loadMeshTemplate, loadRiggedCharacter, makeSimStandIn, applyOverlayTransform } from '/game/world.ts';
+import { fitModel, loadMeshTemplate, loadRiggedCharacter, makeSimStandIn, applyOverlayTransform } from '/game/world.ts';
+import { makeLights, makeReflections, prepareRenderer } from '/game/lighting.ts';
 import { resolvePaneConfig } from '/game/doors.ts';
 import { actionConnectionIssues, actionGraphIssues, describeActionFlow } from '/game/actionchain.ts';
 import { resolveScreenOverlay, overlayVisibleWhenOn, meshForState } from '/game/stateviz.ts';
@@ -1935,10 +1942,10 @@ function ensure(canvas) {
     if (object?.name === 'carry-handle') window.AssetEditor?.setCarryHandleFromPreview?.(object.position.toArray(), true);
   });
   scene.add(transformControls);
-  scene.add(new THREE.AmbientLight(0xbfd0e8, 1.1));
-  const sun = new THREE.DirectionalLight(0xffffff, 2);
-  sun.position.set(3, 5, 2);
-  scene.add(sun);
+  prepareRenderer(renderer);
+  scene.environment = makeReflections(renderer);
+  scene.environmentIntensity = 0.55;
+  scene.add(makeLights());
   const grid = window.AssetEditor?.previewGridSpec?.() ?? { size: 4, divisions: 8 };
   scene.add(new THREE.GridHelper(grid.size, grid.divisions, 0x2c3a58, 0x212b44));
   cancelAnimationFrame(raf);
@@ -2045,8 +2052,7 @@ window.AssetPreview = {
           if (seq !== previewSeq) return; // superseded by a newer show()
           const combined = new THREE.Group();
           combined.add(frameT.clone(true), paneT.clone(true));
-          normalizeModelToFootprint(combined, def.footprint);
-          applyMeshFit(combined, def.meshFit);
+          fitModel(combined, def);
           if (current) scene.remove(current);
           current = combined;
           scene.add(current);
@@ -2062,8 +2068,7 @@ window.AssetPreview = {
       .then((template) => {
         if (seq !== previewSeq) return; // superseded by a newer show()
         const model = template.clone(true);
-        normalizeModelToFootprint(model, def.footprint); // footprint-fit scale + center XZ + ground y=0
-        applyMeshFit(model, def.meshFit); // scale / yaw / offsets — re-anchors to footprint center
+        fitModel(model, def);
         if (def.wallMounted) { // wall-mounted assets re-center vertically like the game does (after meshFit)
           const wb = new THREE.Box3().setFromObject(model);
           model.position.y -= wb.getCenter(new THREE.Vector3()).y;

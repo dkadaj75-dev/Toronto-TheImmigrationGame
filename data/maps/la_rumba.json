@@ -229,7 +229,7 @@
       "asset": "bar_shelf",
       "pos": [
         2.25,
-        0.8
+        0.815
       ],
       "rotDeg": 0
     },
@@ -237,7 +237,7 @@
       "asset": "bar_shelf",
       "pos": [
         4.5,
-        0.8
+        0.815
       ],
       "rotDeg": 0
     },
@@ -373,30 +373,30 @@
       "asset": "sofa",
       "pos": [
         6.5,
-        8.9
+        8.925
       ],
       "rotDeg": 180
     },
     {
       "asset": "potted_palm",
       "pos": [
-        12,
-        1
+        12.04,
+        0.97
       ],
       "rotDeg": 0
     },
     {
       "asset": "potted_palm",
       "pos": [
-        0.95,
-        9
+        0.92,
+        9.04
       ],
       "rotDeg": 90
     },
     {
       "asset": "potted_palm",
       "pos": [
-        12,
+        12.03,
         6.4
       ],
       "rotDeg": 270
@@ -412,7 +412,7 @@
     {
       "asset": "toilet",
       "pos": [
-        11.9,
+        11.95,
         8.75
       ],
       "rotDeg": 270
@@ -436,7 +436,7 @@
     {
       "asset": "wall_lamp",
       "pos": [
-        0.64,
+        0.66,
         7.75
       ],
       "rotDeg": 90

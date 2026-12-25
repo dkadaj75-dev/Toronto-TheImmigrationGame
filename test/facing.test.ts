@@ -110,6 +110,7 @@ console.log('facing.test — standing at things: look at the nearest part, try t
   const spots = standSpotsFor(at, bar, tuning);
   check('the best spot is the plain front', approx(spots[0].pos[0], 4) && approx(spots[0].pos[1], 4 + 0.375 + 0.4));
   check('it is the same spot useSpotFor gives', approx(spots[0].pos[0], useSpotFor(at, bar, tuning)[0]) && approx(spots[0].pos[1], useSpotFor(at, bar, tuning)[1]));
+  check('dancing asks for more room', approx(standSpotsFor(at, bar, tuning, 0.75)[0].pos[1], 4 + 0.375 + 0.4 + 0.75));
   const frontCount = spots.filter((spot) => approx(spot.pos[1], 4.775)).length;
   check('a long front offers several places', frontCount >= 5, `${frontCount}`);
   const back = spots.findIndex((spot) => spot.pos[1] < 4 - 0.375);

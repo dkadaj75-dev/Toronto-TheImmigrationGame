@@ -188,7 +188,7 @@
       "asset": "blackboard",
       "pos": [
         4.25,
-        0.61
+        0.62
       ],
       "rotDeg": 0
     },
@@ -204,121 +204,65 @@
       "asset": "school_desk",
       "pos": [
         2.25,
-        2.5
+        2.74
       ],
-      "rotDeg": 180
-    },
-    {
-      "asset": "dining_chair",
-      "pos": [
-        2.25,
-        3.25
-      ],
-      "rotDeg": 180
+      "rotDeg": 0
     },
     {
       "asset": "school_desk",
       "pos": [
         2.25,
-        4.5
+        4.74
       ],
-      "rotDeg": 180
-    },
-    {
-      "asset": "dining_chair",
-      "pos": [
-        2.25,
-        5.25
-      ],
-      "rotDeg": 180
+      "rotDeg": 0
     },
     {
       "asset": "school_desk",
       "pos": [
         4.25,
-        2.5
+        2.74
       ],
-      "rotDeg": 180
-    },
-    {
-      "asset": "dining_chair",
-      "pos": [
-        4.25,
-        3.25
-      ],
-      "rotDeg": 180
+      "rotDeg": 0
     },
     {
       "asset": "school_desk",
       "pos": [
         4.25,
-        4.5
+        4.74
       ],
-      "rotDeg": 180
-    },
-    {
-      "asset": "dining_chair",
-      "pos": [
-        4.25,
-        5.25
-      ],
-      "rotDeg": 180
+      "rotDeg": 0
     },
     {
       "asset": "school_desk",
       "pos": [
         6.25,
-        2.5
+        2.74
       ],
-      "rotDeg": 180
-    },
-    {
-      "asset": "dining_chair",
-      "pos": [
-        6.25,
-        3.25
-      ],
-      "rotDeg": 180
+      "rotDeg": 0
     },
     {
       "asset": "school_desk",
       "pos": [
         6.25,
-        4.5
+        4.74
       ],
-      "rotDeg": 180
-    },
-    {
-      "asset": "dining_chair",
-      "pos": [
-        6.25,
-        5.25
-      ],
-      "rotDeg": 180
+      "rotDeg": 0
     },
     {
       "asset": "diploma_printer",
       "pos": [
         9.75,
-        1
+        1.065
       ],
       "rotDeg": 0
     },
     {
       "asset": "desk",
       "pos": [
-        10.75,
+        10.55,
         4.5
       ],
       "rotDeg": 270
-    },
-    {
-      "asset": "dining_chair",
-      "pos": [
-        9.75,
-        4.5
-      ],
-      "rotDeg": 90
     },
     {
       "asset": "filing_cabinet",
@@ -332,7 +276,7 @@
       "asset": "potted_palm",
       "pos": [
         8.6,
-        0.95
+        0.92
       ],
       "rotDeg": 0
     },
@@ -347,7 +291,7 @@
     {
       "asset": "water_cooler",
       "pos": [
-        0.8,
+        0.81,
         3.5
       ],
       "rotDeg": 90
@@ -372,7 +316,7 @@
       "asset": "toilet",
       "pos": [
         9.25,
-        7.9
+        7.95
       ],
       "rotDeg": 180
     }

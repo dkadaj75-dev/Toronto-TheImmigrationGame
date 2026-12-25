@@ -31,6 +31,25 @@
     "angryWakeSeconds": 3,
     "angryReactSeconds": 2
   },
+  "lighting": {
+    "exposure": 0.88,
+    "sunDay": 2.6,
+    "sunNight": 0.5,
+    "sunDayColor": "#fff3e2",
+    "sunLowColor": "#ffbf85",
+    "sunNightColor": "#8fa5dc",
+    "skyDay": 0.6,
+    "skyNight": 0.5,
+    "skyColor": "#e6eefb",
+    "bounceColor": "#a98f78",
+    "reflectionsDay": 0.55,
+    "reflectionsNight": 0.22,
+    "shadowMapSize": 2048,
+    "shadowBlur": 3,
+    "contactShadow": 0.4,
+    "wallShadow": 0.34,
+    "_source": "PROJECT_CONTEXT 7.87. exposure = brightness of the whole picture. sun* = the one light that casts shadows, by day and by night (the moon); sunLowColor = its colour at dawn and dusk. sky* = light from everywhere, bounceColor = what comes back up from the floor. reflections* = how much shiny things reflect. shadowMapSize = shadow sharpness (halved on phones), shadowBlur = how soft their edge is. contactShadow / wallShadow = the dark patch under furniture and along walls, 0 to 1."
+  },
   "textures": {
     "metersPerTile": 1,
     "_source": "ROADMAP_NEXT B9-1 (floor/wall image textures). metersPerTile = how many meters of surface one texture repeat spans, so a tiled floor/wall reads at a physical scale regardless of the room size. Per-surface texture image paths live on data/maps/<map>.floors[].texture / walls[].texture. See game/textures.ts (repeat math) + world.ts (loader/UV wiring)."

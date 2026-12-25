@@ -1,0 +1,13 @@
+{
+  "name": "condo-life-models",
+  "private": true,
+  "type": "module",
+  "description": "Tools behind `npm run models`. Kept apart so the game itself stays small to install.",
+  "dependencies": {
+    "@gltf-transform/core": "^4.0.0",
+    "@gltf-transform/extensions": "^4.0.0",
+    "@gltf-transform/functions": "^4.0.0",
+    "meshoptimizer": "^0.25.0",
+    "sharp": "^0.34.0"
+  }
+}

@@ -46,6 +46,17 @@ export function polygonBounds(polygon: [number, number][]): { minX: number; minY
   return { minX, minY, w: maxX - minX, h: maxY - minY };
 }
 
+/** Even-odd test, in map metres. */
+export function pointInPolygon(x: number, z: number, polygon: [number, number][]): boolean {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, zi] = polygon[i];
+    const [xj, zj] = polygon[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
 /** ROADMAP_APT R1: absolute area (m²) of a single floor polygon via the shoelace formula. Winding
  *  order does not matter (result is always non-negative); a degenerate polygon (fewer than 3
  *  vertices, or any non-finite coordinate) yields 0. Coordinates are in map meters — the same
