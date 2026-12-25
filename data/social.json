@@ -8,33 +8,45 @@
     "levels": [
       {
         "id": "enemy",
-        "atLeast": -100
+        "atLeast": -100,
+        "name": "Enemy"
       },
       {
         "id": "disliked",
-        "atLeast": -40
+        "atLeast": -40,
+        "name": "Not a fan"
+      },
+      {
+        "id": "stranger",
+        "atLeast": 0,
+        "name": "Stranger"
       },
       {
         "id": "acquaintance",
-        "atLeast": 0
+        "atLeast": 8,
+        "name": "Acquaintance"
       },
       {
         "id": "friend",
-        "atLeast": 30
+        "atLeast": 30,
+        "name": "Friend"
       },
       {
         "id": "good_friend",
-        "atLeast": 60
+        "atLeast": 60,
+        "name": "Good friend"
       },
       {
         "id": "beloved",
-        "atLeast": 85
+        "atLeast": 85,
+        "name": "Beloved"
       }
     ]
   },
   "visitDuration": {
     "byLevel": {
       "enemy": 0.25,
+      "stranger": 0.5,
       "acquaintance": 1,
       "beloved": 2
     }
@@ -48,10 +60,102 @@
     "minMultiplier": 0.25,
     "maxMultiplier": 1.75
   },
+  "menu": {
+    "groups": [
+      {
+        "id": "friendly",
+        "name": "Friendly"
+      },
+      {
+        "id": "funny",
+        "name": "Funny"
+      },
+      {
+        "id": "romantic",
+        "name": "Romantic"
+      },
+      {
+        "id": "favours",
+        "name": "Favours"
+      },
+      {
+        "id": "mean",
+        "name": "Mean"
+      }
+    ],
+    "flatUpTo": 4,
+    "maxPerGroup": 4
+  },
   "interactions": [
+    {
+      "id": "introduce",
+      "name": "Introduce yourself",
+      "group": "friendly",
+      "animation": "Talking",
+      "durationSeconds": 8,
+      "needGains": {
+        "social": 6
+      },
+      "relationshipGain": 11,
+      "requiresLevelAtLeast": null,
+      "requiresLevelAtMost": null,
+      "autonomyEligible": true,
+      "censor": false,
+      "meeting": "first"
+    },
+    {
+      "id": "intro_joke",
+      "name": "Break the ice with a rent joke",
+      "group": "funny",
+      "animation": "Talking",
+      "durationSeconds": 8,
+      "needGains": {
+        "social": 4,
+        "fun": 5
+      },
+      "relationshipGain": 9,
+      "requiresLevelAtLeast": null,
+      "requiresLevelAtMost": null,
+      "autonomyEligible": false,
+      "censor": false,
+      "meeting": "first"
+    },
+    {
+      "id": "intro_coat",
+      "name": "Admire their winter coat",
+      "group": "romantic",
+      "animation": "Talking",
+      "durationSeconds": 7,
+      "needGains": {
+        "social": 4
+      },
+      "relationshipGain": 9,
+      "requiresLevelAtLeast": null,
+      "requiresLevelAtMost": null,
+      "autonomyEligible": false,
+      "censor": false,
+      "meeting": "first"
+    },
+    {
+      "id": "apologize",
+      "name": "Say sorry (x14)",
+      "group": "friendly",
+      "animation": "Talking",
+      "durationSeconds": 10,
+      "needGains": {
+        "social": 2,
+        "fun": -3
+      },
+      "relationshipGain": 9,
+      "requiresLevelAtLeast": null,
+      "requiresLevelAtMost": "disliked",
+      "autonomyEligible": false,
+      "censor": false
+    },
     {
       "id": "small_talk",
       "name": "Complain about the weather",
+      "group": "friendly",
       "animation": "Talking",
       "durationSeconds": 10,
       "needGains": {
@@ -59,21 +163,22 @@
         "fun": 1
       },
       "relationshipGain": 3,
-      "requiresLevelAtLeast": "acquaintance",
-      "requiresLevelAtMost": null,
+      "requiresLevelAtLeast": "stranger",
+      "requiresLevelAtMost": "acquaintance",
       "autonomyEligible": true,
       "censor": false
     },
     {
       "id": "chat",
       "name": "Chat",
+      "group": "friendly",
       "animation": "Talking",
       "durationSeconds": 20,
       "needGains": {
         "social": 3
       },
       "relationshipGain": 4,
-      "requiresLevelAtLeast": "acquaintance",
+      "requiresLevelAtLeast": "stranger",
       "requiresLevelAtMost": null,
       "autonomyEligible": true,
       "censor": false
@@ -81,6 +186,7 @@
     {
       "id": "ttc_story",
       "name": "Tell your worst TTC story",
+      "group": "friendly",
       "animation": "Talking",
       "durationSeconds": 14,
       "needGains": {
@@ -89,76 +195,46 @@
       },
       "relationshipGain": 5,
       "requiresLevelAtLeast": "acquaintance",
-      "requiresLevelAtMost": null,
+      "requiresLevelAtMost": "good_friend",
       "autonomyEligible": true,
       "censor": false,
       "emitsEvent": "event_ttc_story"
     },
     {
-      "id": "exchange_numbers",
-      "name": "Ask for their number",
+      "id": "ask_home",
+      "name": "Ask what they did back home",
+      "group": "friendly",
       "animation": "Talking",
-      "durationSeconds": 8,
+      "durationSeconds": 14,
       "needGains": {
-        "social": 4
+        "social": 8
       },
-      "relationshipGain": 4,
+      "relationshipGain": 6,
       "requiresLevelAtLeast": "acquaintance",
-      "requiresLevelAtMost": null,
-      "autonomyEligible": false,
-      "censor": false,
-      "special": "exchangeContact"
-    },
-    {
-      "id": "teach_spanish",
-      "name": "Teach them to swear in Spanish",
-      "animation": "Talking",
-      "durationSeconds": 16,
-      "needGains": {
-        "social": 8,
-        "fun": 8
-      },
-      "relationshipGain": 7,
-      "requiresLevelAtLeast": "acquaintance",
-      "requiresLevelAtMost": null,
-      "autonomyEligible": false,
+      "requiresLevelAtMost": "friend",
+      "autonomyEligible": true,
       "censor": false
     },
     {
-      "id": "buy_round",
-      "name": "Buy them a tinto or worse (C$8)",
+      "id": "gossip_landlord",
+      "name": "Gossip about landlords",
+      "group": "friendly",
       "animation": "Talking",
-      "durationSeconds": 10,
+      "durationSeconds": 16,
       "needGains": {
-        "social": 8,
-        "fun": 4
+        "social": 12,
+        "fun": 6
       },
-      "relationshipGain": 10,
-      "requiresLevelAtLeast": "acquaintance",
+      "relationshipGain": 5,
+      "requiresLevelAtLeast": "friend",
       "requiresLevelAtMost": null,
-      "autonomyEligible": false,
-      "censor": false,
-      "cost": 8
-    },
-    {
-      "id": "dance_together",
-      "name": "Teach them to dance salsa",
-      "animation": "dance",
-      "durationSeconds": 18,
-      "needGains": {
-        "social": 10,
-        "fun": 14,
-        "energy": -4
-      },
-      "relationshipGain": 9,
-      "requiresLevelAtLeast": "acquaintance",
-      "requiresLevelAtMost": null,
-      "autonomyEligible": false,
+      "autonomyEligible": true,
       "censor": false
     },
     {
       "id": "hug",
       "name": "Hug like it is Bogotá",
+      "group": "friendly",
       "animation": "kiss",
       "durationSeconds": 5,
       "needGains": {
@@ -173,54 +249,140 @@
       "distanceMeters": 0.35
     },
     {
-      "id": "ask_reference",
-      "name": "Ask for a job reference",
+      "id": "cry_rent",
+      "name": "Cry together about rent",
+      "group": "friendly",
+      "animation": "Talking",
+      "durationSeconds": 14,
+      "needGains": {
+        "social": 16,
+        "comfort": 10,
+        "fun": -2
+      },
+      "relationshipGain": 7,
+      "requiresLevelAtLeast": "good_friend",
+      "requiresLevelAtMost": null,
+      "autonomyEligible": true,
+      "censor": false
+    },
+    {
+      "id": "landlord_joke",
+      "name": "Tell the one about the landlord",
+      "group": "funny",
       "animation": "Talking",
       "durationSeconds": 10,
       "needGains": {
-        "social": 2
+        "social": 5,
+        "fun": 8
       },
-      "relationshipGain": -1,
+      "relationshipGain": 5,
+      "requiresLevelAtLeast": "stranger",
+      "requiresLevelAtMost": "friend",
+      "autonomyEligible": true,
+      "censor": false
+    },
+    {
+      "id": "teach_spanish",
+      "name": "Teach them to swear in Spanish",
+      "group": "funny",
+      "animation": "Talking",
+      "durationSeconds": 16,
+      "needGains": {
+        "social": 8,
+        "fun": 8
+      },
+      "relationshipGain": 7,
+      "requiresLevelAtLeast": "acquaintance",
+      "requiresLevelAtMost": "good_friend",
+      "autonomyEligible": false,
+      "censor": false
+    },
+    {
+      "id": "officer_impression",
+      "name": "Do your immigration officer impression",
+      "group": "funny",
+      "animation": "Talking",
+      "durationSeconds": 14,
+      "needGains": {
+        "social": 8,
+        "fun": 14
+      },
+      "relationshipGain": 6,
+      "requiresLevelAtLeast": "friend",
+      "requiresLevelAtMost": null,
+      "autonomyEligible": true,
+      "censor": false
+    },
+    {
+      "id": "dance_together",
+      "name": "Teach them to dance salsa",
+      "group": "funny",
+      "animation": "dance",
+      "durationSeconds": 18,
+      "needGains": {
+        "social": 10,
+        "fun": 14,
+        "energy": -4
+      },
+      "relationshipGain": 9,
       "requiresLevelAtLeast": "friend",
       "requiresLevelAtMost": null,
       "autonomyEligible": false,
-      "censor": false,
-      "emitsEvent": "event_reference",
-      "conditions": {
-        "all": [
-          {
-            "var": "vars.job",
-            "neq": true
-          }
-        ]
-      }
+      "censor": false
     },
     {
-      "id": "borrow_money",
-      "name": "Ask to borrow C$60 \"until Friday\"",
+      "id": "compliment_boots",
+      "name": "Compliment their boots",
+      "group": "romantic",
       "animation": "Talking",
       "durationSeconds": 8,
       "needGains": {
-        "fun": -4
+        "social": 5,
+        "fun": 3
       },
-      "relationshipGain": -14,
+      "relationshipGain": 5,
+      "requiresLevelAtLeast": "acquaintance",
+      "requiresLevelAtMost": "friend",
+      "autonomyEligible": false,
+      "censor": false
+    },
+    {
+      "id": "flirt",
+      "name": "Flirt in two languages, badly",
+      "group": "romantic",
+      "animation": "Talking",
+      "durationSeconds": 12,
+      "needGains": {
+        "social": 10,
+        "fun": 8
+      },
+      "relationshipGain": 8,
       "requiresLevelAtLeast": "friend",
       "requiresLevelAtMost": null,
       "autonomyEligible": false,
+      "censor": false
+    },
+    {
+      "id": "hold_hands",
+      "name": "Hold hands (mittens on)",
+      "group": "romantic",
+      "animation": "Talking",
+      "durationSeconds": 12,
+      "needGains": {
+        "social": 14,
+        "comfort": 8
+      },
+      "relationshipGain": 7,
+      "requiresLevelAtLeast": "good_friend",
+      "requiresLevelAtMost": null,
+      "autonomyEligible": false,
       "censor": false,
-      "emitsEvent": "event_borrow",
-      "conditions": {
-        "all": [
-          {
-            "var": "funds",
-            "lte": 200
-          }
-        ]
-      }
+      "distanceMeters": 0.5
     },
     {
       "id": "Kiss",
       "name": "Kiss lightly",
+      "group": "romantic",
       "animation": "kiss",
       "durationSeconds": 5,
       "needGains": {
@@ -236,6 +398,7 @@
     {
       "id": "FRkiss",
       "name": "French Kiss",
+      "group": "romantic",
       "animation": "kiss",
       "durationSeconds": 10,
       "needGains": {
@@ -251,6 +414,7 @@
     {
       "id": "foreplay",
       "name": "Foreplay with the seal",
+      "group": "romantic",
       "animation": "kiss",
       "durationSeconds": 10,
       "needGains": {},
@@ -272,6 +436,7 @@
     {
       "id": "bed",
       "name": "Put the seal on the bed",
+      "group": "romantic",
       "animation": "lie",
       "targetAsset": "beds",
       "playerAnimation": "lie_sleep",
@@ -306,6 +471,7 @@
     {
       "id": "propose",
       "name": "Propose (for love) (and papers)",
+      "group": "romantic",
       "animation": "Talking",
       "durationSeconds": 12,
       "needGains": {
@@ -360,8 +526,90 @@
       }
     },
     {
+      "id": "exchange_numbers",
+      "name": "Ask for their number",
+      "group": "favours",
+      "animation": "Talking",
+      "durationSeconds": 8,
+      "needGains": {
+        "social": 4
+      },
+      "relationshipGain": 4,
+      "requiresLevelAtLeast": "acquaintance",
+      "requiresLevelAtMost": null,
+      "autonomyEligible": false,
+      "censor": false,
+      "special": "exchangeContact"
+    },
+    {
+      "id": "buy_round",
+      "name": "Buy them a tinto or worse (C$8)",
+      "group": "favours",
+      "animation": "Talking",
+      "durationSeconds": 10,
+      "needGains": {
+        "social": 8,
+        "fun": 4
+      },
+      "relationshipGain": 10,
+      "requiresLevelAtLeast": "acquaintance",
+      "requiresLevelAtMost": null,
+      "autonomyEligible": false,
+      "censor": false,
+      "cost": 8
+    },
+    {
+      "id": "ask_reference",
+      "name": "Ask for a job reference",
+      "group": "favours",
+      "animation": "Talking",
+      "durationSeconds": 10,
+      "needGains": {
+        "social": 2
+      },
+      "relationshipGain": -1,
+      "requiresLevelAtLeast": "friend",
+      "requiresLevelAtMost": null,
+      "autonomyEligible": false,
+      "censor": false,
+      "emitsEvent": "event_reference",
+      "conditions": {
+        "all": [
+          {
+            "var": "vars.job",
+            "neq": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "borrow_money",
+      "name": "Ask to borrow C$60 \"until Friday\"",
+      "group": "favours",
+      "animation": "Talking",
+      "durationSeconds": 8,
+      "needGains": {
+        "fun": -4
+      },
+      "relationshipGain": -14,
+      "requiresLevelAtLeast": "friend",
+      "requiresLevelAtMost": null,
+      "autonomyEligible": false,
+      "censor": false,
+      "emitsEvent": "event_borrow",
+      "conditions": {
+        "all": [
+          {
+            "var": "funds",
+            "lte": 200
+          }
+        ]
+      }
+    },
+    {
       "id": "insult_poutine",
       "name": "Insult poutine",
+      "group": "mean",
       "animation": "stand_talk",
       "durationSeconds": 8,
       "needGains": {
@@ -371,11 +619,29 @@
       "requiresLevelAtLeast": null,
       "requiresLevelAtMost": "friend",
       "autonomyEligible": false,
+      "censor": false,
+      "meeting": "any"
+    },
+    {
+      "id": "eat_timbit",
+      "name": "Eat their last Timbit",
+      "group": "mean",
+      "animation": "Talking",
+      "durationSeconds": 6,
+      "needGains": {
+        "fun": 7,
+        "hunger": 4
+      },
+      "relationshipGain": -8,
+      "requiresLevelAtLeast": "acquaintance",
+      "requiresLevelAtMost": null,
+      "autonomyEligible": false,
       "censor": false
     },
     {
       "id": "argue",
       "name": "Argue",
+      "group": "mean",
       "animation": "stand_talk",
       "durationSeconds": 20,
       "needGains": {
@@ -390,6 +656,7 @@
     {
       "id": "Slap",
       "name": "Slap in the face",
+      "group": "mean",
       "animation": "slap",
       "durationSeconds": 5,
       "needGains": {
@@ -398,7 +665,7 @@
       },
       "relationshipGain": -50,
       "requiresLevelAtLeast": null,
-      "requiresLevelAtMost": "acquaintance",
+      "requiresLevelAtMost": "disliked",
       "autonomyEligible": false,
       "censor": false
     },

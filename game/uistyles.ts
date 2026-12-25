@@ -62,6 +62,8 @@ export const HUD_CSS = `
 #action-menu .am-title { display: grid; place-items: center; padding: 5px 9px; border-radius: 999px;
   background: rgba(20,26,40,.88); box-shadow: 0 3px 14px rgba(0,0,0,.35); backdrop-filter: blur(6px);
   font-size: 11px; color: #b8c4da; text-align: center; overflow: hidden; }
+#action-menu .am-detail { font-size: 10px; color: #8fa3c8; margin-top: 1px; text-transform: capitalize; }
+#action-menu button.am-group { background: var(--theme-action-menu-group-bg, rgba(64,52,104,.96)); }
 #action-menu button { pointer-events: auto; border: var(--theme-action-menu-outline-width, 1px) solid var(--theme-action-menu-outline, rgba(130,158,210,.35));
   border-radius: var(--theme-action-menu-radius, 999px); padding: var(--theme-action-menu-padding-y, 7px) var(--theme-action-menu-padding-x, 10px); margin: var(--theme-action-menu-margin, 0px);
   font-family: var(--theme-action-menu-font-family, system-ui, sans-serif); font-size: var(--theme-action-menu-font-size, 13px);

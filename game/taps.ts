@@ -55,7 +55,7 @@ export function createTapHandler(rt: Runtime, deps: TapDeps) {
       if (!interaction) return;
       deps.onPlayerOrder();
       if (stage.order(menu.npc, interaction)) cue.showAt(hit.object!.position.x, hit.object!.position.z);
-    }, quests.funds, currency(), hit.screen);
+    }, { funds: quests.funds, currencyName: currency(), screen: hit.screen, menu: rt.data.social?.menu, detail: menu.detail });
     return true;
   };
 
@@ -120,7 +120,7 @@ export function createTapHandler(rt: Runtime, deps: TapDeps) {
       if (resolved && actions.length) {
         deps.select(resolved.target);
         hud.showActionMenu(resolved.asset, actions, (action) => orderPicked(action, resolved.asset, resolved.target),
-          quests.funds, currency(), hit.screen);
+          { funds: quests.funds, currencyName: currency(), screen: hit.screen });
         return;
       }
     }

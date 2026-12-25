@@ -22,7 +22,7 @@
   .entity-head{display:flex;gap:9px;align-items:center;margin-bottom:10px} .entity-head strong{flex:1}
   .slider-row{display:grid;grid-template-columns:minmax(120px,1fr) 1fr 48px;gap:10px;align-items:center;margin:5px 0} .slider-row .sv{text-align:right;font-variant-numeric:tabular-nums;color:#b9d2ff}
   .hint-line.warn{color:#e0a44a;font-size:12px;margin-top:5px}
-  .level-row{display:grid;grid-template-columns:1fr 110px 120px auto auto auto;gap:8px;align-items:center;margin:6px 0}
+  .level-row{display:grid;grid-template-columns:1fr 1fr 90px 100px auto auto auto;gap:8px;align-items:center;margin:6px 0}
   .need-row{display:grid;grid-template-columns:minmax(120px,1fr) 110px;gap:8px 12px;align-items:center;margin:5px 0}
   .preview-meta{color:var(--muted);font-size:12px;margin:0 0 10px} .compat-line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #252e3f} .compat-line strong{color:#b9d2ff;font-variant-numeric:tabular-nums}
   .lvl-block{margin-top:10px} .lvl-block .lvl-name{font-weight:650;color:#e7edf8;margin-bottom:3px} .lvl-block .lvl-acts{color:var(--muted);font-size:12px} .lvl-block .lvl-acts.none{color:#6f7b95;font-style:italic}
@@ -46,6 +46,11 @@
       <h3>Levels</h3>
       <div id="levels"></div>
       <button id="addLevel" class="mini">+ Add level</button>
+    </section>
+    <section class="card">
+      <h2>Talk menu</h2>
+      <p class="hint">Tapping a person opens a short ring. Longer lists split into these groups ("Funny…"). Inside a group, choices that need the closest relationship win.</p>
+      <div id="talkMenu"></div>
     </section>
     <section class="card">
       <h2>Compatibility</h2>
@@ -266,6 +271,15 @@ function renderRelationship(){
   appendField(bounds,'Decay / day (0 = off)',numberInput(rel.decayPerDay,(v)=>rel.decayPerDay=v,SOCIAL_FILE,{min:0,step:'any'}));
 
   const root=$('levels'); root.innerHTML='';
+  const talk=$('talkMenu'); talk.innerHTML='';
+  if(window.FieldKit) talk.appendChild(window.FieldKit.form(state.social,[
+    { key:'menu', type:'group', label:'Groups', addLabel:'+ Split long menus', make:()=>({ groups:[{ id:'friendly', name:'Friendly' }], flatUpTo:4, maxPerGroup:4 }), fields:[
+      { key:'flatUpTo', label:'No groups up to … choices', type:'number', keep:true },
+      { key:'maxPerGroup', label:'Most choices per group', type:'number', keep:true },
+      { key:'groups', type:'list', addLabel:'+ Add group', keep:true, title:(group)=>group.name||group.id, make:()=>({ id:uniqueId('group',state.social.menu.groups.map((g)=>g.id)), name:'New group' }), fields:[
+        { key:'id', label:'id', type:'text', keep:true }, { key:'name', label:'shown as', type:'text', keep:true } ] },
+    ] },
+  ],{ path:'social', onChange:()=>markDirty(SOCIAL_FILE), onStructural:()=>{ renderRelationship(); renderInteractions(); } }));
   rel.levels.forEach((level,index)=>{
     const row=document.createElement('div'); row.className='level-row'; row.dataset.levelIndex=String(index);
     let previousId=level.id;
@@ -279,6 +293,7 @@ function renderRelationship(){
       if(state.social.visitTheirPlace?.minLevel===oldId) state.social.visitTheirPlace.minLevel=newId;
     };
     const id=textInput(level.id,(v)=>{ if(previousId!==v){ if(Object.prototype.hasOwnProperty.call(byLevel,previousId)){ byLevel[v]=byLevel[previousId]; delete byLevel[previousId]; } renameLevelRefs(previousId,v); } level.id=v; previousId=v; },SOCIAL_FILE); id.placeholder='level id';
+    const shown=textInput(level.name||'',(v)=>{ if(v) level.name=v; else delete level.name; },SOCIAL_FILE,{placeholder:'shown as'}); shown.dataset.path='level.'+index+'.name';
     const atLeast=numberInput(level.atLeast,(v)=>level.atLeast=v,SOCIAL_FILE,{step:'any'});
     const visitMultiplier=sparseNumberInput(byLevel[level.id],(v)=>{ if(v===null) delete byLevel[level.id]; else { attachByLevel(); byLevel[level.id]=v; } },SOCIAL_FILE,{min:0,placeholder:'x1 default'});
     const up=document.createElement('button'); up.className='mini'; up.dataset.action='level-up'; up.textContent='↑'; up.disabled=index===0;
@@ -295,7 +310,7 @@ function renderRelationship(){
       }
       if(state.social.visitTheirPlace?.minLevel===level.id) state.social.visitTheirPlace.minLevel=null;
       rel.levels.splice(index,1); markDirty(SOCIAL_FILE); renderRelationship(); renderInteractions(); renderVisit(); renderPreview(); });
-    row.append(id,atLeast,visitMultiplier,up,down,del); root.appendChild(row);
+    row.append(id,shown,atLeast,visitMultiplier,up,down,del); root.appendChild(row);
   });
 }
 
@@ -390,6 +405,8 @@ function renderInteractions(){
     box.appendChild(grid);
 
     if(window.FieldKit&&window.ConditionBuilder) box.appendChild(window.FieldKit.form(it,[
+      { key:'group', label:'Menu group', type:'select', blank:'— always in the first ring —', options:()=>(state.social.menu?.groups||[]).map((g)=>[g.id,g.name||g.id]) },
+      { key:'meeting', label:'Offered', type:'select', blank:'once they have met', options:[['first','only the first time they meet'],['any','always']] },
       { key:'cost', label:'Costs money', type:'number' },
       { key:'distanceMeters', label:'Distance between the two (m)', type:'number', hint:'Blank = the normal talking distance.' },
       { key:'emitsEvent', label:'Fires event', type:'select', blank:'— none —', options:()=>(state.events?.events||[]).map((e)=>[e.id,e.name||e.id]) },
@@ -468,7 +485,8 @@ function renderPreview(){
   for(const level of state.social.relationship.levels){
     const block=document.createElement('div'); block.className='lvl-block'; block.dataset.level=level.id;
     const name=document.createElement('div'); name.className='lvl-name'; name.textContent=level.id+'  (≥ '+level.atLeast+')'; block.appendChild(name);
-    const allowed=state.social.interactions.filter((it)=>state.fns.levelAllows(it,level.id,state.social));
+    const listed=state.social.interactions.filter((it)=>it.meeting!=='first'&&state.fns.levelAllows(it,level.id,state.social));
+    const allowed=state.fns.shortlist?state.fns.shortlist(listed,state.social):listed;
     const acts=document.createElement('div'); acts.className='lvl-acts'+(allowed.length?'':' none');
     acts.textContent=allowed.length?allowed.map((it)=>it.name||it.id).join(', '):'no interactions available';
     block.appendChild(acts); levelsRoot.appendChild(block);
@@ -527,7 +545,8 @@ load();
 </script>
 <script type="module">
 import { compatibility, levelAllows, levelFor } from '/game/social.ts';
-window.SocialTool.setSocial({ compatibility, levelAllows, levelFor });
+import { shortlist } from '/game/social-interactions.ts';
+window.SocialTool.setSocial({ compatibility, levelAllows, levelFor, shortlist });
 </script>
 <script src="/tools/pathnorm.js"></script>
 <script src="/tools/nav.js"></script>

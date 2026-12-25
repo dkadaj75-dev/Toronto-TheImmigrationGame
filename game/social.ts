@@ -15,6 +15,8 @@
 //   - serialize()/restore() from day one (in-memory until the save system lands, same as every other
 //     runtime container in the repo).
 
+import type { ActionMenuConfig } from './actionmenu';
+
 // ---------------------------------------------------------------------------------------------------
 // Schema types (data/npcs.json + data/social.json). Kept in this module rather than game/data.ts so
 // the social core is a single self-contained import for S2's tool page; game/data.ts's loader can
@@ -27,7 +29,7 @@
 // single owner; import NPC types from there.
 
 /** A named relationship status (Sims-style). `atLeast` is the INCLUSIVE lower score bound. */
-export interface RelationshipLevel { id: string; atLeast: number; }
+export interface RelationshipLevel { id: string; atLeast: number; /** Shown to the player; absent = the id. */ name?: string }
 
 export interface RelationshipConfig {
   min: number;
@@ -74,6 +76,11 @@ export interface InteractionDef {
   requiresLevelAtLeast?: string | null;
   /** contextual gate: current level must rank <= this level id (null/absent = no upper bound) */
   requiresLevelAtMost?: string | null;
+  /** Which ring of the talk menu it sits in (`menu.groups`). */
+  group?: string;
+  /** `first`: only while the two have never dealt with each other. `any`: before and after that.
+   *  Absent = once they have met. Ignored when no interaction is a `first` one. */
+  meeting?: 'first' | 'any';
   autonomyEligible?: boolean;
   censor?: boolean;
   /** engine-recognised side effect flag: "endVisit" (they leave) or "exchangeContact" (their number
@@ -123,6 +130,8 @@ export interface SocialData {
    *  cut negative gains deeper, symmetrically with how it boosts positive ones when happy. */
   happinessScaling?: { atMin?: number; atMax?: number };
   interactions: InteractionDef[];
+  /** Rings of the talk menu. Absent = one flat list. */
+  menu?: ActionMenuConfig;
   phone: PhoneConfig;
   visitTheirPlace: VisitTheirPlaceConfig;
 }
@@ -232,6 +241,12 @@ export function levelIndex(levelId: string | null | undefined, data: SocialData)
   return data.relationship.levels.findIndex((l) => l.id === levelId);
 }
 
+/** What the player reads for a level id. */
+export function levelName(levelId: string | null, data: SocialData): string {
+  const level = data.relationship.levels.find((entry) => entry.id === levelId);
+  return level?.name ?? (levelId ?? '').replace(/_/g, ' ');
+}
+
 /**
  * Resolve a score to a level id. `atLeast` bounds are INCLUSIVE and the HIGHEST matching level wins
  * (the level with the greatest `atLeast` that is still <= score). Order-independent w.r.t. the array
@@ -295,6 +310,9 @@ export class RelationshipState {
   get(npcId: string): number {
     return npcId in this.scores ? this.scores[npcId] : this.data.relationship.start;
   }
+
+  /** True once anything at all has happened between them. */
+  hasMet(npcId: string): boolean { return npcId in this.scores; }
 
   /** Set an explicit score, clamped into [min, max]. */
   set(npcId: string, score: number): void {

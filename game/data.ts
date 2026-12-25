@@ -139,6 +139,8 @@ export interface ActionDef {
   pose?: 'sit' | 'lie' | 'use';
   autonomyEligible: boolean;
   primaryNeed: string | null;
+  /** Which ring of a grouped menu this choice sits in (game/actionmenu.ts). */
+  menuGroup?: string;
   seatAware?: boolean;
   /** How a seat-aware action ranks seats. targetFacing (default) keeps TV-style front-facing
    * viewing; nearest is for carried/self-contained activities such as reading a book. */

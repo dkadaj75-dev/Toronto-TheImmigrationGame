@@ -1092,3 +1092,10 @@ An asset can author MULTIPLE sit/lie locations; any character (player or NPC) cl
 - **Eating at a table**: the plate goes straight ahead of the chair (`placeSettingFor`, `interaction.eatAtTableRadius`), or on the lap when no table is in reach.
 - **Hands** (`game/gestures.ts`, `tuning.character.gestures`): loops of hand positions per animation state, measured from the used thing (`assets.useHeight`, metres above its own base) or from the chest. Low things make the back bend. Editors: Animations → *Hands and posture*; Assets → *hands touch it at*.
 - **Guards**: `test/content.test.ts` checks that every chair at a table faces it and that every home has a sink and a bin.
+
+## 7.84 Talking to people: short menus that open up — as-built (2026-12-25)
+
+- **First meeting**: somebody you have never dealt with only offers openers (`meeting: "first"`, plus anything marked `any`). After that, choices follow the relationship level. New level **stranger** (0–8) sits below acquaintance; levels have a readable `name`.
+- **Rings** (`game/actionmenu.ts`, `social.menu`): more than `flatUpTo` choices split into groups (Friendly, Funny, Romantic, Favours, Mean). `maxPerGroup` keeps the choices that needed the closest relationship, so weather talk makes room for gossip. Never more than five choices at once. The menu shows the level and score under the name.
+- **Content**: 13 new interactions, from "Introduce yourself" to "Cry together about rent" and "Say sorry (x14)" for people who dislike you.
+- **Editor**: Social → *Talk menu*, *Menu group*, *Offered*, and *shown as* for levels. Tests: `test/actionmenu.test.ts`.

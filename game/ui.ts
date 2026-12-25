@@ -4,6 +4,7 @@
 // Bar colors/names come from stats.json; action names from interactions.json.
 
 import type { ActionDef, AssetDef, HappinessData } from './data';
+import { menuEntries, type ActionMenuConfig, type ActionMenuEntry } from './actionmenu';
 import { publicUrl } from './urls';
 import { PhoneView, type PhoneHost, type PhoneTab, type PhoneViewData } from './phoneview';
 import { Overlays } from './overlays';
@@ -33,11 +34,23 @@ export interface ContextMenuLayout {
   title: ContextMenuItemLayout;
   items: ContextMenuItemLayout[];
 }
+export interface ActionMenuOptions {
+  funds?: number;
+  currencyName?: string;
+  /** Where the tap was; absent = centre of the screen. */
+  screen?: ScreenPoint;
+  disabledReason?: (action: ActionDef) => string | null;
+  /** Second line under the name, e.g. "Friend · 34". */
+  detail?: string;
+  /** Splits long menus into rings ("Funny…"). */
+  menu?: ActionMenuConfig;
+}
 export interface ContextMenuStyle {
   marginPx?: number;
   buttonWidthPx?: number;
   buttonHeightPx?: number;
   centerRadiusPx?: number;
+  titleHeightPx?: number;
 }
 
 const MENU_EDGE_GAP = 8;
@@ -120,7 +133,7 @@ export function layoutContextMenu(
     ? radialButtonWidth
     : Math.min(Math.max(160, radialButtonWidth), Math.max(1, usableWidth - margin * 2));
   const titleWidth = Math.min(120, usableWidth);
-  const titleHeight = Math.min(34, usableHeight);
+  const titleHeight = Math.min(style.titleHeightPx ?? 34, usableHeight);
   const desired: ScreenPoint[] = [];
 
   if (mode === 'radial') {
@@ -647,12 +660,28 @@ export class Hud implements PhoneHost {
     this.phoneStatus.textContent = weekday ? `${weekday} ${text}` : text;
   }
 
-  /** Screen-space contextual menu around a tapped object. `screen` is optional for old callers. */
-  showActionMenu(asset: Pick<AssetDef, 'name'>, actions: ActionDef[], onPick: (a: ActionDef) => void, funds = Infinity, currencyName = '$', screen?: ScreenPoint, disabledReason?: (a: ActionDef) => string | null) {
+  /** Screen-space contextual menu around a tapped object or person. */
+  showActionMenu(target: { name: string }, actions: ActionDef[], onPick: (a: ActionDef) => void, options: ActionMenuOptions = {}) {
+    this.drawActionMenu(target.name, options.detail, menuEntries(actions, options.menu), onPick, options);
+  }
+
+  private drawActionMenu(name: string, detail: string | undefined, entries: ActionMenuEntry[], onPick: (a: ActionDef) => void, options: ActionMenuOptions, back?: () => void) {
+    const { funds = Infinity, currencyName = '$', screen, disabledReason } = options;
     this.hideActivity();
-    this.menu.innerHTML = `<div class="am-title">${asset.name}</div>`;
-    for (const action of actions) {
+    const heading = textEl('am-title', name);
+    if (detail) heading.append(textEl('am-detail', detail));
+    this.menu.replaceChildren(heading);
+    for (const entry of entries) {
       const b = document.createElement('button');
+      if ('group' in entry) {
+        b.className = 'am-group';
+        b.textContent = `${entry.group.name}…`;
+        b.addEventListener('click', () => this.drawActionMenu(name, entry.group.name, entry.actions.map((action) => ({ action })), onPick, options,
+          () => this.drawActionMenu(name, detail, entries, onPick, options)));
+        this.menu.appendChild(b);
+        continue;
+      }
+      const { action } = entry;
       const cost = actionCost(action.cost);
       b.textContent = cost > 0 ? `${action.name} (${currencyName}${cost})` : action.name;
       const reason = disabledReason?.(action) ?? null;
@@ -668,8 +697,8 @@ export class Hud implements PhoneHost {
     }
     const cancel = document.createElement('button');
     cancel.className = 'am-cancel';
-    cancel.textContent = 'Cancel';
-    cancel.addEventListener('click', () => this.hideActionMenu());
+    cancel.textContent = back ? '‹ Back' : 'Cancel';
+    cancel.addEventListener('click', back ?? (() => this.hideActionMenu()));
     this.menu.appendChild(cancel);
     const rootStyle = getComputedStyle(document.documentElement);
     const cssNumber = (name: string, fallback: number) => {
@@ -697,7 +726,7 @@ export class Hud implements PhoneHost {
     const buttonWidth = Math.min(neededWidth, widthCap);
     const layout = layoutContextMenu(
       screen ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 },
-      actions.length + 1,
+      entries.length + 1,
       { width: window.innerWidth, height: window.innerHeight },
       readSafeAreaInsets(),
       {
@@ -705,6 +734,7 @@ export class Hud implements PhoneHost {
         buttonWidthPx: buttonWidth,
         buttonHeightPx: cssNumber('--theme-action-menu-height', 48),
         centerRadiusPx: cssNumber('--theme-action-menu-center-radius', 106),
+        titleHeightPx: detail ? 46 : undefined,
       },
     );
     const title = this.menu.querySelector<HTMLElement>('.am-title')!;

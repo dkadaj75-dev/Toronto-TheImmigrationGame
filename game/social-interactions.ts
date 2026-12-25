@@ -7,21 +7,39 @@ import type { NpcDef } from './npc';
 import {
   compatibility,
   levelAllows,
+  levelIndex,
   type InteractionDef,
   type RelationshipState,
   type SocialData,
 } from './social';
 
-/** Context menu contents at the score's CURRENT level. endVisit is an engine escape hatch and is
- * always offered even if a stale/mistaken authored level gate says otherwise. */
+/** What these two can do right now: introductions first, then whatever the CURRENT level allows, a few
+ * per menu ring. endVisit is an engine escape hatch and is always offered even if a stale/mistaken
+ * authored level gate says otherwise. */
 export function availableSocialInteractions(
   npcId: string,
   relationships: RelationshipState,
   data: SocialData,
 ): InteractionDef[] {
   const level = relationships.levelFor(npcId);
-  return data.interactions.filter((interaction) =>
-    interaction.special === 'endVisit' || levelAllows(interaction, level, data));
+  const met = relationships.hasMet(npcId) || !data.interactions.some((interaction) => interaction.meeting === 'first');
+  return shortlist(data.interactions.filter((interaction) => interaction.special === 'endVisit'
+    || ((interaction.meeting === 'any' || met === (interaction.meeting !== 'first')) && levelAllows(interaction, level, data))), data);
+}
+
+/** At most `menu.maxPerGroup` per ring. The ones that took the most friendship to unlock win, so old
+ * small talk makes room as people get closer. Authored order is kept. */
+export function shortlist(interactions: readonly InteractionDef[], data: SocialData): InteractionDef[] {
+  const max = data.menu?.maxPerGroup;
+  if (!max) return [...interactions];
+  const kept = new Set<InteractionDef>();
+  for (const group of new Set(interactions.map((interaction) => interaction.group))) {
+    const members = interactions.filter((interaction) => interaction.group === group);
+    const ranked = group === undefined ? members
+      : [...members].sort((a, b) => levelIndex(b.requiresLevelAtLeast, data) - levelIndex(a.requiresLevelAtLeast, data)).slice(0, max);
+    for (const interaction of ranked) kept.add(interaction);
+  }
+  return interactions.filter((interaction) => kept.has(interaction));
 }
 
 /** Adapt social.json's deliberately small schema into the ordinary SimAgent action pipeline. */
@@ -35,6 +53,7 @@ export function socialActionDef(interaction: InteractionDef): ActionDef {
     sound: interaction.sound || undefined,
     autonomyEligible: interaction.autonomyEligible === true,
     primaryNeed: null,
+    menuGroup: interaction.group,
     censor: interaction.censor === true,
     cost: interaction.cost,
     duration: { baseSeconds: Math.max(0, finite(interaction.durationSeconds)) },

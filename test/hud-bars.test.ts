@@ -118,7 +118,7 @@ check('skill text rounds + updates after refresh() → "7/10"', skillValue(0) ==
 // Debt must disable only paid interactions. This exercises the real contextual-menu button state.
 const freeAction: ActionDef = { id: 'free', name: 'Free action', animation: 'idle', needGains: {}, skillGains: {}, autonomyEligible: false, primaryNeed: null };
 const paidAction: ActionDef = { ...freeAction, id: 'paid', name: 'Paid action', cost: 5 };
-hud.showActionMenu({ name: 'Test object' }, [freeAction, paidAction], () => {}, -10);
+hud.showActionMenu({ name: 'Test object' }, [freeAction, paidAction], () => {}, { funds: -10 });
 const menuButtons = [...doc.querySelectorAll<HTMLButtonElement>('#action-menu button')];
 check('debt leaves the zero-cost action enabled in the action menu', menuButtons[0]?.disabled === false);
 check('debt disables a paid action in the action menu', menuButtons[1]?.disabled === true);

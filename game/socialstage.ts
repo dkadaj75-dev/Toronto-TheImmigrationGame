@@ -12,7 +12,7 @@ import type { ActiveAction, SimAgent } from './sim';
 import type { SimStats } from './stats';
 import type { AutonomyExtraCandidate } from './autonomy';
 import type { SocialRuntime } from './socialruntime';
-import type { InteractionDef, SocialData } from './social';
+import { levelName, type InteractionDef, type SocialData } from './social';
 import { isNpcAvailable, NpcVisitorController, type NpcDef, type NpcVisitorControllerOptions } from './npc';
 import { availableSocialInteractions, matchesSocialTarget, pairedAssetPositions, SocialInteractionSession, socialActionDef, socialAnimationFor, socialNpcActionDef, socialRoutingDecision, socialScoringTarget, socialTargetList } from './social-interactions';
 import { mutualFacingDeg, usePoseFor } from './facing';
@@ -234,11 +234,13 @@ export function createSocialStage(rt: Runtime, deps: SocialStageDeps) {
     agents: () => controllers().flatMap((controller) => controller.visitorAgent ?? []),
     /** The person events apply to by default: whoever is being talked to, else the guest. */
     currentNpc: (): NpcDef | null => session.active?.npc ?? npcOf(guest),
-    menuFor(npcId: string): { npc: NpcDef; asset: AssetDef; interactions: InteractionDef[]; actions: ActionDef[] } | null {
+    menuFor(npcId: string): { npc: NpcDef; asset: AssetDef; interactions: InteractionDef[]; actions: ActionDef[]; detail: string } | null {
       const person = personFor(npcId);
       if (!person) return null;
       const interactions = interactionsFor(person.npc);
-      return { npc: person.npc, asset: socialScoringTarget(person.npc), interactions, actions: interactions.map(socialActionDef) };
+      const { relationships } = social;
+      const detail = relationships.hasMet(npcId) ? `${levelName(relationships.levelFor(npcId), socialData())} · ${Math.round(relationships.get(npcId))}` : 'You have not met';
+      return { npc: person.npc, asset: socialScoringTarget(person.npc), interactions, actions: interactions.map(socialActionDef), detail };
     },
     finish(completed: boolean): void {
       const active = session.active;
