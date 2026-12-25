@@ -108,8 +108,9 @@ export const HUD_CSS = `
 .quest-empty { font-size: 10px; color: #6d7996; font-style: italic; }
 
 #notification-stack { position: absolute; top: calc(68px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px));
-  width: min(340px, calc(100vw - 16px)); max-height: 46vh; overflow: hidden; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 19; } /* over the phone: "Job accepted" is news there too */
+  width: min(340px, calc(100vw - 16px)); max-height: 46vh; overflow: hidden; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 16; }
 #notification-stack > * { flex: none; }
+#notification-stack.behind-phone { visibility: hidden; } /* the phone is see-through, and has its own banner */
 .notification-card { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; gap: 8px; align-items: start;
   padding: 10px; pointer-events: auto; background: var(--theme-notification-card-bg, rgba(20,26,40,.92));
   color: var(--theme-notification-card-fg, #eaf0fb); border: var(--theme-notification-card-outline-width, 1px) solid var(--theme-notification-card-outline, rgba(130,158,210,.45));
@@ -283,12 +284,20 @@ export const HUD_CSS = `
   max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
   background: color-mix(in srgb, var(--theme-panel-bg, rgba(20,26,40,.82)) 55%, transparent); pointer-events: none; }
 #phone-overlay.open { display: flex; pointer-events: auto; }
-.phone-shell { width: min(390px, 100%); height: min(780px, calc(100dvh - 16px)); overflow: hidden;
+.phone-shell { position: relative; width: min(390px, 100%); height: min(780px, calc(100dvh - 16px)); overflow: hidden;
   display: flex; flex-direction: column; border-radius: var(--theme-phone-shell-radius, calc(var(--theme-panel-radius, 10px) + var(--theme-panel-radius, 10px) + var(--theme-panel-radius, 10px)));
   background: var(--theme-phone-shell-bg, var(--theme-panel-bg, rgba(20,26,40,.82)));
   border: var(--theme-phone-shell-outline-width, 2px) solid var(--theme-phone-shell-outline, var(--theme-panel-outline, rgba(130,158,210,.45)));
   box-shadow: var(--theme-phone-shell-shadow, var(--theme-panel-shadow, var(--theme-shadow, 0 3px 14px rgba(0,0,0,.35))));
   color: var(--theme-phone-shell-fg, var(--theme-panel-fg, #dfe6f2)); font-family: var(--theme-phone-shell-font-family, var(--theme-panel-font-family, var(--theme-font-family))); }
+/* What happens while one is on the phone, as phones say it: for a moment, and never in the way of a tap. */
+.phone-banner { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 3; display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 10px; align-items: center;
+  padding: 9px 12px; pointer-events: none; border-radius: 18px; background: var(--theme-notification-card-bg, rgba(20,26,40,.96)); color: var(--theme-notification-card-fg, #eaf0fb);
+  border: 1px solid var(--theme-notification-card-outline, rgba(130,158,210,.45)); box-shadow: 0 6px 22px rgba(0,0,0,.45); font-size: 13px; line-height: 1.3; animation: phone-banner-in .28s ease-out; }
+.phone-banner[hidden] { display: none; }
+.phone-banner img { width: 34px; height: 34px; object-fit: contain; }
+.phone-banner strong { display: block; }
+@keyframes phone-banner-in { from { opacity: 0; transform: translateY(-14px); } }
 .phone-status-bar { min-height: 34px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   padding: 5px 12px 2px 16px; font-size: 11px; font-variant-numeric: tabular-nums; }
 .phone-status-bar::after { content: ''; width: 54px; height: 5px; border-radius: var(--theme-button-radius, 999px);

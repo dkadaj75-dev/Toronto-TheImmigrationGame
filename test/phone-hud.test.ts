@@ -204,6 +204,28 @@ check('current job card displays the authored numeric level', jobsText.includes(
 check('current job card displays next promotion requirements', jobsText.includes('Next promotion requirements') && jobsText.includes('Cooking ≥ 5'));
 check('job action and initial hint say Refresh jobs', jobsText.includes('Refresh jobs') && jobsText.includes('Refresh to see jobs'));
 
+// News while on the phone: a banner for a moment. What was there before stays outside.
+{
+  const news = (id: string, createdAtRealMs: number) => ({ id, eventId: id, tier: 'card', tierConfig: {}, title: id, body: 'body', createdAtRealMs }) as never;
+  const banner = document.querySelector('.phone-banner') as HTMLElement;
+  hud.closePhone();
+  const now = Date.now();
+  hud.renderNotifications([news('old', now - 9000)], null, now);
+  check('no phone, no banner', banner.hidden);
+  hud.openPhone();
+  hud.renderNotifications([news('old', now - 9000)], null, now + 10);
+  check('older news is not repeated on the phone', banner.hidden);
+  const stack = document.querySelector('#notification-stack')!;
+  check('the cards wait behind the phone', stack.classList.contains('behind-phone'));
+  const at = Date.now() + 5;
+  hud.renderNotifications([news('old', now - 9000), news('Job accepted', at)], null, at);
+  check('new news shows on the phone', !banner.hidden && banner.textContent!.includes('Job accepted'), banner.textContent!);
+  hud.renderNotifications([news('Job accepted', at)], null, at + 5000);
+  check('and leaves by itself', banner.hidden);
+  hud.closePhone();
+  check('and come back when it is put away', !stack.classList.contains('behind-phone') && stack.children.length === 1);
+}
+
 // Jobs: those that would take you come first, and being hired scrolls back up to the hours.
 {
   const job = (id: string) => ({ id, name: id, hours: { startHour: 9, endHour: 17 }, payPerShift: 100 }) as never;

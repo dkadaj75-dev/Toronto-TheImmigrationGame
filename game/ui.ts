@@ -203,6 +203,9 @@ export function formatRelativeAge(minutes: number): string {
 }
 
 
+/** How long news stays on the phone's screen. */
+const PHONE_BANNER_MS = 4500;
+
 export class Hud implements PhoneHost {
   /** Shared 2D context for measuring action-menu labels (adaptive button width). */
   static menuMeasureCtx: CanvasRenderingContext2D | null | undefined;
@@ -240,6 +243,8 @@ export class Hud implements PhoneHost {
 
   // --- Smartphone/jobs/visas (§7.20 V2) ---
   private phoneOverlay: HTMLElement;
+  private phoneBanner: HTMLElement;
+  private phoneOpenedAt = 0;
   private phoneButton: HTMLButtonElement;
   private phoneIcon: HTMLImageElement;
   private phoneBadge: HTMLElement;
@@ -376,6 +381,7 @@ export class Hud implements PhoneHost {
       </div>
       <div id="phone-overlay">
         <div class="phone-shell" role="dialog" aria-modal="true" aria-label="Phone">
+          <div class="phone-banner" aria-hidden="true" hidden></div>
           <div class="phone-status-bar">
             <span class="phone-status">00:00</span>
             <button class="phone-close" aria-label="Close phone">×</button>
@@ -455,6 +461,7 @@ export class Hud implements PhoneHost {
 
     // --- Smartphone/jobs/visas wiring (§7.20 V2) ---
     this.phoneOverlay = root.querySelector('#phone-overlay')!;
+    this.phoneBanner = root.querySelector('.phone-banner')!;
     this.phoneButton = root.querySelector('#phone-button')!;
     this.phoneIcon = this.phoneButton.querySelector('img')!;
     this.phoneBadge = this.phoneButton.querySelector('.phone-badge')!;
@@ -864,6 +871,8 @@ export class Hud implements PhoneHost {
       this.notificationStack.appendChild(card);
     }
     this.renderedNotificationIds = renderedIds;
+    this.showPhoneBanner(this.isPhoneOpen()
+      ? stack.filter(({ createdAtRealMs }) => createdAtRealMs >= this.phoneOpenedAt && nowRealMs - createdAtRealMs < PHONE_BANNER_MS).pop() : undefined);
 
     this.notificationModal.replaceChildren();
     this.notificationModal.classList.toggle('open', !!modal);
@@ -874,6 +883,17 @@ export class Hud implements PhoneHost {
     if (modal.body) { const body = document.createElement('div'); body.className = 'notification-body'; body.textContent = modal.body; card.appendChild(body); }
     const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'notification-ok'; ok.textContent = 'OK'; ok.addEventListener('click', () => this.onNotificationAcknowledge?.());
     card.appendChild(ok); this.notificationModal.appendChild(card); ok.focus();
+  }
+
+  private showPhoneBanner(news: ResolvedNotification | undefined): void {
+    this.phoneBanner.hidden = !news;
+    if (!news || this.phoneBanner.dataset.notificationId === news.id) return;
+    this.phoneBanner.dataset.notificationId = news.id;
+    const icon = document.createElement('img'); icon.alt = ''; icon.src = publicUrl(news.icon || 'icons/Smartphone.png');
+    const text = document.createElement('div'), title = document.createElement('strong');
+    title.textContent = news.title;
+    text.append(title, news.body ?? '');
+    this.phoneBanner.replaceChildren(icon, text);
   }
 
   openQuestLog(): void { this.questPanel.classList.remove('collapsed'); }
@@ -958,12 +978,15 @@ export class Hud implements PhoneHost {
 
   openPhone() {
     this.hideActionMenu();
+    if (!this.isPhoneOpen()) this.phoneOpenedAt = Date.now();
     this.phoneOverlay.classList.add('open');
+    this.notificationStack.classList.add('behind-phone');
   }
 
   closePhone() {
     const wasOpen = this.phoneOverlay.classList.contains('open');
     this.phoneOverlay.classList.remove('open');
+    this.notificationStack.classList.remove('behind-phone');
     if (wasOpen) this.onPhoneClose?.();
   }
 
