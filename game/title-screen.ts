@@ -162,6 +162,14 @@ export class TitleScreen {
     }
   }
 
+  /** Answers a click on the menu that index.html painted before any of this had loaded. Call it when
+   *  the title is up and running: "New Game" leaves it straight away. */
+  answerEarlyClick(): void {
+    const id = this.menu.dataset.early;
+    delete this.menu.dataset.early;
+    if (id) [...this.menu.querySelectorAll('button')].find((button) => button.dataset.menuId === id)?.click();
+  }
+
   showOptions(): void { this.menu.hidden = true; this.hint.textContent = ''; this.panel.hidden = false; this.optionsPanel.render(); }
   private showConfirm(message: string, confirmLabel: string, action: () => void): void {
     this.panel.querySelector('.save-confirm')?.remove();

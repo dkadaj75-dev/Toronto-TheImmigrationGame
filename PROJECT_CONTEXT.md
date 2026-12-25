@@ -1198,6 +1198,7 @@ hand, or belongs to a public place (a map with `lot`). An object added in the As
 - **Quests**: what is already done when the tour ends is paid silently; the first new side quest waits `gapHours` after the tour. Rested and in a good mood she leaves for work by herself, without "Time for work!" first.
 - **On the phone**, messages are banners at the top of its screen for a few seconds (`.phone-banner`) that let every tap through; the cards wait behind it and come back when it is put away.
 - Quest hints may say `{Tap}` / `{tap}` like the tour: "click" on a computer.
+- **Title menu**: `index.html` paints three buttons before the game has loaded. A click on them that comes too early is kept (`data-early`) and answered by `TitleScreen.answerEarlyClick()` once the real menu is there; it used to be lost.
 - **Menus**: the ring moves its title out of the way of its buttons; group buttons follow the theme; a thing whose menu is open does not show its name twice. The Buy mode bars sit above the catalogue whatever its height.
 - **Walled off**: when a purchase or a move makes something unreachable, Buy mode says what (`blockedWayNews`, `SimAgent.canReach`, notification `wayBlocked`).
 

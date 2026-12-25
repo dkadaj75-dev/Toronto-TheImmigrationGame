@@ -61,6 +61,7 @@ async function showTitle(): Promise<void> {
   }, { views });
   screen.show();
   audio.setMusicContext('title', { music: [] }, config.music ?? undefined);
+  screen.answerEarlyClick();
 }
 
 if (skipTitle) { titleRoot.hidden = true; void startGame(shell); } else void showTitle();

@@ -114,10 +114,20 @@
         <h1 id="title-logo-text" hidden></h1>
       </div>
       <nav id="title-menu" aria-label="Main menu">
-        <button class="title-menu-button" type="button">New Game</button>
-        <button class="title-menu-button" type="button" disabled>Load Game</button>
-        <button class="title-menu-button" type="button">Options</button>
+        <button class="title-menu-button" type="button" data-early-id="new">New Game</button>
+        <button class="title-menu-button" type="button" data-early-id="load">Load Game</button>
+        <button class="title-menu-button" type="button" data-early-id="options">Options</button>
       </nav>
+      <script>
+        // These three are painted before the game has loaded. A click that comes too early is kept
+        // here and answered as soon as the real menu stands in their place (title-screen.ts).
+        document.getElementById('title-menu').addEventListener('click', function (event) {
+          var id = event.target.getAttribute('data-early-id');
+          if (!id) return;
+          this.setAttribute('data-early', id);
+          event.target.textContent = 'Take a number…';
+        });
+      </script>
       <div id="title-hint" role="status"></div>
       <section id="title-panel" hidden></section>
       <footer id="title-credits" hidden></footer>

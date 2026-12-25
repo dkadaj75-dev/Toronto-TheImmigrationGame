@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { TitleScreen } from '../game/title-screen';
 import { DEFAULT_TITLE_CONFIG, PreferencesStore } from '../game/title';
@@ -60,4 +61,22 @@ assert.equal(deletedSlot, 'slot-2', 'confirmed delete routes the corrupt manual 
 (root.querySelector('#title-panel > .title-menu-button:last-child') as HTMLButtonElement).click();
 assert.equal((root.querySelector('#title-panel') as HTMLElement).hidden, true, 'Back returns to the menu');
 
-console.log('title screen: menu, options, and shared slot Load screen passed');
+// The menu in index.html is on screen before the game has loaded: a click that early must not be lost.
+{
+  const page = new JSDOM(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), { runScripts: 'dangerously' }).window.document;
+  const early = page.querySelector<HTMLButtonElement>('#title-menu [data-early-id="new"]')!;
+  early.click();
+  assert.equal(page.getElementById('title-menu')!.dataset.early, 'new', 'the page remembers an early click');
+  assert.notEqual(early.textContent, 'New Game', 'and shows that it was heard');
+
+  let started = 0;
+  const pageRoot = page.getElementById('title-screen')!;
+  const title = new TitleScreen(pageRoot, DEFAULT_TITLE_CONFIG, true, store, audio, { onNew: () => started++, onLoad: () => {} });
+  assert.equal(started, 0, 'nothing starts while the title is still being built');
+  title.answerEarlyClick(); title.answerEarlyClick();
+  assert.equal(started, 1, 'the click is answered once the title is up, and only once');
+  pageRoot.querySelector<HTMLButtonElement>('[data-menu-id="options"]')!.click();
+  assert.equal(page.getElementById('title-menu')!.dataset.early, undefined, 'later clicks are ordinary clicks');
+}
+
+console.log('title screen: menu, early click, options, and shared slot Load screen passed');
