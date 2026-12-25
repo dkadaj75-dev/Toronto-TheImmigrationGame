@@ -1145,7 +1145,7 @@ hand, or belongs to a public place (a map with `lot`). An object added in the As
 
 ## 7.88 Easy to click — as-built (2026-12-25)
 
-- **What a click means** (`game/picking.ts`: `choose` is pure, `gather` measures the scene): everything has a minimum click area on screen (`tuning.interaction.pick`: 28 px with a mouse, 46 px with a finger) plus a margin around small things; gaps count (between chair legs, beside a lamp post); rugs and other flat things yield to whatever stands on them; nothing is picked through a wall or from behind furniture. People are picked by a simple box around them.
+- **What a click means** (`game/picking.ts`: `choose` is pure, `gather` measures the scene): everything has a minimum click area on screen (`tuning.interaction.pick`: 28 px with a mouse, 46 px with a finger) plus a margin around small things, taken only from what is `marginTakesFrom` (4) times bigger: a mug on a table, not a lamp beside a box; gaps count (between chair legs, beside a lamp post); rugs and other flat things yield to whatever stands on them; nothing is picked through a wall or from behind furniture. People are picked by a simple box around them.
 - **`TapResult.object`** is the thing meant; **`TapResult.surface`** is the thing whose exact shape is under the pointer (Buy mode uses it to put a microwave on a counter).
 - **Feedback** (`game/highlight.ts`): white outline and name under the mouse, yellow outline while its menu is open. Replaces the wire boxes.
 - First home: the fridge moved to the end of the kitchen, so it no longer hides the stove from the default camera.
@@ -1209,3 +1209,14 @@ hand, or belongs to a public place (a map with `lot`). An object added in the As
 - Nothing is started for a need that is already `autonomy.startBelowThreshold` (85) full, and no food is made that would not fit.
 - **Before bed** it switches off the TV or lamp that would keep her awake (`sleepNoise.quieten`). Things without a switch (heater, shrine) keep nobody awake any more; one of them near the bed used to rule out sleep for good.
 - Tests: `test/freewill.test.ts` empties each need in every home and checks that it is the one looked after; `test/behavior.test.ts`, `test/ambience.test.ts`.
+
+## 7.96 Playing on a phone — as-built (2026-12-25)
+
+- **The fridge that lost its menu** (tour, phone held sideways). The tour's card covered most of the fridge, and a tap on what was left opened a menu with a button right under the finger. Browsers replay a tap as a mouse click on whatever is there by then: that button. The menu closed at once.
+  - `game/input.ts` calls the replayed click off (`touchend`), and times a tap by the events' own clock: a slow frame no longer turns it into a drag.
+  - The tour's card lets clicks through (only *Skip the tour* takes them). When a step points at something, the camera glides until neither the card nor any other panel covers it (`GuideView.bringIntoView`; `clearSpot` in `game/guide.ts` is the pure part; `TouchCamera.glideTo(point, at)`).
+  - An open menu stays open when she starts something by herself. The *Stop* chip waits behind it (`.behind-menu`).
+  - A hit right on something counts, unless it is much bigger than the small thing beside it (`tuning.interaction.pick.marginTakesFrom`, §7.88). The lamp used to take taps on the moving boxes of step three.
+- **A phone held sideways** (last block of `game/uistyles.ts`: lower than 480 px, at least 560 px wide; it overrules the theme's offsets, which are made for tall screens). The middle of the screen belongs to the room: *Stop* chip beside the phone button, one message at a time on the left, needs and quests scroll. The phone has its tabs on the left and the page on the right, the catalogue is one row of controls and one of things, and a decision has its story on the left and the choices on the right.
+- **An upright phone**: with the needs open, the tour's card moves to the bottom. Cards that are too tall for a screen scroll from their top.
+- Tests: `test/input.test.ts`, `test/picking.test.ts`, `test/guide.test.ts`, `test/camera.test.ts`, `test/actionmenu.test.ts`.

@@ -130,7 +130,7 @@ export const HUD_CSS = `
   border-radius: var(--theme-button-radius, 999px); background: var(--theme-button-bg, rgba(90,120,190,.55)); color: var(--theme-button-fg, #eaf0fb); font: inherit; }
 .notification-dismiss { font-size: 20px; }
 .notification-action { grid-column: 2 / 4; justify-self: start; padding: 8px 16px; }
-#notification-modal { position: fixed; inset: 0; z-index: 24; display: none; place-items: center; padding: 20px; pointer-events: none; background: rgba(8,10,16,.72); }
+#notification-modal { position: fixed; inset: 0; z-index: 24; display: none; place-items: center; padding: 20px; overflow-y: auto; pointer-events: none; background: rgba(8,10,16,.72); }
 #notification-modal.open { display: grid; pointer-events: auto; }
 .notification-modal-card { width: min(430px, 100%); display: grid; justify-items: center; gap: 12px; padding: 22px; text-align: center;
   background: var(--theme-notification-modal-bg, rgba(20,26,40,.96)); color: var(--theme-notification-modal-fg, #eaf0fb);
@@ -240,7 +240,7 @@ export const HUD_CSS = `
 
 /* Full-screen cards (overlays.ts). Later markup sits above earlier: transit < dilemma < repo < ending < confirm. */
 #overlay-layer { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
-.overlay { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+.overlay { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; justify-content: safe center;
   gap: 16px; padding: 24px; overflow-y: auto; background: rgba(8,10,16,.88); color: #eaf0fb; text-align: center; pointer-events: none; }
 .overlay.open { display: flex; pointer-events: auto; animation: overlay-in .22s ease-out; }
 @keyframes overlay-in { from { opacity: 0; } }
@@ -469,4 +469,63 @@ export const HUD_CSS = `
   color: var(--theme-button-fg, #eaf0fb); font: inherit; font-size: 11px; cursor: pointer; }
 .phone-contact-actions button:disabled { opacity: .42; cursor: default; }
 .phone-contact-reason { min-height: 14px; margin: 7px 0 0; color: var(--theme-warn, #e0b05f); font-size: 10px; }
+
+/* --- Short screens: a phone held sideways (PROJECT_CONTEXT.md §7.96) -------------------------
+   Width to spare and no height: what is stacked on other screens stands side by side here. The theme's
+   offsets are made for tall screens and would pile everything up in the middle of the room. */
+@media (max-height: 480px) and (min-width: 560px) {
+  #activity-chip, #work-chip { left: calc(50% + 34px) !important; right: auto !important; top: auto !important; transform: none !important;
+    bottom: calc(57px + env(safe-area-inset-bottom, 0px)) !important; white-space: nowrap; padding: 5px 6px 5px 12px; font-size: 12px; }
+  #work-chip { padding: 9px 14px; }
+  /* the needs and the quest log scroll, and leave the visa, the money and the next goal in sight */
+  .theme-accordion-body { max-height: calc(100dvh - 136px); overflow-y: auto; overscroll-behavior: contain; }
+  /* messages: one at a time, on the left: the kitchen is on the right, and the tour's card in the middle */
+  #notification-stack { left: calc(6px + env(safe-area-inset-left, 0px)) !important; right: auto !important; top: calc(50px + env(safe-area-inset-top, 0px)) !important; bottom: auto !important; transform: none !important;
+    width: 210px; max-height: calc(100dvh - 196px); }
+  #hud.buy-mode #notification-stack { top: calc(5px + env(safe-area-inset-top, 0px)) !important; }
+  #notification-stack > :nth-child(n+2) { display: none; }
+  .notification-card, .notification-card.passive { position: relative; grid-template-columns: 26px minmax(0, 1fr); padding: 7px 9px; font-size: 11.5px; }
+  .notification-icon { width: 26px; height: 26px; }
+  .notification-dismiss { position: absolute; top: 0; right: 0; background: none; color: inherit; }
+  .notification-card:not(.passive) .notification-title { padding-right: 32px; }
+  .notification-action { grid-column: 1 / -1; padding: 6px 14px; }
+  .notification-body { max-height: 3.9em; overflow: hidden; }
+  .notification-modal-card { padding: 14px 20px; gap: 8px; }
+
+  /* the phone is held sideways too: tabs on the left, page on the right */
+  .phone-shell { display: grid; width: min(660px, 100%); grid-template-columns: 168px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .phone-status-bar { grid-area: 1 / 1; display: block; padding: 12px 10px 2px 18px; font-size: 13px; }
+  .phone-status-bar::after, .phone-home-indicator { display: none; }
+  .phone-close { position: absolute; top: 7px; right: 12px; z-index: 2; }
+  .phone-header { grid-area: 1 / 2; padding: 8px 56px 8px 14px; }
+  .phone-header .phone-title { font-size: 17px; }
+  .phone-tabs { grid-area: 2 / 1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; overflow-y: auto; padding: 6px 8px;
+    border-top: 0; border-right: var(--theme-panel-outline-width, 1px) solid var(--theme-panel-outline, rgba(130,158,210,.45)); }
+  .phone-tabs button { min-height: 44px; padding-top: 4px; padding-bottom: 4px; }
+  #phone-body { grid-area: 2 / 2; padding-top: 8px; }
+  .phone-banner { left: 176px; }
+
+  /* the catalogue: one row of controls, one row of things, and the room stays in sight */
+  #buy-bar .buy-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) 118px auto; align-items: center; gap: 6px 10px; padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); max-height: none; }
+  .buy-header { display: contents; }
+  .buy-header .grow { display: none; }
+  .buy-tabs { grid-area: 1 / 2; }
+  .buy-tabs button { padding: 6px 9px; }
+  #buy-search { grid-area: 1 / 3; min-width: 0; width: 100%; box-sizing: border-box; }
+  #buy-exit { grid-area: 1 / 4; }
+  .buy-cards { grid-area: 2 / 1 / 3 / -1; }
+  .buy-card { padding: 6px; }
+  .buy-card .thumb, .buy-card .thumb-fallback { height: 38px; margin-bottom: 3px; }
+
+  /* a decision: the story on the left, the choices on the right */
+  .overlay { padding: 10px 16px; }
+  .dilemma-card, .ending-card, .confirm-card { gap: 8px; padding: 14px 18px; }
+  .dilemma-card { width: min(640px, 100%); grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .dilemma-card > * { grid-column: 1; }
+  .dilemma-card .dilemma-choices { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .dilemma-card p { font-size: 14px; line-height: 1.4; }
+  .dilemma-icon img { width: 52px; height: 52px; }
+  .dilemma-choices button { padding: 8px 14px; }
+  #ending-image { max-height: 90px; }
+}
 `;

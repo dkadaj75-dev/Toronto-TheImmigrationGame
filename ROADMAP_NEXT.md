@@ -876,3 +876,16 @@ where the thing is.
 **DONE (2026-12-25):** shipped as PROJECT_CONTEXT §7.83–§7.95. Playing it for days on end also turned up
 and fixed a sim that starved beside a full fridge, sofas that wall off kitchens, and people who jumped
 onto chairs.
+
+---
+
+## The fridge during the tour (requested 2026-12-25)
+
+> "during the tutorial phase, clicking on the fridge has an issue where it is instantly defocused and we
+> cannot properly click on the fridge. outside of tutorial this works"
+
+Design reading: happens on a phone held sideways. What the tour points at has to be free to tap, and a
+menu stays until the player is done with it. The rest of that screen format had the same habit of
+putting panels over the room.
+
+**DONE (2026-12-25):** shipped as PROJECT_CONTEXT §7.96.
