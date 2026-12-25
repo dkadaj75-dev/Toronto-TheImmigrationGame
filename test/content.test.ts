@@ -11,6 +11,7 @@ import type { SocialData } from '../game/social';
 import { ENGINE_ENDINGS, type ProgressData } from '../game/progress';
 import { LIFE_COUNTERS } from '../game/lifestats';
 import { MAX_EVENT_DEPTH } from '../game/events';
+import { placeSettingFor } from '../game/surfaces';
 
 let failures = 0;
 const check = (name: string, problems: string[]) => {
@@ -135,6 +136,28 @@ for (const file of readdirSync(join(root, 'data')).filter((name) => name.endsWit
 maps.forEach((map) => collect(map));
 check(`${new Set(mentioned).size} pictures, models and sounds exist`, mentioned.filter((path) => !present.has(path)));
 check('tuning names a real start', [A.map.has(tuning.game?.activeMap ?? 'condo') ? '' : 'activeMap', A.visa.has(tuning.visa?.startStatus ?? '') ? '' : 'startStatus'].filter(Boolean));
+
+// People sit where they can use the table, and every home can cope with its own dishes.
+{
+  const defs = new Map(assets.assets.map((def) => [def.id, def]));
+  const away: string[] = [];
+  for (const map of maps) {
+    const placed = map.placedObjects.map((object) => ({ ...object, def: defs.get(object.asset)! })).filter((object) => object.def);
+    const tables = placed.filter((object) => ['dining_table', 'cafe_table'].includes(object.asset));
+    for (const chair of placed.filter((object) => ['dining_chair', 'stool'].includes(object.asset))) {
+      const near = tables.filter((table) => Math.hypot(table.pos[0] - chair.pos[0], table.pos[1] - chair.pos[1]) < Math.max(...table.def.footprint) / 2 + 0.6);
+      if (near.length && !near.some((table) => placeSettingFor({ pos: chair.pos, facingDeg: chair.rotDeg ?? 0 },
+        { pos: table.pos, rotDeg: table.rotDeg ?? 0, footprint: table.def.footprint }, tuning.interaction.eatAtTableRadius ?? 0.9))) {
+        away.push(`${map.id}: ${chair.asset} at ${chair.pos.join(',')}`);
+      }
+    }
+  }
+  check('every chair at a table faces it, within reach of a plate', away);
+  const washesUp = actions.actions.flatMap((action) => action.containerTransfer?.mode === 'process' && action.containerTransfer.actionId === 'do_dishes' ? action.containerTransfer.destinationAssetIds : []);
+  const homes = maps.filter((map) => map.propertyType);
+  check('every home has a sink for the dishes', homes.filter((map) => !map.placedObjects.some((object) => washesUp.includes(object.asset))).map((map) => map.id));
+  check('every home has a bin', homes.filter((map) => !map.placedObjects.some((object) => defs.get(object.asset)?.garbage || defs.get(object.asset)?.container)).map((map) => map.id));
+}
 
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }
 console.log('\nall content tests passed');

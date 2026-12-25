@@ -1,9 +1,10 @@
-// itemflow.ts — everything the sim carries, eats, drops or puts away.
+// itemflow.ts — everything the sim carries, eats, drops, washes or puts away.
 //
-// Extracted from main.ts. Owns the food registry, carried props, surface-socket claims, spawned
-// products (a finished "cook" leaves a meal, which starts "eat"), required-asset detours and
-// two-leg container transfers (dirty dishes → garbage can). main.ts forwards action start/stop
-// here; every world change still happens on completion only.
+// Owns the food registry, the thing in the sim's hands, surface-socket claims, spawned products (a
+// finished "cook" leaves a meal, which starts "eat"), detours to a required asset (fridge before
+// stove) and transfers (dirty dishes → sink, empty bottle → bin). One rule holds it together: once
+// picked up, an item stays in the hands until it reaches its destination; it is only put down when
+// somebody changes their mind. World changes still happen on completion only.
 
 import * as THREE from 'three';
 import type { ActionDef, AssetDef } from './data';
@@ -14,10 +15,12 @@ import type { AccidentsController } from './accidents';
 import { wasteItemCount, type GarbageController } from './garbage';
 import type { OccupancyRegistry } from './occupancy';
 import { FoodRegistry, foodAssetForActionEvent, firstLegSeatAware, actionAfterSourceFetch, cookedMealHungerGain, resolveFoodConfig } from './food';
-import { nearestFreeSurfaceSocket, retainedSurfaceSocket, surfaceOccupantId, surfaceSocketWorld, type SurfaceHost, type SurfaceSocketCandidate, type SurfaceSocketRef } from './surfaces';
-import { DEFAULT_CARRY_BONE } from './carry';
-import { carriesSpawnedProduct, nearestRequiredAsset, resolvedFollowUpActionId, type RequiredAssetMatch, type SpawnedAssetRule } from './actionchain';
-import { attachGroupToBone, CarriedPropController, findCharacterBone } from './actionprops';
+import { nearestFreeSurfaceSocket, placeSettingFor, retainedSurfaceSocket, surfaceOccupantId, surfaceSocketWorld, type SurfaceHost, type SurfaceSocketRef } from './surfaces';
+import { usePoseFor } from './facing';
+import { carriesSpawnedProduct, nearestRequiredAsset, resolvedFollowUpActionId, transferAssetIds, type RequiredAssetMatch, type SpawnedAssetRule } from './actionchain';
+import { CarriedPropController } from './actionprops';
+import { CarryPose, DEFAULT_CARRY_TUNING } from './carrypose';
+import { contactOf, type Contact } from './gestures';
 import { transientContainerSpace } from './containers';
 import { isActionAvailable } from './quests';
 import { isRefusedByMood } from './happiness';
@@ -38,514 +41,371 @@ export interface ItemFlowDeps {
 export type ItemFlow = ReturnType<typeof createItemFlow>;
 
 export function createItemFlow(rt: Runtime, deps: ItemFlowDeps) {
-  const { sim, agent, stats, accidents, garbage, occupancy, surfaceOccupancy, notify: postNotification } = deps;
+  const { sim, agent, stats, accidents, garbage, occupancy, surfaceOccupancy, notify } = deps;
 
-  // One authored two-leg state for every container transfer. The source object remains authoritative
-  // until the destination route genuinely arrives, which makes cancellation side-effect free.
-  type ContainerTransferState =
-    | { mode: 'deposit'; source: THREE.Object3D; sourceKey: string; action: ActiveAction; containerAssetId: string; space: number }
-    | { mode: 'empty'; source: THREE.Object3D; action: ActiveAction; destinationAssetId: string };
-  let containerTransferState: ContainerTransferState | null = null;
   const food = new FoodRegistry();
-  const foodSurface = new Map<string, SurfaceSocketRef>();
-  let foodTransitioning = false;
+  const carry = new CarryPose(sim);
   const carriedProps = new CarriedPropController({
     sim,
     getWorld: () => rt.world,
     assetById: rt.asset,
     transients: accidents,
     nowSeconds: () => rt.simClockSeconds,
+    holdInFront: (group, def) => holdInFront(group, def),
+    letGo: (group) => carry.release(group),
+    putDown: (key) => settle(key),
   });
-  const findCarryBone = (name: string) => findCharacterBone(sim, name);
-  const handleProducedWaste = (assetId: string) => {
-    const count = wasteItemCount(rt.data.tuning.waste, rt.evalContext(), rt.data.stats);
-    const cleanliness = stats.personality.get(garbage.cleanlinessVarId());
-    for (let i = 0; i < count; i++) {
-      garbage.handleWaste(assetId, [sim.position.x, sim.position.z], cleanliness, accidents);
-    }
+  const holdInFront = (group: THREE.Object3D, def: AssetDef | undefined) => carry.hold(group, {
+    ...DEFAULT_CARRY_TUNING, ...rt.data.tuning.carry, width: Math.min(...(def?.footprint ?? [0.2, 0.2])),
+  });
+  const simPos = (): [number, number] => [sim.position.x, sim.position.z];
+  const worldPos = (object: THREE.Object3D): [number, number] => {
+    const pos = object.getWorldPosition(new THREE.Vector3());
+    return [pos.x, pos.z];
   };
+  const actionById = (id: string | undefined) => rt.data.interactions.actions.find((action) => action.id === id);
 
-  const surfaceHosts = (): SurfaceHost[] => rt.world.children.flatMap((object) => {
+  // --- putting things down -----------------------------------------------------------------------
+  /** A claimed surface socket. `spot` = the exact place, when it is somebody's place at the table. */
+  type SurfacePlace = SurfaceSocketRef & { spot?: { pos: [number, number, number]; rotDeg: number } };
+  const onSurface = new Map<string, SurfacePlace>();
+  const surfaceHosts = (): (SurfaceHost & { footprint: [number, number] })[] => rt.world.children.flatMap((object) => {
     if (!object.visible) return [];
     const def = rt.assetOf(object);
     if (!def?.surfaceSockets?.length) return [];
     const key = (object.userData.assetStateKey as string | undefined)
       ?? (object.userData.buyKey ? `player:${object.userData.buyKey}` : `object:${object.uuid}`);
-    return [{ key, pos: [object.position.x, object.position.z] as [number, number], rotDeg: THREE.MathUtils.radToDeg(object.rotation.y), sockets: def.surfaceSockets }];
+    return [{ key, pos: [object.position.x, object.position.z] as [number, number], rotDeg: THREE.MathUtils.radToDeg(object.rotation.y), sockets: def.surfaceSockets, footprint: def.footprint }];
   });
-  const releaseFoodSurface = (key: string) => {
-    const ref = foodSurface.get(key);
-    const occupantId = surfaceOccupantId('transient', key);
-    if (ref && surfaceOccupancy.occupantAt(ref.hostKey, ref.index) === occupantId) {
+  const releaseSurface = (key: string) => {
+    const ref = onSurface.get(key);
+    if (ref && surfaceOccupancy.occupantAt(ref.hostKey, ref.index) === surfaceOccupantId('transient', key)) {
       surfaceOccupancy.release(ref.hostKey, ref.index);
     }
-    foodSurface.delete(key);
+    onSurface.delete(key);
   };
-  const placeFoodAfterInterrupt = (key: string) => {
-    const carriedGroup = accidents.groupFor(key);
-    if (carriedGroup && carriedGroup.parent !== rt.world) rt.world.attach(carriedGroup);
-    const hosts = surfaceHosts();
-    const occupantId = surfaceOccupantId('transient', key);
-    const retained = retainedSurfaceSocket(
-      hosts, foodSurface.get(key), occupantId,
-      (hostKey, index) => surfaceOccupancy.occupantAt(hostKey, index),
-    );
-    if (retained) {
-      accidents.setTransientElevatedPlacement(key, retained.pos, retained.rotDeg, true);
-      const item = food.all.find((entry) => entry.key === key);
-      if (item) item.pos = [retained.pos[0], retained.pos[2]];
-      return;
-    }
-    releaseFoodSurface(key);
-    const socket = nearestFreeSurfaceSocket(
-      hosts, [sim.position.x, sim.position.z], rt.data.tuning.surfacePlacement?.radiusMeters ?? 3,
-      (hostKey, index) => !surfaceOccupancy.isFree(hostKey, index),
-    );
-    if (socket && surfaceOccupancy.claim(socket.hostKey, socket.index, occupantId)) {
-      foodSurface.set(key, { hostKey: socket.hostKey, index: socket.index });
-      accidents.setTransientElevatedPlacement(key, socket.pos, socket.rotDeg, true);
-      const item = food.all.find((entry) => entry.key === key);
-      if (item) item.pos = [socket.pos[0], socket.pos[2]];
-      return;
-    }
-    accidents.setTransientPlacement(key, [sim.position.x, sim.position.z], true);
+  const seatSearchRadius = () => rt.data.tuning.interaction?.seatSearchRadius ?? 5;
+
+  /** Puts an item down where a person would: the surface it came from, the nearest free one, or the
+   *  floor. */
+  const settle = (key: string, prefer?: SurfacePlace | null) => {
     const group = accidents.groupFor(key);
-    const item = food.all.find((entry) => entry.key === key);
-    if (group && item) item.pos = [group.position.x, group.position.z];
-  };
-
-  const dropActiveFood = (progress = 0) => {
-    const interrupted = food.interruptActiveWithProgress([sim.position.x, sim.position.z], rt.hourNow(), progress);
-    if (!interrupted) return;
-    const dropped = interrupted.item;
-    // Current behavior: preserve the uneaten portion as food. It prefers a nearby free elevated
-    // socket and otherwise uses the existing nearest-free-floor resolver; perishing starts now.
-    if (interrupted.consumedGain > 0) {
-      stats.refillNeed('hunger', (stats.needs.get('hunger') ?? 0) + interrupted.consumedGain);
-    }
-    placeFoodAfterInterrupt(dropped.key);
-  };
-  /** Any order that redirects the sim away from an in-progress "carry to garbage" walk cancels it —
-   *  the transient stays exactly where it was (still dirty), the can's fill is untouched. Call this
-   *  from every place that can send the sim somewhere else: a fresh ground-tap/action order, the
-   *  buy-mode "stop in place" safety net, and the panic/bladder-failure interrupts (both of which
-   *  otherwise leave the sim mid-walk toward the can while "reacting" to something else). */
-  const cancelContainerTransfer = () => {
-    const state = containerTransferState;
-    containerTransferState = null;
-    if (!state) return;
-    if (state.mode === 'deposit') {
-      carriedProps.releaseBinding(state.sourceKey);
-      const group = accidents.groupFor(state.sourceKey);
-      if (group && group.parent !== rt.world) rt.world.attach(group);
-      accidents.setTransientPlacement(state.sourceKey, [sim.position.x, sim.position.z], true);
-      const foodItem = food.all.find((entry) => entry.key === state.sourceKey);
-      if (foodItem) foodItem.pos = [sim.position.x, sim.position.z];
+    if (!group) return;
+    carry.release(group);
+    if (group.parent !== rt.world) rt.world.attach(group);
+    const hosts = surfaceHosts();
+    const occupant = surfaceOccupantId('transient', key);
+    const spot = retainedSurfaceSocket(hosts, onSurface.get(key), occupant, (hostKey, index) => surfaceOccupancy.occupantAt(hostKey, index))
+      ?? (prefer && surfaceOccupancy.isFree(prefer.hostKey, prefer.index)
+        ? retainedSurfaceSocket(hosts, prefer, occupant, () => occupant) : null)
+      ?? nearestFreeSurfaceSocket(hosts, simPos(), rt.data.tuning.surfacePlacement?.radiusMeters ?? 3, (hostKey, index) => !surfaceOccupancy.isFree(hostKey, index));
+    const held = onSurface.get(key);
+    if (spot && ((held?.hostKey === spot.hostKey && held.index === spot.index) || surfaceOccupancy.claim(spot.hostKey, spot.index, occupant))) {
+      if (held && (held.hostKey !== spot.hostKey || held.index !== spot.index)) releaseSurface(key);
+      const exact = [held, prefer].find((place) => place?.hostKey === spot.hostKey && place.index === spot.index)?.spot;
+      onSurface.set(key, { hostKey: spot.hostKey, index: spot.index, spot: exact });
+      accidents.setTransientElevatedPlacement(key, exact?.pos ?? spot.pos, exact?.rotDeg ?? spot.rotDeg, true);
     } else {
-      // The carried object on an empty action is only a presentation prop. Cancelling removes it,
-      // while the exact source container and its load remain untouched.
-      carriedProps.stop(state.action, true);
+      releaseSurface(key);
+      accidents.setTransientPlacement(key, simPos(), true);
     }
+    const item = food.all.find((entry) => entry.key === key);
+    if (item) item.pos = [group.position.x, group.position.z];
   };
-  const cancelCarry = () => { cancelContainerTransfer(); dropActiveFood(); };
 
-    const REQUIRED_ASSET_VISIT_ID = '__required_asset_visit';
-  const requiredAssetVisitAction: ActionDef = {
-    id: REQUIRED_ASSET_VISIT_ID, name: 'Collecting required asset', animation: 'idle',
-    autonomyEligible: false, primaryNeed: null, needGains: {}, skillGains: {},
+  /** Stops eating or carrying the current food. What is left of it stays edible, and starts to age. */
+  const dropActiveFood = (progress = 0) => {
+    const interrupted = food.interruptActiveWithProgress(simPos(), rt.hourNow(), progress);
+    if (!interrupted) return;
+    if (interrupted.consumedGain > 0) stats.refillNeed('hunger', (stats.needs.get('hunger') ?? 0) + interrupted.consumedGain);
+    settle(interrupted.item.key);
   };
-  const CONTAINER_TRANSFER_ARRIVAL_ID = '__container_transfer_arrival';
-  const containerTransferArrivalAction: ActionDef = {
-    id: CONTAINER_TRANSFER_ARRIVAL_ID, name: 'Transferring item', animation: 'idle',
-    autonomyEligible: false, primaryNeed: null, needGains: {}, skillGains: {},
+  /** Removes an item for good: washed, binned or eaten. */
+  const useUp = (key: string) => {
+    carriedProps.releaseBinding(key);
+    const group = accidents.groupFor(key);
+    if (group) carry.release(group);
+    food.discard(key);
+    releaseSurface(key);
+    accidents.despawnTransient(key);
   };
-  let completingContainerTransferArrival = false;
-  let requiredVisitTransitioning = false;
-  let pendingRequiredVisit: { onArrive: () => void } | null = null;
-  const liveAssetCandidates = (exclude?: THREE.Object3D) => {
-    const candidates: { assetId: string; pos: [number, number]; value: THREE.Object3D }[] = [];
+
+  // --- stops on the way --------------------------------------------------------------------------
+  // "Fridge before stove" and "drop it in the bin" are short timed actions of their own, so the sim
+  // visibly stops, turns to the thing and uses it. They never appear in a menu.
+  const LEG_ID = '__leg';
+  let pendingLeg: { actionId: string; then: () => void } | null = null;
+  const stopAt = (object: THREE.Object3D, actionId: string, name: string, then: () => void): boolean => {
+    const leg: ActionDef = {
+      id: LEG_ID, name, animation: 'pickup', autonomyEligible: false, primaryNeed: null, needGains: {}, skillGains: {},
+      duration: { baseSeconds: rt.data.tuning.interaction?.fetchSeconds ?? 0.8 },
+    };
+    if (!agent.orderAction(leg, object, null, rt.assetOf(object))) return false;
+    pendingLeg = { actionId, then };
+    return true;
+  };
+
+  const liveAssets = (exclude?: THREE.Object3D) => {
+    const found: { assetId: string; pos: [number, number]; value: THREE.Object3D }[] = [];
     for (const root of [rt.world, rt.doors.group]) {
       root.traverse((object) => {
         const assetId = object.userData?.assetId as string | undefined;
-        if (!assetId || object === exclude || object.visible === false || !object.parent) return;
-        const worldPos = object.getWorldPosition(new THREE.Vector3());
-        candidates.push({ assetId, pos: [worldPos.x, worldPos.z], value: object });
+        if (assetId && object !== exclude && object.visible && object.parent) found.push({ assetId, pos: worldPos(object), value: object });
       });
     }
-    return candidates;
+    return found;
   };
   const requiredAssetMatch = (action: ActionDef, target: THREE.Object3D): RequiredAssetMatch<THREE.Object3D> | null =>
-    nearestRequiredAsset(
-      (() => { const pos = target.getWorldPosition(new THREE.Vector3()); return [pos.x, pos.z] as [number, number]; })(), action.requiredAsset,
-      liveAssetCandidates(target),
-    );
+    nearestRequiredAsset(worldPos(target), action.requiredAsset, liveAssets(target));
   const notifyMissingRequiredAsset = (action: ActionDef, target: THREE.Object3D) => {
     const rule = action.requiredAsset;
     if (!rule) return;
-    const requiredDef = rt.asset(rule.assetId);
-    const targetDef = rt.assetOf(target);
-    postNotification(
+    notify(
       'actionTargetUnavailable',
-      `${requiredDef?.name ?? rule.assetId} required`,
-      `Place one within ${Math.max(0, rule.radiusMeters)} m of ${targetDef?.name ?? 'the action target'}.`,
+      `${rt.asset(rule.assetId)?.name ?? rule.assetId} required`,
+      `Place one within ${Math.max(0, rule.radiusMeters)} m of ${rt.assetOf(target)?.name ?? 'the action target'}.`,
     );
   };
-  const orderDirectAction = (action: ActionDef, target: THREE.Object3D, targetDef?: AssetDef): boolean => {
-    const legSeatAware = firstLegSeatAware(action);
-    const seat = legSeatAware ? findSeatFor(rt.world, rt.data, target, action.seatSearch) : null;
-    return agent.orderAction(action, target, seat, targetDef, legSeatAware);
-  };
-  const nearestLiveAsset = (assetId: string, from: [number, number]): THREE.Object3D | null => {
-    let best: THREE.Object3D | null = null;
-    let bestDistance = Infinity;
-    for (const candidate of liveAssetCandidates()) {
-      if (candidate.assetId !== assetId) continue;
-      const distance = Math.hypot(candidate.pos[0] - from[0], candidate.pos[1] - from[1]);
-      if (distance < bestDistance) { best = candidate.value; bestDistance = distance; }
-    }
-    return best;
-  };
-  const transferDestination = (action: ActionDef, target: THREE.Object3D): THREE.Object3D | null => {
-    const transfer = action.containerTransfer;
-    if (!transfer) return null;
-    const pos = target.getWorldPosition(new THREE.Vector3());
-    if (transfer.mode === 'empty') return nearestLiveAsset(transfer.destinationAssetId, [pos.x, pos.z]);
-    const space = transientContainerSpace(rt.assetOf(target));
-    if (space === null) return null;
-    const destinationPos = garbage.nearestContainerWithSpacePos([pos.x, pos.z], transfer.containerAssetId, space);
-    return destinationPos ? nearestLiveAsset(transfer.containerAssetId, destinationPos) : null;
+
+  // --- transfers: carry it there, then deposit, wash or empty it ---------------------------------
+  let transfer: { key: string; processActionId?: string } | null = null;
+  /** Every usable destination for this item, nearest first. */
+  const destinationsFor = (action: ActionDef, source: THREE.Object3D): THREE.Object3D[] => {
+    const rule = action.containerTransfer;
+    if (!rule) return [];
+    const from = worldPos(source);
+    const ids = transferAssetIds(rule);
+    const space = rule.mode === 'deposit' ? transientContainerSpace(rt.assetOf(source)) : 0;
+    if (space === null) return [];
+    return liveAssets(source)
+      .filter(({ assetId, value }) => ids.includes(assetId) && (rule.mode !== 'deposit' || garbage.hasRoom(value, space)))
+      .map(({ value, pos }) => ({ value, distance: Math.hypot(pos[0] - from[0], pos[1] - from[1]) }))
+      .sort((a, b) => a.distance - b.distance)
+      .map(({ value }) => value);
   };
   const containerTransferAvailable = (action: ActionDef, target: THREE.Object3D): boolean => {
-    const transfer = action.containerTransfer;
-    if (!transfer) return true;
-    if (transfer.mode === 'empty' && garbage.fillOfObject(target) <= 0) return false;
-    return !!transferDestination(action, target);
+    const rule = action.containerTransfer;
+    if (!rule) return true;
+    if (rule.mode === 'empty' && garbage.fillOfObject(target) <= 0) return false;
+    return destinationsFor(action, target).length > 0;
   };
-  /** Presence + container-capacity gate shared by the tap menu, free will and arrivals. */
+  const NO_DESTINATION = {
+    deposit: 'No bin nearby has room for this', process: 'There is nowhere here to do that', empty: 'No emptying destination is available',
+  };
+  /** Presence + destination gate shared by the tap menu, free will and arrivals. */
   const requirementAvailable = (action: ActionDef, target: THREE.Object3D): boolean =>
     (!action.requiredAsset || !!requiredAssetMatch(action, target)) && containerTransferAvailable(action, target);
-  const queueRequiredVisit = (required: THREE.Object3D, onArrive: () => void): boolean => {
-    pendingRequiredVisit = { onArrive };
-    const requiredDef = rt.assetOf(required);
-    if (agent.orderAction(requiredAssetVisitAction, required, null, requiredDef)) return true;
-    pendingRequiredVisit = null;
+
+  const cancelContainerTransfer = () => {
+    const key = transfer?.key;
+    transfer = null;
+    if (!key) return;
+    carriedProps.releaseBinding(key);
+    settle(key);
+  };
+  const cancelCarry = () => {
+    cancelContainerTransfer();
+    if (food.active?.phase === 'carried') dropActiveFood();
+  };
+
+  const deposit = (container: THREE.Object3D, key: string, space: number) => {
+    transfer = null;
+    if (garbage.depositInto(container, space)) { useUp(key); return; }
+    carriedProps.releaseBinding(key);
+    settle(key);
+    notify('garbageUnavailable', 'Somebody filled that up in the meantime');
+  };
+  /** Second half of a transfer action: pick the exact item up and set off with it. */
+  const beginTransfer = (action: ActionDef, source: THREE.Object3D, active?: ActiveAction): boolean => {
+    const rule = action.containerTransfer;
+    if (!rule) return false;
+    const destinations = destinationsFor(action, source);
+    if (rule.mode === 'empty') {
+      const empty = () => { garbage.emptyContainer(source.uuid); if (active) carriedProps.stop(active, true); };
+      if (destinations.some((door) => stopAt(door, action.id, action.name, empty))) return true;
+      if (active) carriedProps.stop(active, true);
+      notify('garbageUnavailable', NO_DESTINATION.empty);
+      return false;
+    }
+    const key = source.userData?.accidentKey as string | undefined;
+    const group = key ? accidents.groupFor(key) : null;
+    if (!key || !group || !destinations.length) { notify('garbageUnavailable', NO_DESTINATION[rule.mode]); return false; }
+    const surface = onSurface.get(key) ?? null;
+    releaseSurface(key);
+    carriedProps.pickUp(key, group, action);
+    const process = rule.mode === 'process' ? actionById(rule.actionId) : undefined;
+    const space = transientContainerSpace(rt.assetOf(source)) ?? 1;
+    const setOff = (goal: THREE.Object3D) => (rule.mode === 'process'
+      ? !!process && orderDirect(process, goal, rt.assetOf(goal))
+      : stopAt(goal, action.id, action.name, () => deposit(goal, key, space)));
+    if (destinations.some(setOff)) {
+      transfer = { key, processActionId: process?.id };
+      return true;
+    }
+    carriedProps.releaseBinding(key);
+    settle(key, surface);
+    notify('actionTargetUnavailable', 'No path to the transfer destination');
     return false;
   };
-  const orderWithRequirements = (
-    action: ActionDef,
-    target: THREE.Object3D,
-    targetDef: AssetDef | undefined,
-    directOrder: () => boolean = () => orderDirectAction(action, target, targetDef),
-  ): boolean => {
+
+  // --- ordering ----------------------------------------------------------------------------------
+  const orderDirect = (action: ActionDef, target: THREE.Object3D, targetDef?: AssetDef): boolean => {
+    const seatAware = firstLegSeatAware(action);
+    return agent.orderAction(action, target, seatAware ? findSeatFor(rt.world, rt.data, target, action.seatSearch) : null, targetDef, seatAware);
+  };
+  /** Food and drinks already standing around are picked up first, then taken to a seat. */
+  const isPickedUpFirst = (action: ActionDef, target: THREE.Object3D, def: AssetDef | undefined): boolean =>
+    !!def && !!target.userData?.accidentKey && !!accidents.groupFor(target.userData.accidentKey) && !action.fetchBeforeSeat && !action.containerTransfer
+    && ((!!action.consumesFood && !!def.food) || carriesSpawnedProduct(action, def.id));
+  const order = (action: ActionDef, target: THREE.Object3D, targetDef: AssetDef | undefined): boolean => {
     const rule = action.requiredAsset;
     const match = rule ? requiredAssetMatch(action, target) : null;
     if (rule && !match) { notifyMissingRequiredAsset(action, target); return false; }
-    if (rule?.visitBefore && match) {
-      return queueRequiredVisit(match.value, () => {
-        if (!directOrder()) console.log('no path from required asset to action target', action.id);
-      });
-    }
-    return directOrder();
+    const go = () => {
+      if (!isPickedUpFirst(action, target, targetDef)) return orderDirect(action, target, targetDef);
+      const key = target.userData.accidentKey as string;
+      return stopAt(target, action.id, action.name, () => launch({ key, def: targetDef!, rule: { assetId: targetDef!.id, actionId: action.id } }));
+    };
+    if (!rule?.visitBefore || !match) return go();
+    return stopAt(match.value, action.id, `Fetching: ${rt.asset(match.assetId)?.name ?? match.assetId}`, () => { go(); });
   };
-  const finishContainerTransfer = () => {
-    const state = containerTransferState;
-    containerTransferState = null;
-    if (!state) return;
-    if (state.mode === 'deposit') {
-      const deposited = garbage.depositAtNearestContainer(
-        [sim.position.x, sim.position.z], state.containerAssetId, state.space,
-      );
-      carriedProps.releaseBinding(state.sourceKey);
-      if (deposited) {
-        if (food.discard(state.sourceKey)) releaseFoodSurface(state.sourceKey);
-        accidents.despawnTransient(state.sourceKey);
-      } else {
-        const group = accidents.groupFor(state.sourceKey);
-        if (group && group.parent !== rt.world) rt.world.attach(group);
-        accidents.setTransientPlacement(state.sourceKey, [sim.position.x, sim.position.z], true);
-        const foodItem = food.all.find((entry) => entry.key === state.sourceKey);
-        if (foodItem) foodItem.pos = [sim.position.x, sim.position.z];
-        postNotification('garbageUnavailable', 'That container no longer has enough space');
-      }
-      return;
-    }
-    garbage.emptyContainer(state.source.uuid);
-    carriedProps.stop(state.action, true);
-  };
-  const beginContainerTransfer = (active: ActiveAction): boolean => {
-    const transfer = active.action.containerTransfer;
-    if (!transfer) return false;
-    const destination = transferDestination(active.action, active.target);
-    if (!destination) {
-      if (transfer.mode === 'empty') carriedProps.stop(active, true);
-      postNotification('garbageUnavailable', transfer.mode === 'deposit'
-        ? 'No compatible container has enough space'
-        : 'No emptying destination is available');
-      return true;
-    }
-    if (transfer.mode === 'deposit') {
-      const sourceKey = active.target.userData?.accidentKey as string | undefined;
-      const sourceDef = rt.assetOf(active.target);
-      const sourceGroup = sourceKey ? accidents.groupFor(sourceKey) : null;
-      const space = transientContainerSpace(sourceDef);
-      const carryAction: ActionDef | null = sourceDef
-        ? (active.action.carriedAsset ? active.action : {
-          ...active.action,
-          carriedAsset: { assetId: sourceDef.id, bone: sourceDef.carryBone ?? DEFAULT_CARRY_BONE },
-        })
-        : null;
-      if (!sourceKey || !sourceGroup || space === null
-        || !carryAction || !carriedProps.bindExisting(sourceKey, sourceGroup, carryAction)) {
-        postNotification('garbageUnavailable', 'That item cannot be transferred');
-        return true;
-      }
-      // A carried food transient no longer occupies its former table/counter socket. Generic
-      // non-food transients have no surface claim, so this is a harmless no-op for them.
-      releaseFoodSurface(sourceKey);
-      containerTransferState = {
-        mode: 'deposit', source: active.target, sourceKey, action: active,
-        containerAssetId: transfer.containerAssetId, space,
-      };
-    } else {
-      containerTransferState = {
-        mode: 'empty', source: active.target, action: active,
-        destinationAssetId: transfer.destinationAssetId,
-      };
-    }
-    if (!orderDirectAction(containerTransferArrivalAction, destination, rt.assetOf(destination))) {
-      cancelContainerTransfer();
-      postNotification('actionTargetUnavailable', 'No path to the transfer destination');
-    }
-    return true;
-  };
-  /** The live exterior-door Object3D (the one carrying `empty_garbage`/`leave_for_work`), or
-   *  undefined if the map has none. Same lookup autoDepart uses for the work door. */
+  /** The live exterior door (the one carrying `leave_for_work`), if the map has one. */
   const findExteriorDoorObject = (): THREE.Object3D | undefined =>
     rt.doors.group.children.find((entry) => rt.assetOf(entry)?.door?.exterior === true);
 
-  const foodSeatAvailable = (object: THREE.Object3D, def: AssetDef): boolean => {
+  // --- where to eat ------------------------------------------------------------------------------
+  const seatAvailable = (object: THREE.Object3D, def: AssetDef): boolean => {
     const locations = [...(def.useLocations?.sit ?? []), ...(def.useLocations?.lie ?? [])];
     if (locations.length < 2) return true;
     const key = object.userData?.assetStateKey as string | undefined;
     return !!key && occupancy.claimedIndices(key).size < locations.length;
   };
-  const nearestFoodSeat = (from: [number, number] = [sim.position.x, sim.position.z], maxDistance = Infinity): THREE.Object3D | null => {
-    const byId = new Map(rt.data.assets.assets.map((a) => [a.id, a]));
+  const nearestSeat = (from: [number, number], maxDistance = Infinity): THREE.Object3D | null => {
     let best: THREE.Object3D | null = null;
-    let bestDist = Infinity;
-    for (const obj of rt.world.children) {
-      if (obj.visible === false) continue;
-      const def = byId.get(obj.userData?.assetId as string);
-      if (!def?.seatTarget || !foodSeatAvailable(obj, def)) continue;
-      const dist = Math.hypot(obj.position.x - from[0], obj.position.z - from[1]);
-      if (dist > maxDistance) continue;
-      if (dist < bestDist) { best = obj; bestDist = dist; }
+    let bestDistance = maxDistance;
+    for (const object of rt.world.children) {
+      const def = object.visible ? rt.assetOf(object) : undefined;
+      if (!def?.seatTarget || !seatAvailable(object, def)) continue;
+      const distance = Math.hypot(object.position.x - from[0], object.position.z - from[1]);
+      if (distance <= bestDistance) { best = object; bestDistance = distance; }
     }
     return best;
   };
-  const foodDestination = (foodKey: string): { seat: THREE.Object3D | null; surface: SurfaceSocketCandidate | null } => {
-    const candidates: SurfaceSocketCandidate[] = [];
-    for (const host of surfaceHosts()) {
-      host.sockets.forEach((socket, index) => {
-        if (!surfaceOccupancy.isFree(host.key, index)) return;
-        const resolved = surfaceSocketWorld(host, socket);
-        const seat = nearestFoodSeat([resolved.pos[0], resolved.pos[2]], rt.data.tuning.interaction?.seatSearchRadius ?? 5);
-        if (!seat) return;
-        candidates.push({ hostKey: host.key, index, pos: resolved.pos, rotDeg: resolved.rotDeg,
-          distance: Math.hypot(resolved.pos[0] - sim.position.x, resolved.pos[2] - sim.position.z) });
+  /** A free seat with a table straight ahead of it, else any seat (plate on the lap). */
+  const placeToEat = (key: string): THREE.Object3D | null => {
+    const reach = rt.data.tuning.interaction?.eatAtTableRadius ?? 0.9;
+    const tables = surfaceHosts();
+    const options = rt.world.children.flatMap((seat) => {
+      const def = seat.visible ? rt.assetOf(seat) : undefined;
+      if (!def?.seatTarget || !seatAvailable(seat, def)) return [];
+      const at = usePoseFor('sit', { pos: [seat.position.x, seat.position.z], rotDeg: THREE.MathUtils.radToDeg(seat.rotation.y) }, def, rt.data.tuning);
+      return tables.flatMap((table) => {
+        const spot = placeSettingFor(at, table, reach);
+        const free = table.sockets.map((socket, index) => ({ index, world: surfaceSocketWorld(table, socket) }))
+          .filter(({ index }) => surfaceOccupancy.isFree(table.key, index));
+        if (!spot || !free.length) return [];
+        const near = free.reduce((a, b) => (Math.hypot(a.world.pos[0] - spot[0], a.world.pos[2] - spot[1])
+          <= Math.hypot(b.world.pos[0] - spot[0], b.world.pos[2] - spot[1]) ? a : b));
+        const place: SurfacePlace = { hostKey: table.key, index: near.index, spot: { pos: [spot[0], near.world.pos[1], spot[1]], rotDeg: at.facingDeg } };
+        return [{ seat, place, distance: Math.hypot(seat.position.x - sim.position.x, seat.position.z - sim.position.z) }];
       });
+    }).sort((a, b) => a.distance - b.distance);
+    const best = options[0];
+    if (best && surfaceOccupancy.claim(best.place.hostKey, best.place.index, surfaceOccupantId('transient', key))) {
+      onSurface.set(key, best.place);
+      return best.seat;
     }
-    candidates.sort((a, b) => a.distance - b.distance || a.index - b.index);
-    const surface = candidates[0] ?? null;
-    if (surface && surfaceOccupancy.claim(surface.hostKey, surface.index, surfaceOccupantId('transient', foodKey))) {
-      foodSurface.set(foodKey, { hostKey: surface.hostKey, index: surface.index });
-      return { surface, seat: nearestFoodSeat([surface.pos[0], surface.pos[2]], rt.data.tuning.interaction?.seatSearchRadius ?? 5) };
-    }
-    return { surface: null, seat: nearestFoodSeat() };
+    return nearestSeat(simPos(), seatSearchRadius()) ?? nearestSeat(simPos());
   };
 
-  interface SpawnedProduct {
-    key: string;
-    def: AssetDef;
-    rule: SpawnedAssetRule;
-    sourceAction: ActionDef;
-  }
-  const legacySpawnRule = (sourceAction: ActionDef, event: 'arrival' | 'completion'): SpawnedAssetRule | null => {
-    const assetId = foodAssetForActionEvent(sourceAction.id, event);
+  // --- products: what a finished action leaves behind --------------------------------------------
+  interface Product { key: string; def: AssetDef; rule: SpawnedAssetRule }
+  const legacySpawnRule = (action: ActionDef, event: 'arrival' | 'completion'): SpawnedAssetRule | null => {
+    const assetId = foodAssetForActionEvent(action.id, event);
     return assetId ? { assetId, actionId: 'consume_food', applyCookingSkill: event === 'completion' } : null;
   };
-  const createSpawnedProduct = (sourceAction: ActionDef, rule: SpawnedAssetRule): SpawnedProduct | null => {
+  const createProduct = (source: ActionDef, rule: SpawnedAssetRule): Product | null => {
     const def = rt.asset(rule.assetId);
     if (!def) { console.log('spawned asset is unknown', rule.assetId); return null; }
-    const pos: [number, number] = [sim.position.x, sim.position.z];
-    const rec = accidents.spawnTransient(rule.assetId, pos, THREE.MathUtils.radToDeg(sim.rotation.y), rt.simClockSeconds);
+    const rec = accidents.spawnTransient(rule.assetId, simPos(), THREE.MathUtils.radToDeg(sim.rotation.y), rt.simClockSeconds);
     if (!rec) return null;
     if (def.food) {
-      let foodConfig = resolveFoodConfig(def.food, sourceAction.food);
+      let config = resolveFoodConfig(def.food, source.food);
       if (rule.applyCookingSkill) {
-        const ft = rt.data.tuning.food;
-        const cookingSkill = stats.skills.get('cooking') ?? 0;
+        const tuning = rt.data.tuning.food;
         const skillMax = rt.data.stats.skills.find((skill) => skill.id === 'cooking')?.max ?? 100;
-        foodConfig = {
-          ...foodConfig,
-          hungerGain: cookedMealHungerGain(foodConfig.hungerGain, cookingSkill, skillMax, {
-            cookHungerAtSkill0: ft?.cookHungerAtSkill0 ?? 0.6,
-            cookHungerAtSkillMax: ft?.cookHungerAtSkillMax ?? 1.5,
+        config = {
+          ...config,
+          hungerGain: cookedMealHungerGain(config.hungerGain, stats.skills.get('cooking') ?? 0, skillMax, {
+            cookHungerAtSkill0: tuning?.cookHungerAtSkill0 ?? 0.6,
+            cookHungerAtSkillMax: tuning?.cookHungerAtSkillMax ?? 1.5,
           }),
         };
       }
-      food.startCarrying(rec.key, rule.assetId, foodConfig, pos);
+      food.startCarrying(rec.key, rule.assetId, config, simPos());
     }
-    return { key: rec.key, def, rule, sourceAction };
+    return { key: rec.key, def, rule };
   };
-  const attachFoodProduct = (product: SpawnedProduct): boolean => {
-    if (!product.def.food || !food.beginCarrying(product.key)) return false;
-    const group = accidents.groupFor(product.key);
-    if (!group) return false;
-    attachGroupToBone(
-      sim,
-      group,
-      findCarryBone(product.def.carryBone ?? DEFAULT_CARRY_BONE),
-      product.def.carryHandle,
-      [0, 0.06, 0],
-      [0, 0, 0],
-      1,
-    );
-    return true;
-  };
-  const placeSpawnedProduct = (product: SpawnedProduct) => {
-    if (product.def.food && food.active?.key === product.key) {
-      const dropped = food.interruptActive([sim.position.x, sim.position.z], rt.hourNow());
-      if (dropped) { placeFoodAfterInterrupt(product.key); return; }
-    }
-    const group = accidents.groupFor(product.key);
-    if (group && group.parent !== rt.world) rt.world.attach(group);
-    accidents.setTransientPlacement(product.key, [sim.position.x, sim.position.z], true);
-  };
-  const launchSpawnedFollowUp = (product: SpawnedProduct) => {
-    const followUpId = resolvedFollowUpActionId(
-      product.rule,
-      new Set(rt.data.interactions.actions.map((action) => action.id)),
-    );
-    if (!followUpId) {
-      if (product.rule.actionId) postNotification('actionTargetUnavailable', `Automatic action ${product.rule.actionId} is unavailable`);
-      placeSpawnedProduct(product);
-      return;
-    }
-    const followUp = rt.data.interactions.actions.find((action) => action.id === followUpId)!;
-    if (!isActionAvailable(followUp.conditions, rt.evalContext())) {
-      postNotification('actionTargetUnavailable', `${followUp.name} conditions are not met`);
-      placeSpawnedProduct(product);
-      return;
-    }
-    if (isRefusedByMood(followUp.happinessMod, rt.happiness)) {
-      postNotification('actionRefusedUnhappy', `Too unhappy for ${followUp.name}`);
-      placeSpawnedProduct(product);
-      return;
-    }
-    if (!canAffordActionCost(deps.funds(), followUp.cost)) {
-      postNotification('insufficientFunds', `Not enough funds for ${followUp.name}`);
-      placeSpawnedProduct(product);
-      return;
-    }
-    const transferTarget = followUp.containerTransfer ? accidents.groupFor(product.key) : null;
-    if (followUp.containerTransfer && (!transferTarget || !containerTransferAvailable(followUp, transferTarget))) {
-      postNotification('garbageUnavailable', followUp.containerTransfer.mode === 'deposit'
-        ? 'No compatible container has enough space'
-        : 'No emptying destination is available');
-      placeSpawnedProduct(product);
-      return;
-    }
-    if (followUp.consumesFood && product.def.food) {
-      if (!attachFoodProduct(product)) { placeSpawnedProduct(product); return; }
-      const destination = foodDestination(product.key);
-      const seat = destination.seat;
-      const target = new THREE.Object3D();
-      target.userData = {
-        assetId: product.def.id,
-        accidentKey: product.key,
-        interactions: product.def.interactions,
-        autoSpawnedFollowUp: true,
-      };
-      if (destination.surface) target.position.set(destination.surface.pos[0], destination.surface.pos[1], destination.surface.pos[2]);
-      else if (seat) target.position.copy(seat.position);
-      else target.position.copy(sim.position);
-      const direct = () => agent.orderAction(followUp, target, seat, undefined, !!seat);
-      foodTransitioning = true;
-      const ordered = orderWithRequirements(followUp, target, product.def, direct);
-      foodTransitioning = false;
-      if (!ordered) placeSpawnedProduct(product);
-      return;
-    }
-    const group = accidents.groupFor(product.key);
-    if (!group) return;
-    if (carriesSpawnedProduct(followUp, product.def.id)) {
-      let placementHandled = false;
-      const direct = () => {
-        // Resolve the destination while the exact product is still at its source, then attach it
-        // before walking. onActionStart adopts this pending carried record instead of creating a
-        // second transient when the sim reaches the seat/ground-reading destination.
-        const legSeatAware = firstLegSeatAware(followUp);
-        const seat = legSeatAware ? findSeatFor(rt.world, rt.data, group, followUp.seatSearch) : null;
-        const actionTarget = new THREE.Object3D();
-        actionTarget.position.copy(group.getWorldPosition(new THREE.Vector3()));
-        actionTarget.userData = { ...group.userData };
-        if (!carriedProps.bindExisting(product.key, group, followUp)) {
-          placementHandled = true;
-          placeSpawnedProduct(product);
-          return false;
-        }
-        // Once attached, the product's `.position` is bone-local. Keep a world-space target proxy
-        // for routing/facing/event context; the carried record still owns the real transient.
-        const ordered = agent.orderAction(followUp, actionTarget, seat, product.def, legSeatAware);
-        if (!ordered) {
-          carriedProps.releaseBinding(product.key);
-          placementHandled = true;
-          placeSpawnedProduct(product);
-        }
-        return ordered;
-      };
-      if (!orderWithRequirements(followUp, group, product.def, direct) && !placementHandled) {
-        placeSpawnedProduct(product);
-      }
-      return;
-    }
-    if (group.parent !== rt.world) rt.world.attach(group);
-    accidents.setTransientPlacement(product.key, [sim.position.x, sim.position.z], true);
-    if (!orderWithRequirements(followUp, group, product.def)) placeSpawnedProduct(product);
-  };
-  const runSpawnedProduct = (sourceAction: ActionDef, rule: SpawnedAssetRule, sourceTarget: THREE.Object3D) => {
-    const product = createSpawnedProduct(sourceAction, rule);
-    if (!product) return;
-    const afterMatch = sourceAction.requiredAsset?.visitAfter
-      ? requiredAssetMatch(sourceAction, sourceTarget)
-      : null;
-    if (sourceAction.requiredAsset?.visitAfter && afterMatch) {
-      if (product.def.food) attachFoodProduct(product);
-      if (queueRequiredVisit(afterMatch.value, () => launchSpawnedFollowUp(product))) return;
-    } else if (sourceAction.requiredAsset?.visitAfter) {
-      notifyMissingRequiredAsset(sourceAction, sourceTarget);
-    }
-    launchSpawnedFollowUp(product);
+  /** Nobody deals with the product now: it stays where a person would leave it. */
+  const leave = (product: Product, prefer?: SurfacePlace | null) => {
+    if (food.active?.key === product.key) dropActiveFood();
+    else settle(product.key, prefer);
   };
 
-  /** Action arrivals that belong to this module. True = handled, main.ts must not start the action. */
+  const launch = (product: Product, prefer?: SurfacePlace | null) => {
+    const group = accidents.groupFor(product.key);
+    if (!group) return;
+    const known = new Set(rt.data.interactions.actions.map((action) => action.id));
+    const action = actionById(resolvedFollowUpActionId(product.rule, known) ?? undefined);
+    const refusal = !action ? null
+      : !isActionAvailable(action.conditions, rt.evalContext()) ? ['actionTargetUnavailable', `${action.name} conditions are not met`]
+        : isRefusedByMood(action.happinessMod, rt.happiness) ? ['actionRefusedUnhappy', `Too unhappy for ${action.name}`]
+          : !canAffordActionCost(deps.funds(), action.cost) ? ['insufficientFunds', `Not enough funds for ${action.name}`] : null;
+    if (refusal) notify(refusal[0], refusal[1]);
+    if (!action || refusal || !isActionAvailable(product.rule.autoIf, rt.evalContext())) { leave(product, prefer); return; }
+
+    if (action.containerTransfer) {
+      // Nowhere to wash or bin it (somebody else's café): leave it on the table without a fuss.
+      if (!destinationsFor(action, group).length || !beginTransfer(action, group)) leave(product, prefer);
+      return;
+    }
+    const eats = !!action.consumesFood && !!product.def.food;
+    if (!eats && !carriesSpawnedProduct(action, product.def.id)) {
+      settle(product.key, prefer);
+      order(action, group, product.def);
+      return;
+    }
+    if (eats && !food.beginCarrying(product.key)) { leave(product, prefer); return; }
+    releaseSurface(product.key);
+    // While carried, the item has no world position of its own, so the action gets a stand-in target.
+    const target = new THREE.Object3D();
+    target.userData = { assetId: product.def.id, accidentKey: product.key, interactions: product.def.interactions };
+    target.position.copy(sim.position);
+    const seat = !action.seatAware ? null : eats ? placeToEat(product.key) : findSeatFor(rt.world, rt.data, target, action.seatSearch);
+    const table = onSurface.get(product.key)?.spot;
+    if (table) target.position.fromArray(table.pos); else target.position.copy(seat?.position ?? sim.position);
+    if (eats) holdInFront(group, product.def);
+    else carriedProps.pickUp(product.key, group, action);
+    if (agent.orderAction(action, target, seat, undefined, !!action.seatAware)) return;
+    if (!eats) carriedProps.releaseBinding(product.key);
+    leave(product, prefer);
+  };
+  const runProduct = (source: ActionDef, rule: SpawnedAssetRule, sourceTarget: THREE.Object3D, prefer?: SurfacePlace | null) => {
+    const product = createProduct(source, rule);
+    if (!product) return;
+    const group = accidents.groupFor(product.key);
+    if (group) holdInFront(group, product.def);
+    if (source.requiredAsset?.visitAfter) {
+      const match = requiredAssetMatch(source, sourceTarget);
+      if (match && stopAt(match.value, source.id, source.name, () => launch(product, prefer))) return;
+      if (!match) notifyMissingRequiredAsset(source, sourceTarget);
+    }
+    launch(product, prefer);
+  };
+
+  // --- called by actionflow.ts ---------------------------------------------------------------------
+  /** Action arrivals that belong to this module. True = handled, the action must not start. */
   const handleArrival = (a: ActiveAction): boolean => {
-    if (a.action.id === CONTAINER_TRANSFER_ARRIVAL_ID) {
-      completingContainerTransferArrival = true;
-      agent.stopAction(true);
-      completingContainerTransferArrival = false;
-      return true;
-    }
-    if (a.action.id === REQUIRED_ASSET_VISIT_ID) {
-      const pending = pendingRequiredVisit;
-      pendingRequiredVisit = null;
-      requiredVisitTransitioning = true;
-      agent.stopAction(false);
-      pending?.onArrive();
-      requiredVisitTransitioning = false;
-      return true;
-    }
     // A required asset may have been sold or moved while the sim was walking.
     if (a.action.requiredAsset && !requiredAssetMatch(a.action, a.target)) {
       notifyMissingRequiredAsset(a.action, a.target);
@@ -562,80 +422,93 @@ export function createItemFlow(rt: Runtime, deps: ItemFlowDeps) {
       if (!ordered) carriedProps.stop(a, false);
       return true;
     }
+    // At the sink with the dishes: one hand holds the plate where the other one can scrub it.
+    const washing = transfer?.processActionId === a.action.id ? accidents.groupFor(transfer.key) : null;
+    if (washing) {
+      const contact = contactOf(sim, a, rt.assetOf(a.target));
+      carry.hold(washing, {
+        ...DEFAULT_CARRY_TUNING, ...rt.data.tuning.carry, width: Math.min(...(rt.assetOf(washing)?.footprint ?? [0.2, 0.2])),
+        height: contact.height ?? DEFAULT_CARRY_TUNING.height, forward: contact.forward ?? DEFAULT_CARRY_TUNING.forward, hands: 'left',
+      });
+    }
     return false;
   };
+  /** Where the hands go for this action (gestures.ts): the plate, the thing itself, the sink. */
+  const contactFor = (a: ActiveAction): Contact => {
+    const key = a.action.consumesFood && !a.action.carriedAsset ? food.active?.key : undefined;
+    return contactOf(sim, a, rt.assetOf(a.target), key ? accidents.groupFor(key) : null);
+  };
 
-  /** Puts the meal on its reserved surface (or floor) and starts eating. False = nothing to eat. */
+  /** Puts the meal on its table, or in the lap, and starts eating. False = nothing to eat. */
   const beginEating = (a: ActiveAction): boolean => {
     const key = a.target.userData?.accidentKey as string | undefined;
     const item = key && food.active?.key === key ? food.active : key ? food.activateDropped(key) : null;
-    if (!key || !item) return false;
-    if (a.target.userData?.autoSpawnedFollowUp) {
-      const ref = foodSurface.get(key);
-      const host = ref ? surfaceHosts().find((entry) => entry.key === ref.hostKey) : undefined;
-      const socket = host && ref ? host.sockets[ref.index] : undefined;
-      if (host && socket) {
-        const resolved = surfaceSocketWorld(host, socket);
-        const group = accidents.groupFor(key);
-        if (group && group.parent !== rt.world) rt.world.attach(group);
-        accidents.setTransientElevatedPlacement(key, resolved.pos, resolved.rotDeg, true);
-      }
-    } else {
-      releaseFoodSurface(key);
-      accidents.setTransientPlacement(key, [sim.position.x, sim.position.z], false);
-    }
+    const group = key ? accidents.groupFor(key) : null;
+    if (!key || !item || !group) return false;
     food.beginEating(key);
+    if (a.action.carriedAsset) return true; // drinks stay in the hand
+    carry.release(group);
+    const table = onSurface.get(key)?.spot;
+    if (table && a.seat) {
+      if (group.parent !== rt.world) rt.world.attach(group);
+      accidents.setTransientElevatedPlacement(key, table.pos, table.rotDeg, true);
+    } else {
+      const lap = rt.data.tuning.carry?.lap ?? DEFAULT_CARRY_TUNING.lap;
+      sim.add(group);
+      group.position.set(0, a.groundSit ? 0 : lap[0], a.groundSit ? lap[1] + 0.15 : lap[1]);
+      group.rotation.set(0, 0, 0);
+      group.scale.setScalar(1);
+      group.visible = true;
+    }
     return true;
   };
 
-  /** Stops that belong to this module's internal walk legs. True = fully handled. */
+  /** Stops of this module's own legs, and of the last step of a transfer. True = fully handled. */
   const handleInternalStop = (a: ActiveAction, completed: boolean): boolean => {
-    if (a.action.id === CONTAINER_TRANSFER_ARRIVAL_ID) {
-      if (completed && completingContainerTransferArrival) finishContainerTransfer();
-      else cancelContainerTransfer();
+    if (a.action.id === LEG_ID) {
+      const leg = pendingLeg;
+      pendingLeg = null;
+      if (completed) leg?.then(); else cancelCarry();
       return true;
     }
-    if (a.action.id === REQUIRED_ASSET_VISIT_ID) {
-      if (!requiredVisitTransitioning) {
-        pendingRequiredVisit = null;
-        if (food.active?.phase === 'carried') dropActiveFood();
-      }
-      return true;
+    if (transfer && transfer.processActionId === a.action.id) {
+      if (completed) { useUp(transfer.key); transfer = null; } else cancelContainerTransfer();
     }
     return false;
   };
 
   const releaseCarriedProps = (a: ActiveAction, completed: boolean) => {
-    // An "empty the can" prop visualizes the source's load; cancelling must not turn it into a new
-    // world transient. A completed source phase keeps it for the destination leg.
-    if (a.action.containerTransfer?.mode === 'empty') {
-      if (!completed) carriedProps.stop(a, true);
-    } else {
-      carriedProps.stop(a, completed);
-    }
+    // The bag of an "empty the can" action shows the can's load: gone on a cancel, kept for the walk
+    // to the door on completion.
+    if (a.action.containerTransfer?.mode === 'empty') { if (!completed) carriedProps.stop(a, true); } else carriedProps.stop(a, completed);
   };
 
+  let lastTable: SurfacePlace | null = null;
   /** Spawns whatever the completed action leaves behind and launches its follow-up. */
   const spawnCompletionProduct = (a: ActiveAction) => {
     const rule = a.action.spawnsAsset ?? legacySpawnRule(a.action, 'completion');
-    if (rule) runSpawnedProduct(a.action, rule, a.target);
+    if (rule) runProduct(a.action, rule, a.target, lastTable);
+    lastTable = null;
   };
   const spawnArrivalProduct = (a: ActiveAction) => {
     const rule = a.action.spawnsAsset ? null : legacySpawnRule(a.action, 'arrival');
-    if (rule) runSpawnedProduct(a.action, rule, a.target);
+    if (rule) runProduct(a.action, rule, a.target);
   };
 
+  const handleProducedWaste = (assetId: string) => {
+    const count = wasteItemCount(rt.data.tuning.waste, rt.evalContext(), rt.data.stats);
+    const cleanliness = stats.personality.get(garbage.cleanlinessVarId());
+    for (let i = 0; i < count; i++) garbage.handleWaste(assetId, simPos(), cleanliness, accidents);
+  };
   /** A finished meal feeds the sim; an interrupted one is put down with what is left of it. */
   const finishEating = (a: ActiveAction, completed: boolean, progress: number) => {
-    if (!completed) {
-      if (!foodTransitioning) dropActiveFood(progress);
-      return;
-    }
+    if (!completed) { dropActiveFood(progress); return; }
     const active = food.active;
     if (active) {
       const eaten = food.completeEating(active.key, stats.needs.get('hunger') ?? 0);
       if (eaten) stats.refillNeed('hunger', eaten.hunger);
-      releaseFoodSurface(active.key);
+      lastTable = onSurface.get(active.key) ?? null;
+      releaseSurface(active.key);
       accidents.despawnTransient(active.key);
     }
     if (a.action.producesWaste) handleProducedWaste(a.action.producesWaste);
@@ -643,45 +516,46 @@ export function createItemFlow(rt: Runtime, deps: ItemFlowDeps) {
 
   /** "Throw away": reserves can capacity first, so a can that filled up meanwhile leaves the food. */
   const finishDiscarding = (a: ActiveAction) => {
-    if (!garbage.depositAtNearestCan([sim.position.x, sim.position.z])) {
-      postNotification('garbageUnavailable', 'No empty garbage can available');
+    if (!garbage.depositAtNearestCan(simPos())) {
+      notify('garbageUnavailable', 'No empty garbage can available');
       return;
     }
     const key = a.target.userData?.accidentKey as string | undefined;
-    if (key && food.discard(key)) { releaseFoodSurface(key); accidents.despawnTransient(key); }
+    if (key && food.discard(key)) { releaseSurface(key); accidents.despawnTransient(key); }
     else accidents.maybeCleanup(a.target, a.action.id);
   };
 
   /** Ages dropped food; perished items are swapped for their rotten asset on the same surface. */
   const tickPerishing = () => {
     for (const perished of food.tickDetailed(rt.hourNow())) {
-      const socketRef = foodSurface.get(perished.key);
+      const ref = onSurface.get(perished.key) ?? null;
+      if (transfer?.key === perished.key) { transfer = null; carriedProps.releaseBinding(perished.key); }
       accidents.despawnTransient(perished.key);
-      releaseFoodSurface(perished.key);
+      releaseSurface(perished.key);
       if (!perished.rottenAssetId) continue;
       const rotten = accidents.spawnTransient(perished.rottenAssetId, perished.pos, 0, rt.simClockSeconds);
-      if (!rotten || !socketRef) continue;
-      const host = surfaceHosts().find((entry) => entry.key === socketRef.hostKey);
-      const socket = host?.sockets[socketRef.index];
-      if (!host || !socket) continue;
-      const resolved = nearestFreeSurfaceSocket([host], perished.pos, Infinity, () => false);
-      if (!resolved || !surfaceOccupancy.claim(socketRef.hostKey, socketRef.index, surfaceOccupantId('transient', rotten.key))) continue;
-      accidents.setTransientElevatedPlacement(rotten.key, resolved.pos, resolved.rotDeg, true);
+      if (rotten && ref) settle(rotten.key, ref);
     }
   };
 
   /** Drops everything map-bound without side effects (map switch / load). */
   const reset = () => {
     cancelContainerTransfer();
-    foodTransitioning = false;
-    pendingRequiredVisit = null;
+    pendingLeg = null;
   };
   const discardAllFood = () => { for (const item of [...food.all]) food.discard(item.key); };
 
   return {
     food, carriedProps, cancelCarry, cancelContainerTransfer, requirementAvailable, containerTransferAvailable,
-    order: orderWithRequirements, handleArrival, handleInternalStop, beginEating, beginContainerTransfer,
+    order, handleArrival, handleInternalStop, beginEating,
+    beginContainerTransfer: (a: ActiveAction) => { if (a.action.containerTransfer) beginTransfer(a.action, a.target, a); return !!a.action.containerTransfer; },
     releaseCarriedProps, spawnCompletionProduct, spawnArrivalProduct, finishEating, finishDiscarding,
     handleProducedWaste, findExteriorDoorObject, tickPerishing, reset, discardAllFood,
+    contactFor,
+    /** The real action behind an internal stop, so the right doors and lids move. */
+    legActionId: (a: ActiveAction) => (a.action.id === LEG_ID ? pendingLeg?.actionId ?? null : null),
+    /** After the animation mixer: arms onto the carried item, then authored prop rotation locks. */
+    updateHands: (sdt: number) => { carry.update(sdt); carriedProps.updateRotationLocks(); },
+    rigChanged: () => carry.refresh(),
   };
 }

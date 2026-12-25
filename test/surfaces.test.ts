@@ -1,4 +1,4 @@
-import { nearestFreeSurfaceSocket, retainedSurfaceSocket, surfaceOccupantId, surfaceSocketWorld } from '../game/surfaces';
+import { nearestFreeSurfaceSocket, placeSettingFor, retainedSurfaceSocket, surfaceOccupantId, surfaceSocketWorld } from '../game/surfaces';
 
 let failures = 0;
 function eq(name: string, actual: unknown, expected: unknown) {
@@ -36,6 +36,19 @@ eq('cannot retain a socket now owned by somebody else', retainedSurfaceSocket(
 eq('missing host invalidates a stale retained reference', retainedSurfaceSocket(
   hosts, { hostKey: 'gone', index: 0 }, plateId, () => plateId,
 ), null);
+
+console.log('surfaces.test - a plate goes straight ahead of whoever sits there');
+{
+  const table = { pos: [4, 4] as [number, number], rotDeg: 0, footprint: [1.5, 0.75] as [number, number] };
+  const at = (pos: [number, number], facingDeg: number, reach = 0.9) => placeSettingFor({ pos, facingDeg }, table, reach);
+  const plate = at([4.3, 4.725], 180);
+  eq('ahead of the seat, not in the middle of the table', !!plate && Math.abs(plate[0] - 4.3) < 0.001 && plate[1] > 4.17 && plate[1] < 4.22, true);
+  eq('nothing for somebody facing away', at([4.3, 4.725], 0), null);
+  eq('nothing when the table is too far', at([4.3, 6.5], 180), null);
+  eq('the short side works too', at([5.1, 4], 270)?.map((v) => Math.round(v * 100) / 100), [4.57, 4]);
+  const turned = placeSettingFor({ pos: [4, 5.1], facingDeg: 180 }, { ...table, rotDeg: 90 }, 0.9);
+  eq('and a turned table', turned?.map((v) => Math.round(v * 100) / 100), [4, 4.57]);
+}
 
 if (failures) process.exit(1);
 console.log('\nall surface tests passed');

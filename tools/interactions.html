@@ -82,6 +82,7 @@
 </div>
 
 <script src="/tools/condition-builder.js"></script>
+<script src="/tools/fields.js"></script>
 <script>
 // ------------------------------------------------------------------ state
 // The Interaction Editor makes data/interactions.json (ENUM_Interations port) fully
@@ -473,19 +474,25 @@ function renderEditor() {
       'spawnsAsset.applyCookingSkill',
     )));
   }
+  if (a.spawnsAsset?.actionId && window.FieldKit) spawnCard.appendChild(window.FieldKit.form(a.spawnsAsset, [{
+    key: 'autoIf', type: 'cond', label: 'only continue on their own if', builder: () => conditionBuilder,
+    hint: 'Otherwise the item stays where a person would leave it. Example: personality.cleanliness ≥ 3 for washing up.',
+  }], { path: 'spawnsAsset', onChange: () => markDirty('interactions.json'), onStructural: renderAll }));
   root.appendChild(spawnCard);
 
   const transferCard = document.createElement('div');
   transferCard.className = 'card'; transferCard.dataset.card = 'container-transfer';
-  transferCard.innerHTML = '<h2>Container transfer</h2><div class="hint-line">Optional. Deposit moves the targeted transient into a compatible container. Empty carries a targeted container\'s contents to another authored asset.</div>';
+  transferCard.innerHTML = '<h2>Container transfer</h2><div class="hint-line">Optional. Deposit moves the targeted transient into a compatible container. Take there carries it to an asset and runs one more action at it (dirty dishes → sink → wash). Empty carries a targeted container\'s contents to another authored asset.</div>';
   const transferMode = document.createElement('select'); transferMode.dataset.path = 'containerTransfer.mode';
-  transferMode.innerHTML = '<option value="">(none)</option><option value="deposit">Put targeted transient in a container</option><option value="empty">Empty targeted container at a destination</option>';
+  transferMode.innerHTML = '<option value="">(none)</option><option value="deposit">Put targeted transient in a container</option><option value="process">Take targeted transient somewhere and do something there</option><option value="empty">Empty targeted container at a destination</option>';
   transferMode.value = a.containerTransfer?.mode ?? '';
   transferMode.addEventListener('change', () => {
     if (!transferMode.value) delete a.containerTransfer;
     else if (transferMode.value === 'deposit') {
       const first = state.assets.assets.find((asset) => asset.category !== 'transient' && (asset.container?.capacity ?? asset.garbage?.capacity) > 0);
       a.containerTransfer = { mode: 'deposit', containerAssetId: first?.id ?? '' };
+    } else if (transferMode.value === 'process') {
+      a.containerTransfer = { mode: 'process', destinationAssetIds: [], actionId: '' };
     } else {
       const first = state.assets.assets.find((asset) => asset.category !== 'transient');
       a.containerTransfer = { mode: 'empty', destinationAssetId: first?.id ?? '' };
@@ -503,7 +510,16 @@ function renderEditor() {
     sel.value = current ?? '';
     sel.addEventListener('change', () => { if (a.containerTransfer?.mode === 'deposit') a.containerTransfer.containerAssetId = sel.value; markDirty('interactions.json'); });
     transferCard.appendChild(frow('compatible container', sel));
+    if (window.FieldKit) transferCard.appendChild(window.FieldKit.form(a.containerTransfer, [{
+      key: 'alternativeAssetIds', type: 'ids', label: 'also accepted', options: () => choices.map((asset) => [asset.id, asset.name]),
+    }], { path: 'containerTransfer', onChange: () => markDirty('interactions.json'), onStructural: renderAll }));
     transferCard.insertAdjacentHTML('beforeend', '<div class="hint-line">Flow: perform this action on the transient → carry that exact item to a non-full matching container → add its authored space and remove it from the world.</div>');
+  } else if (a.containerTransfer?.mode === 'process') {
+    if (window.FieldKit) transferCard.appendChild(window.FieldKit.form(a.containerTransfer, [
+      { key: 'destinationAssetIds', type: 'ids', keep: true, label: 'carry it to (nearest wins)', options: () => state.assets.assets.filter((asset) => asset.category !== 'transient').map((asset) => [asset.id, asset.name]) },
+      { key: 'actionId', type: 'select', keep: true, blank: '(pick the last step)', label: 'then do there', options: () => state.interactions.actions.filter((action) => action !== a).map((action) => [action.id, action.name]) },
+    ], { path: 'containerTransfer', onChange: () => markDirty('interactions.json'), onStructural: renderAll }));
+    transferCard.insertAdjacentHTML('beforeend', '<div class="hint-line">Flow: pick that exact item up → carry it there → run the chosen action → the item is gone. The last step needs no asset of its own to offer it.</div>');
   } else if (a.containerTransfer?.mode === 'empty') {
     const current = a.containerTransfer.destinationAssetId;
     const choices = state.assets.assets.filter((asset) => asset.category !== 'transient');

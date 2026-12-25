@@ -21,6 +21,11 @@ export interface CarriedPropControllerOptions {
   assetById: (id: string) => AssetDef | undefined;
   transients: TransientPropHost;
   nowSeconds: () => number;
+  /** Walking with a thing: it rides in front of the chest (carrypose.ts), not in a swinging hand. */
+  holdInFront?: (group: THREE.Object3D, def: AssetDef | undefined) => void;
+  letGo?: (group: THREE.Object3D) => void;
+  /** An interrupted prop goes to the nearest surface or the floor. */
+  putDown?: (key: string) => void;
 }
 
 interface CarriedPropState {
@@ -52,8 +57,13 @@ export class CarriedPropController {
 
   /** Adopt a completion product before its automatic action walks to a destination. */
   bindExisting(key: string, group: THREE.Object3D, actionDef: ActionDef, active: ActiveAction | null = null): boolean {
-    const cfg = actionDef.carriedAsset;
-    if (!cfg || this.state) return false;
+    if (!actionDef.carriedAsset || this.state) return false;
+    return this.toHand(key, group, actionDef, active);
+  }
+
+  private toHand(key: string, group: THREE.Object3D, actionDef: ActionDef, active: ActiveAction | null): boolean {
+    const cfg = actionDef.carriedAsset!;
+    this.options.letGo?.(group);
     const bone = findCharacterBone(this.options.sim, cfg.bone);
     const def = this.options.assetById(cfg.assetId);
     const offset = cfg.offset ?? [0, 0, 0];
@@ -75,14 +85,21 @@ export class CarriedPropController {
     return true;
   }
 
+  /** Pick up an existing world item to walk somewhere with it. */
+  pickUp(key: string, group: THREE.Object3D, actionDef: ActionDef): boolean {
+    if (this.state || !this.options.holdInFront) return false;
+    this.state = { key, actionDef, active: null, group, stableWorldEuler: new THREE.Euler() };
+    this.options.holdInFront(group, this.options.assetById(group.userData?.assetId as string));
+    return true;
+  }
+
   /** Start-time entry point. Reuses a pre-bound product or matching transient target; otherwise
    * creates the action's disposable visual prop. */
   start(active: ActiveAction): void {
     const cfg = active.action.carriedAsset;
     if (!cfg) return;
     if (this.state?.actionDef.id === active.action.id) {
-      this.state.actionDef = active.action;
-      this.state.active = active;
+      this.toHand(this.state.key, this.state.group, active.action, active); // carried here in front, used in the hand
       return;
     }
     if (this.state) return;
@@ -108,6 +125,7 @@ export class CarriedPropController {
   /** Clear ownership before a caller deliberately places a failed-to-route product in-world. */
   releaseBinding(key: string): boolean {
     if (this.state?.key !== key) return false;
+    this.options.letGo?.(this.state.group);
     this.state = null;
     return true;
   }
@@ -117,11 +135,13 @@ export class CarriedPropController {
     if (!state) return;
     if (state.active ? state.active !== active : state.actionDef.id !== active.action.id) return;
     if (this.transitioning) return;
+    this.options.letGo?.(state.group);
     this.state = null;
     if (completed || state.actionDef.carriedAsset?.dropOnInterrupt === false) {
       this.options.transients.despawnTransient(state.key);
       return;
     }
+    if (this.options.putDown) { this.options.putDown(state.key); return; }
     const group = this.options.transients.groupFor(state.key);
     if (group) this.options.getWorld().attach(group);
     this.options.transients.setTransientPlacement(

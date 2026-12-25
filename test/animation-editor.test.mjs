@@ -13,6 +13,7 @@ const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'http://localhost:
 const { window } = dom;
 const { document } = window;
 await new Promise((r) => window.addEventListener('load', r));
+window.eval(readFileSync(join(here, '../tools/fields.js'), 'utf8'));
 const AnimTool = window.AnimTool;
 
 let failures = 0;
@@ -182,6 +183,25 @@ console.log('animation-editor.test — save PUTs the whole tuning file');
   check('payload carries the sparse marker edit (only the touched key)', body.character.marker.scale === 0.6 && Object.keys(body.character.marker).join(',') === 'scale');
   check('dirty cleared after save', AnimTool.dirty === false);
   check('status reads saved', document.querySelector('#status').textContent === 'saved');
+}
+
+console.log('animation-editor.test — hands and posture');
+{
+  AnimTool.init({ tuning: { ...JSON.parse(JSON.stringify(tuning)), character: { meshPath: '/m.glb', clipMap: { cook: 'Idle' }, gestures: { cook: { seconds: 1.2, right: [[0, 0.1, 0.2, 0], [0.5, 'mouth']] } } } }, interactions });
+  const field = (path) => document.querySelector(`#gesture-form [data-path="${path}"]`);
+  check('opens on the first state with hands', document.getElementById('gesture-state').value === 'cook');
+  check('keys are shown one per line', field('cook.right').value === '0 0.1 0.2 0\n0.5 mouth', field('cook.right').value);
+  field('cook.right').value = '0 0.1 0.25 0\nnonsense\n0.6 ear';
+  field('cook.right').dispatchEvent(new window.Event('input'));
+  check('edits become numbers and unreadable lines are ignored',
+    JSON.stringify(AnimTool.character().gestures.cook.right) === '[[0,0.1,0.25,0],[0.6,"ear"]]', JSON.stringify(AnimTool.character().gestures.cook.right));
+  check('editing marks the tool dirty', AnimTool.dirty === true);
+  const pick = document.getElementById('gesture-state');
+  pick.value = 'read'; pick.dispatchEvent(new window.Event('change'));
+  document.querySelector('#gesture-form [data-action="add:read"]').click();
+  check('a state can get hands', AnimTool.character().gestures.read?.seconds === 1.5);
+  document.querySelector('#gesture-form [data-action="remove:read"]').click();
+  check('and lose them again', !('read' in AnimTool.character().gestures) && 'cook' in AnimTool.character().gestures);
 }
 
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }

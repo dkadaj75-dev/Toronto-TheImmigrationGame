@@ -452,16 +452,10 @@ export class GarbageController {
     return nearest ? nearest.pos : null;
   }
 
-  /** Authored deposit routing: filters by exact container asset type and whole-item space. */
-  nearestContainerWithSpacePos(
-    simPos: [number, number],
-    containerAssetId: string,
-    requiredSpace: number,
-  ): [number, number] | null {
-    const nearest = findNearestContainerWithSpace(
-      simPos, this.containers(), (key) => this.registry.fillOf(key), requiredSpace, containerAssetId,
-    );
-    return nearest?.pos ?? null;
+  /** Can this exact container take the whole item? */
+  hasRoom(container: THREE.Object3D, space: number): boolean {
+    const found = this.containers().find((entry) => entry.key === container.uuid);
+    return !!found && found.capacity - this.registry.fillOf(found.key) >= space;
   }
 
   /** ITEM 3 (put-trash-out routing, 2026-07-17): world position of the FULLEST can (tie-break
@@ -522,17 +516,12 @@ export class GarbageController {
     return canKey !== null;
   }
 
-  /** Completion-time recheck and variable-space deposit for an authored transfer. */
-  depositAtNearestContainer(
-    simPos: [number, number],
-    containerAssetId: string,
-    requiredSpace: number,
-  ): string | null {
-    const key = depositAtNearestContainer(
-      this.registry, simPos, this.containers(), requiredSpace, containerAssetId,
-    );
-    if (key) this.syncFillBars();
-    return key;
+  /** Deposits into the container the sim walked to; false if it filled up meanwhile. */
+  depositInto(container: THREE.Object3D, space: number): boolean {
+    const found = this.containers().find((entry) => entry.key === container.uuid);
+    if (!found || !this.registry.deposit(found.key, found.capacity, space)) return false;
+    this.syncFillBars();
+    return true;
   }
 
   /** Clears exactly one container; unrelated container loads are preserved. */

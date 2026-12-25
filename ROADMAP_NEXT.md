@@ -849,3 +849,26 @@ events, a complete visa path with two wins and five losses, and one consistent 3
 open.
 
 **DONE (2026-12-22):** shipped as PROJECT_CONTEXT §7.79–§7.82.
+
+---
+
+## Second pass: easier start, better things, people everywhere (requested 2026-12-23)
+
+> "Couple of things: do not use [two banned names], anywhere, never. Then regarding the game itself:
+> The beginning is overwhelming with all these different quests and messages at the beginning. Change
+> that so it is more user friendly / beginner friendly. Regarding assets: lots of new assets look
+> straight outta old Opus versions, too simple, too "low poly AI slop". Their hitbox for interaction
+> look unequal as well, in the sense that it is hard for some to click on them. I like the boxes on
+> the ground / flag etc. but EVERY asset, other than the building layout itself, should be interactive
+> or add / remove something. e.g. the flag increases the comfort but we can sell / buy it. The boxes
+> decrease the comfort, we cannot buy or sell but we should get rid of them etc. Human assets: not
+> enough in public spaces etc. Too many interactions at once, like in the Sims each interaction should
+> be available depending on our affinity with the person. Also don't be afraid to call [the coffee
+> shop] "Tim Hortons", that's a personal project, for me and my gf only. Also a lot of interaction with
+> objects are weird: like the Sim is not facing the right direction, the Sim is putting down their
+> dishes before putting them in the trash or whatever (they should have dishes to do as well, like in
+> the Sims)."
+
+Design reading: teach one thing at a time; furniture that looks bought, not modelled in an hour; one
+rule for clicking everything; no dead props; lots of strangers who warm up slowly; and hands that go
+where the thing is.

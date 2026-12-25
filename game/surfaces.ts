@@ -80,6 +80,24 @@ export function retainedSurfaceSocket(
   return { hostKey: ref.hostKey, index: ref.index, pos: resolved.pos, rotDeg: resolved.rotDeg, distance: 0 };
 }
 
+/** Where a plate goes for somebody on this seat: on the tabletop straight ahead of them, near its
+ *  edge. Null when no table is within reach in the direction they face. */
+export function placeSettingFor(
+  seat: { pos: readonly [number, number]; facingDeg: number },
+  table: { pos: readonly [number, number]; rotDeg: number; footprint: readonly [number, number] },
+  reach: number,
+  inset = 0.17,
+): [number, number] | null {
+  const facing = seat.facingDeg * Math.PI / 180, turn = -table.rotDeg * Math.PI / 180;
+  const half = table.footprint.map((size) => Math.max(0.02, size / 2 - inset));
+  for (let d = 0.15; d <= reach + inset; d += 0.02) {
+    const x = seat.pos[0] + Math.sin(facing) * d, z = seat.pos[1] + Math.cos(facing) * d;
+    const dx = x - table.pos[0], dz = z - table.pos[1];
+    if (Math.abs(dx * Math.cos(turn) + dz * Math.sin(turn)) <= half[0] && Math.abs(-dx * Math.sin(turn) + dz * Math.cos(turn)) <= half[1]) return [x, z];
+  }
+  return null;
+}
+
 /** Stable token used as the occupant id for a purchased or transient object. */
 export function surfaceOccupantId(kind: 'buy' | 'transient', key: string): string {
   return `${kind}:${key}`;

@@ -8,6 +8,10 @@
 
 import * as THREE from 'three';
 import type { CharacterTuning } from './data';
+import { GesturePlayer, type Contact } from './gestures';
+import { normalizeCarryBoneName } from './carry';
+
+const OVERLAY_BONES = new Set(['spine', 'spine1', 'spine2', 'head', 'rightarm', 'rightforearm', 'leftarm', 'leftforearm']);
 
 export class AnimController {
   private mixer: THREE.AnimationMixer;
@@ -17,6 +21,11 @@ export class AnimController {
   /** the logical state last requested (even if its clip fell back to idle) */
   state: string | null = null;
   private warned = new Set<string>();
+  private gestures: GesturePlayer;
+  /** Bones that gestures and carrying bend after the clip. The mixer skips tracks that did not change,
+   *  so their clean pose is put back before every update. */
+  private overlay: { bone: THREE.Object3D; clean: THREE.Quaternion }[] = [];
+  private posed = false;
 
   constructor(
     root: THREE.Object3D,
@@ -24,6 +33,10 @@ export class AnimController {
     private tuning: CharacterTuning,
   ) {
     this.mixer = new THREE.AnimationMixer(root);
+    this.gestures = new GesturePlayer(root);
+    root.traverse((bone) => {
+      if (OVERLAY_BONES.has(normalizeCarryBoneName(bone.name))) this.overlay.push({ bone, clean: bone.quaternion.clone() });
+    });
     this.walkClip = this.resolveClip('walk');
   }
 
@@ -50,8 +63,10 @@ export class AnimController {
     );
   }
 
-  /** Cross-fade to the clip for a logical state. Unmapped states fall back to idle. */
-  play(state: string) {
+  /** Cross-fade to the clip for a logical state. Unmapped states fall back to idle. `contact` tells
+   *  the state's hand gesture where the used thing is. */
+  play(state: string, contact?: Contact) {
+    this.gestures.play(this.tuning.gestures?.[state], contact);
     if (state === this.state) return;
     this.state = state;
 
@@ -86,7 +101,12 @@ export class AnimController {
 
   /** Advance the mixer. Pass simulation dt (speed-scaled) so pause freezes animation. */
   update(dt: number) {
+    if (dt <= 0 && this.posed) return; // paused: keep the pose, hands included
+    this.posed = true;
+    for (const { bone, clean } of this.overlay) bone.quaternion.copy(clean);
     this.mixer.update(dt);
+    for (const { bone, clean } of this.overlay) clean.copy(bone.quaternion);
+    this.gestures.update(dt);
   }
 
   /** Effective blend weight of the clip mapped to a state (test/diagnostic helper). */

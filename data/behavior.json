@@ -18,8 +18,8 @@
   "rules": [
     {
       "id": "low_cleanliness_avoids_cleanup",
-      "name": "Low cleanliness avoids cleaning up",
-      "action": "clean_up",
+      "name": "Low cleanliness avoids the dishes",
+      "action": "wash_dishes",
       "conditions": {
         "all": [
           {
@@ -49,13 +49,13 @@
     },
     {
       "id": "high_cleanliness_likes_cleanup",
-      "name": "High cleanliness likes cleaning up",
-      "action": "clean_up",
+      "name": "Clean sims like an empty sink",
+      "action": "wash_dishes",
       "conditions": {
         "all": [
           {
-            "var": "needs.comfort",
-            "lte": 5
+            "var": "personality.cleanliness",
+            "gte": 6
           }
         ]
       },

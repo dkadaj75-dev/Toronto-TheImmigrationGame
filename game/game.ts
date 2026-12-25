@@ -1083,7 +1083,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     accidents.tick(simClockSeconds);
     world.traverse((object) => { object.userData.spriteUpdate?.(sdt); });
     anim?.update(sdt);
-    items.carriedProps.updateRotationLocks(); // after the animated bone pose
+    items.updateHands(sdt); // after the animated bone pose
     if (marker && data.tuning.character) marker.update(sdt, data.tuning.character);
     if (!away.isAway()) autonomy.update(sdt);
     simulate(sdt);

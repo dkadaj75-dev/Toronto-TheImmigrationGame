@@ -1,6 +1,7 @@
 // actionchain.ts — pure authored prerequisite and completion-product resolution.
 
 import type { ActionDef, AssetDef } from './data';
+import type { Condition } from './data';
 
 export interface RequiredAssetRule {
   assetId: string;
@@ -14,8 +15,16 @@ export interface RequiredAssetRule {
 export interface SpawnedAssetRule {
   assetId: string;
   actionId?: string;
+  /** Only continue on their own while this holds (a tidy sim washes up, a slob leaves the plate). */
+  autoIf?: Condition;
   /** Preserve the existing cooked-meal quality curve without inferring semantics from action ids. */
   applyCookingSkill?: boolean;
+}
+
+/** Every asset type a transfer can end at. */
+export function transferAssetIds(rule: NonNullable<ActionDef['containerTransfer']>): string[] {
+  if (rule.mode === 'process') return rule.destinationAssetIds;
+  return rule.mode === 'empty' ? [rule.destinationAssetId] : [rule.containerAssetId, ...(rule.alternativeAssetIds ?? [])];
 }
 
 export interface SpawnedProductFollowUp {
@@ -144,9 +153,14 @@ export function actionConnectionIssues(
       add('warning', 'cooking_scale_on_non_food', 'Cooking-skill quality scaling has no effect on a non-food completion product.');
     }
   }
-  if (action.containerTransfer?.mode === 'deposit') {
-    const container = assetById.get(action.containerTransfer.containerAssetId);
-    if (!container) add('error', 'missing_deposit_container', `Deposit container "${action.containerTransfer.containerAssetId}" does not exist.`);
+  if (action.containerTransfer?.mode === 'process') {
+    const { destinationAssetIds, actionId } = action.containerTransfer;
+    if (!actionById.has(actionId)) add('error', 'missing_process_action', `Final step "${actionId}" does not exist.`);
+    if (!destinationAssetIds.length) add('error', 'missing_process_destination', 'Pick at least one asset to take the item to.');
+    for (const id of destinationAssetIds) if (!assetById.has(id)) add('error', 'missing_process_destination', `Destination "${id}" does not exist.`);
+  } else if (action.containerTransfer?.mode === 'deposit') for (const id of transferAssetIds(action.containerTransfer)) {
+    const container = assetById.get(id);
+    if (!container) add('error', 'missing_deposit_container', `Deposit container "${id}" does not exist.`);
     else if (container.category === 'transient') add('error', 'deposit_container_is_transient', `Deposit container "${container.name}" cannot be transient.`);
     else if (!(Number.isFinite(container.container?.capacity) && (container.container?.capacity ?? 0) > 0)
       && !(Number.isFinite(container.garbage?.capacity) && (container.garbage?.capacity ?? 0) > 0)) {
@@ -226,8 +240,12 @@ export function describeActionFlow(
         : `Automatically ${followUp.name}`);
     } else if (!action.spawnsAsset.actionId) steps.push(`Leave ${productName} in the world`);
   }
-  if (action.containerTransfer?.mode === 'deposit') {
-    const containerName = assetName(action.containerTransfer.containerAssetId);
+  if (action.containerTransfer?.mode === 'process') {
+    const { destinationAssetIds, actionId } = action.containerTransfer;
+    steps.push(`Carry it to ${destinationAssetIds.map(assetName).join(' or ')}`);
+    steps.push(actions.find((entry) => entry.id === actionId)?.name ?? actionId);
+  } else if (action.containerTransfer?.mode === 'deposit') {
+    const containerName = transferAssetIds(action.containerTransfer).map(assetName).join(' or ');
     steps.push(`Carry the targeted transient to ${containerName}`);
     steps.push(`Deposit it into ${containerName}`);
   } else if (action.containerTransfer?.mode === 'empty') {

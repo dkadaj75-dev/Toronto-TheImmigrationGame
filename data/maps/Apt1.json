@@ -319,6 +319,14 @@
         4.065
       ],
       "rotDeg": 90
+    },
+    {
+      "asset": "garbage_can",
+      "pos": [
+        1.375,
+        7.875
+      ],
+      "rotDeg": 90
     }
   ],
   "rental": {

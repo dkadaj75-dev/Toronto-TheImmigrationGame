@@ -6,8 +6,10 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const conditionBuilder = readFileSync(new URL('../tools/condition-builder.js', import.meta.url), 'utf8');
+const fieldKit = readFileSync(new URL('../tools/fields.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../tools/interactions.html', import.meta.url), 'utf8')
-  .replace('<script src="/tools/condition-builder.js"></script>', `<script>${conditionBuilder}</script>`);
+  .replace('<script src="/tools/condition-builder.js"></script>', () => `<script>${conditionBuilder}</script>`)
+  .replace('<script src="/tools/fields.js"></script>', () => `<script>${fieldKit}</script>`);
 
 const interactions = { actions: [
   {
@@ -209,6 +211,24 @@ assert(savedWatchTv.consumesFood === true, 'food-consumption semantic saves spar
 assert(!('powersOnTarget' in savedReadBook), 'untouched action carries no powersOnTarget key');
 assert(savedWatchTv.food && savedWatchTv.food.hungerGain === 30, 'food.hungerGain override written sparsely');
 assert(!('perishHours' in savedWatchTv.food), 'cleared perishHours pruned from the sparse food override');
+
+// --- §7.83: "take it there and do something there" + "only continue on their own if"
+doc.querySelector('[data-action-id="watch_tv"]').click();
+const type = (path, value, event = 'input') => {
+  const input = doc.querySelector(`[data-path="${path}"]`);
+  assert(input, `${path} rendered`);
+  input.value = value; input.dispatchEvent(new window.Event(event, { bubbles: true }));
+};
+doc.querySelector('[data-action="add:spawnsAsset.autoIf"]').click();
+assert(doc.querySelector('[data-cond-root="spawnsAsset.autoIf"]'), 'the automatic follow-up can carry a condition');
+type('containerTransfer.mode', 'process', 'change');
+type('containerTransfer.destinationAssetIds', 'fridge, old_fridge');
+type('containerTransfer.actionId', 'read_book', 'change');
+doc.getElementById('save').click();
+await new Promise((r) => setTimeout(r, 50));
+const taken = puts['interactions.json'].actions.find((a) => a.id === 'watch_tv');
+assert(taken.containerTransfer.mode === 'process' && taken.containerTransfer.actionId === 'read_book'
+  && taken.containerTransfer.destinationAssetIds.join() === 'fridge,old_fridge', 'a process transfer saves its places and its last step');
 
 console.log('ALL INTERACTION-EDITOR TESTS PASSED');
 

@@ -97,7 +97,7 @@ export function createActionFlow(rt: Runtime, deps: ActionFlowDeps) {
   };
 
   const onStart = (a: ActiveAction): void => {
-    deps.parts.use(a.target, a.action.id);
+    deps.parts.use(a.target, items.legActionId(a) ?? a.action.id);
     if (items.handleArrival(a)) return;
     const social = stage.onArrival(a);
     if (social === 'gone') { agent.stopAction(false); return; }
@@ -118,11 +118,11 @@ export function createActionFlow(rt: Runtime, deps: ActionFlowDeps) {
       return;
     }
     // Deposits pick their object up only after the source phase completes.
-    if (a.action.containerTransfer?.mode !== 'deposit') items.carriedProps.start(a);
+    if (!a.action.containerTransfer || a.action.containerTransfer.mode === 'empty') items.carriedProps.start(a);
     hud.showActivity(a.action.name);
-    rt.anim?.play(animationFor(a));
     startTimer(a);
     if (a.action.consumesFood && !items.beginEating(a)) { agent.stopAction(false); return; }
+    rt.anim?.play(animationFor(a), items.contactFor(a));
     const def = rt.assetOf(a.target);
     applyPower(a, def);
     startLoop(a, def);
@@ -202,11 +202,13 @@ export function createActionFlow(rt: Runtime, deps: ActionFlowDeps) {
     }
     if (social) { stage.finish(completed); return; }
     if (phoneContact) { deps.finishPhoneContact(completed); return; }
+    if (a.action.consumesFood) items.finishEating(a, completed, progress); // frees the table for the dirty plate
     if (completed) items.spawnCompletionProduct(a);
     if (a.action.id === 'use_phone') hud.closePhone();
     if (a.action.consumesFood) {
-      items.finishEating(a, completed, progress);
-      if (completed) deps.life.add(LIFE_COUNTERS.action(a.action.id));
+      if (!completed) return;
+      deps.life.add(LIFE_COUNTERS.action(a.action.id));
+      if (a.action.emitsEvent) deps.events.fire(a.action.emitsEvent, { object: a.target, assetDef: rt.assetOf(a.target) });
       return;
     }
     if (!completed) return;

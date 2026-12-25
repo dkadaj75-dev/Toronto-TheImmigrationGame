@@ -220,7 +220,8 @@
             "microwave_dinner"
           ]
         }
-      ]
+      ],
+      "useHeight": 1.1
     },
     {
       "id": "stove",
@@ -284,7 +285,8 @@
             "cook_a_large_meal"
           ]
         }
-      ]
+      ],
+      "useHeight": 0.93
     },
     {
       "id": "counter",
@@ -451,7 +453,8 @@
           "openSeconds": 0.5,
           "holdSeconds": 1.2
         }
-      ]
+      ],
+      "useHeight": 1
     },
     {
       "id": "sink",
@@ -473,7 +476,8 @@
       "useFacingTarget": [
         0,
         0
-      ]
+      ],
+      "useHeight": 0.88
     },
     {
       "id": "tv",
@@ -521,7 +525,8 @@
           0.5,
           0.03
         ]
-      }
+      },
+      "useHeight": 1
     },
     {
       "id": "bookshelf",
@@ -557,7 +562,8 @@
       "icon": "icons/kit/bookshelf.png",
       "needMultipliers": {
         "fun": 0.8
-      }
+      },
+      "useHeight": 1.15
     },
     {
       "id": "phone",
@@ -576,7 +582,8 @@
         "talk_to",
         "play"
       ],
-      "icon": "icons/kit/phone.png"
+      "icon": "icons/kit/phone.png",
+      "useHeight": 0.02
     },
     {
       "id": "lamp",
@@ -611,7 +618,8 @@
       },
       "needMultipliers": {
         "environment": 1.2
-      }
+      },
+      "useHeight": 1.15
     },
     {
       "id": "wall_lamp",
@@ -646,7 +654,8 @@
       },
       "needMultipliers": {
         "environment": 0.5
-      }
+      },
+      "useHeight": 0
     },
     {
       "id": "canvas",
@@ -740,7 +749,8 @@
         ],
         "yOffset": 0,
         "xOffset": 0
-      }
+      },
+      "useHeight": 1.02
     },
     {
       "id": "window_basic",
@@ -869,7 +879,8 @@
           "openSeconds": 0.25,
           "holdSeconds": 1.5
         }
-      ]
+      ],
+      "useHeight": 0.72
     },
     {
       "id": "dirty_dishes",
@@ -884,8 +895,8 @@
         0.25
       ],
       "interactions": [
-        "clean_up",
-        "put_in_the_trash"
+        "wash_dishes",
+        "clean_up"
       ],
       "clearedBy": [
         "clean_up"
@@ -913,7 +924,7 @@
       ],
       "interactions": [
         "consume_food",
-        "put_in_the_trash"
+        "throw_away_food"
       ],
       "buyable": false,
       "food": {
@@ -1009,11 +1020,10 @@
         0.4
       ],
       "interactions": [
-        "clean_up",
         "take_it_out"
       ],
       "clearedBy": [
-        "clean_up"
+        "take_it_out"
       ],
       "containerSpace": 1,
       "buyable": false,
@@ -1090,7 +1100,8 @@
             "microwave_dinner"
           ]
         }
-      ]
+      ],
+      "useHeight": 1.1
     },
     {
       "id": "kitchen_sink",
@@ -1133,7 +1144,8 @@
       "useFacingTarget": [
         0,
         0
-      ]
+      ],
+      "useHeight": 0.92
     },
     {
       "id": "rustic_bed",
@@ -1273,7 +1285,8 @@
             "cook_a_large_meal"
           ]
         }
-      ]
+      ],
+      "useHeight": 0.93
     },
     {
       "id": "oldarmchair",
@@ -1344,7 +1357,8 @@
       "meshFit": {
         "yOffset": 1.05,
         "zOffset": -0.03
-      }
+      },
+      "useHeight": 1.2
     },
     {
       "id": "coffee",
@@ -1415,7 +1429,8 @@
       "power": {
         "ratePerHour": 0.01
       },
-      "icon": "icons/kit/coffee_machine.png"
+      "icon": "icons/kit/coffee_machine.png",
+      "useHeight": 0.2
     },
     {
       "id": "book",
@@ -1527,8 +1542,7 @@
         0.25
       ],
       "interactions": [
-        "clean_up",
-        "put_in_the_trash"
+        "clean_up"
       ],
       "clearedBy": [
         "clean_up"
@@ -1598,7 +1612,8 @@
           ],
           "y": 0.88
         }
-      ]
+      ],
+      "useHeight": 0.55
     },
     {
       "id": "microwave",
@@ -1638,7 +1653,8 @@
       "combustibility": {
         "chancePercent": 25,
         "delaySeconds": 5
-      }
+      },
+      "useHeight": 0.12
     },
     {
       "id": "greca",
@@ -1669,7 +1685,8 @@
           "holdSeconds": 0.8
         }
       ],
-      "placeableOnSurface": true
+      "placeableOnSurface": true,
+      "useHeight": 0.18
     },
     {
       "id": "desk",
@@ -1712,7 +1729,8 @@
       ],
       "power": {
         "ratePerHour": 0.1
-      }
+      },
+      "useHeight": 0.78
     },
     {
       "id": "hammock",
@@ -1779,7 +1797,8 @@
       "interactions": [
         "talk_to_plant"
       ],
-      "icon": "icons/kit/plant.png"
+      "icon": "icons/kit/plant.png",
+      "useHeight": 0.55
     },
     {
       "id": "stereo",
@@ -1836,7 +1855,8 @@
       },
       "power": {
         "ratePerHour": 0.1
-      }
+      },
+      "useHeight": 0.85
     },
     {
       "id": "treadmill",
@@ -1866,7 +1886,8 @@
       },
       "power": {
         "ratePerHour": 0.15
-      }
+      },
+      "useHeight": 1.1
     },
     {
       "id": "shrine",
@@ -1888,10 +1909,11 @@
         "color": "#ffcf87",
         "intensity": 0.9,
         "distance": 2.5,
-        "yOffset": 1.0,
+        "yOffset": 1,
         "defaultOn": true,
         "environmentBonus": 2
-      }
+      },
+      "useHeight": 1
     },
     {
       "id": "flag_colombia",
@@ -1908,7 +1930,7 @@
       "interactions": [],
       "icon": "icons/kit/flag_colombia.png",
       "wallMounted": {
-        "heightY": 2.0
+        "heightY": 2
       },
       "blocksNav": false
     },
@@ -2018,7 +2040,8 @@
         "yOffset": 0.3,
         "defaultOn": true,
         "environmentBonus": 0
-      }
+      },
+      "useHeight": 0.8
     },
     {
       "id": "dresser",
@@ -2069,7 +2092,8 @@
           "openSeconds": 0.8,
           "holdSeconds": 1.6
         }
-      ]
+      ],
+      "useHeight": 0.85
     },
     {
       "id": "nightstand",
@@ -2109,7 +2133,8 @@
         0.73
       ],
       "interactions": [],
-      "icon": "icons/kit/boxes.png"
+      "icon": "icons/kit/boxes.png",
+      "useHeight": 0.5
     },
     {
       "id": "raccoon",
@@ -2134,7 +2159,8 @@
           "angleDeg": 28,
           "openSeconds": 0.5
         }
-      ]
+      ],
+      "useHeight": 0.34
     },
     {
       "id": "cafe_counter",
@@ -2158,7 +2184,8 @@
       "useFacingTarget": [
         0,
         0
-      ]
+      ],
+      "useHeight": 1
     },
     {
       "id": "espresso_machine",
@@ -2180,7 +2207,8 @@
         "electronics",
         "kitchen"
       ],
-      "placeableOnSurface": true
+      "placeableOnSurface": true,
+      "useHeight": 0.2
     },
     {
       "id": "cafe_table",
@@ -2273,7 +2301,8 @@
         "tell_bartender"
       ],
       "icon": "icons/kit/bar_counter.png",
-      "buyable": false
+      "buyable": false,
+      "useHeight": 1.1
     },
     {
       "id": "bar_shelf",
@@ -2360,7 +2389,8 @@
             "request_song"
           ]
         }
-      ]
+      ],
+      "useHeight": 1.05
     },
     {
       "id": "neon_rumba",
@@ -2377,7 +2407,7 @@
       "interactions": [],
       "icon": "icons/kit/neon_rumba.png",
       "wallMounted": {
-        "heightY": 2.0
+        "heightY": 2
       },
       "blocksNav": false,
       "light": {
@@ -2501,7 +2531,8 @@
           "holdSeconds": 1.5
         }
       ],
-      "buyable": false
+      "buyable": false,
+      "useHeight": 1
     },
     {
       "id": "streetlamp",
@@ -2566,7 +2597,8 @@
           "holdSeconds": 1
         }
       ],
-      "buyable": false
+      "buyable": false,
+      "useHeight": 0.5
     },
     {
       "id": "bbq",
@@ -2610,7 +2642,8 @@
             }
           ]
         }
-      ]
+      ],
+      "useHeight": 0.76
     },
     {
       "id": "picnic_table",
@@ -2669,7 +2702,11 @@
         "collect_empties"
       ],
       "icon": "icons/kit/blue_bin.png",
-      "buyable": false
+      "buyable": false,
+      "container": {
+        "capacity": 20
+      },
+      "useHeight": 0.82
     },
     {
       "id": "study_desk",
@@ -2697,7 +2734,8 @@
             0.62
           ]
         }
-      }
+      },
+      "useHeight": 0.78
     },
     {
       "id": "bench_press",
@@ -2760,7 +2798,8 @@
           "openSeconds": 0.25,
           "holdSeconds": 0
         }
-      ]
+      ],
+      "useHeight": 1.2
     },
     {
       "id": "weight_rack",
@@ -2777,7 +2816,8 @@
       "interactions": [
         "lift_dumbbells"
       ],
-      "icon": "icons/kit/weight_rack.png"
+      "icon": "icons/kit/weight_rack.png",
+      "useHeight": 0.75
     },
     {
       "id": "service_desk",
@@ -2798,7 +2838,8 @@
         "citizenship_oath"
       ],
       "icon": "icons/kit/service_desk.png",
-      "buyable": false
+      "buyable": false,
+      "useHeight": 1.06
     },
     {
       "id": "ticket_machine",
@@ -2816,7 +2857,8 @@
         "take_a_number"
       ],
       "icon": "icons/kit/ticket_machine.png",
-      "buyable": false
+      "buyable": false,
+      "useHeight": 1
     },
     {
       "id": "waiting_chairs",
@@ -2883,7 +2925,7 @@
       "interactions": [],
       "icon": "icons/kit/now_serving.png",
       "wallMounted": {
-        "heightY": 2.0
+        "heightY": 2
       },
       "blocksNav": false,
       "light": {
@@ -2925,7 +2967,8 @@
       "interactions": [
         "water_cooler_gossip"
       ],
-      "icon": "icons/kit/water_cooler.png"
+      "icon": "icons/kit/water_cooler.png",
+      "useHeight": 0.78
     },
     {
       "id": "filing_cabinet",
@@ -2950,7 +2993,8 @@
             0.25
           ]
         }
-      ]
+      ],
+      "useHeight": 0.85
     },
     {
       "id": "blackboard",
@@ -2995,7 +3039,8 @@
             0.5
           ]
         }
-      }
+      },
+      "useHeight": 0.76
     },
     {
       "id": "diploma_printer",
@@ -3029,7 +3074,8 @@
           ]
         }
       ],
-      "buyable": false
+      "buyable": false,
+      "useHeight": 0.98
     },
     {
       "id": "potted_palm",
@@ -3092,12 +3138,12 @@
         0.25
       ],
       "interactions": [
-        "consume_food",
+        "eat_donut",
         "throw_away_food"
       ],
       "buyable": false,
       "clearedBy": [
-        "consume_food",
+        "eat_donut",
         "throw_away_food"
       ],
       "carryHandle": [

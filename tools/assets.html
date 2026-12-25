@@ -802,6 +802,9 @@ function renderEditor() {
     targetPair.appendChild(input);
   }
   faceCard.appendChild(frow('target x / z (model-local meters)', targetPair));
+  const useHeight = numInput(() => a.useHeight, (v) => { if (v === undefined) delete a.useHeight; else a.useHeight = v; }, 'useHeight');
+  useHeight.placeholder = 'automatic';
+  faceCard.appendChild(frow('hands touch it at (m above its base)', useHeight));
   root.appendChild(faceCard);
 
   // Carried-asset handle: this exact model-local point is aligned to the selected character bone.

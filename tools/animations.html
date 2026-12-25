@@ -98,6 +98,11 @@
       Cook action's animation to <i>cook</i> and map <i>cook</i> here. Unmapped states (⚠) fall back to idle in-game.
       Blank clip = remove the mapping.
     </div>
+
+    <h2 style="margin-top:16px">Hands and posture</h2>
+    <div class="detail">A clip gives the body a posture; hands go where the used thing really is. Measured from that thing (its "hands touch it at" height in the Asset Editor), or from the person's own chest.</div>
+    <select id="gesture-state" style="margin-top:6px"></select>
+    <div id="gesture-form"></div>
   </section>
 
   <!-- ------------------------------------------------ right: 3D preview + clip browser -->
@@ -230,7 +235,47 @@ window.AnimTool = (() => {
     renderSources();
     renderMarker();
     renderStates();
+    renderGestures();
     renderClipList();
+  }
+
+  // One line per key position: moment 0–1, outwards, up, forwards in metres — or "0.4 mouth".
+  const keyToLine = (key) => key.join(' ');
+  const lineToKey = (line) => {
+    const [moment, place, ...rest] = line.split(/[\s,]+/);
+    if (!Number.isFinite(Number(moment)) || moment === '') return null;
+    if (place === 'mouth' || place === 'ear') return [Number(moment), place];
+    const metres = [place, ...rest].slice(0, 3).map(Number);
+    return metres.length === 3 && metres.every(Number.isFinite) ? [Number(moment), ...metres] : null;
+  };
+  const handField = (key, label) => ({ key, label, type: 'lines', rows: 4, toLine: keyToLine, fromLine: lineToKey, placeholder: '0 0.1 0.02 0\n0.4 mouth' });
+  const GESTURE_FIELDS = [
+    { key: 'seconds', label: 'one loop takes (s)', type: 'number' },
+    handField('right', 'right hand'),
+    handField('left', 'left hand'),
+    { key: 'leanDeg', label: 'back leans forward (°)', type: 'number' },
+    { key: 'nodDeg', label: 'head looks down (°)', type: 'number' },
+    { key: 'from', label: 'measured from', type: 'select', blank: 'the used thing', options: [['chest', 'the chest']] },
+    { key: 'height', label: 'height if the thing has none (m)', type: 'number' },
+    { key: 'forward', label: 'distance if unknown (m)', type: 'number' },
+  ];
+  let gestureState = '';
+  function renderGestures() {
+    const host = $('#gesture-form');
+    if (!window.FieldKit) return;
+    const c = tuning.character, ids = states().map((s) => s.id);
+    if (!ids.includes(gestureState)) gestureState = Object.keys(c.gestures ?? {})[0] ?? ids[0];
+    const pick = $('#gesture-state');
+    pick.replaceChildren(...ids.map((id) => new Option(c.gestures?.[id] ? `${id} ✋` : id, id)));
+    pick.value = gestureState;
+    pick.onchange = () => { gestureState = pick.value; renderGestures(); };
+    const all = c.gestures ?? {};
+    host.replaceChildren(window.FieldKit.form(all, [{
+      key: gestureState, type: 'group', label: `hands in "${gestureState}"`, addLabel: '+ Add hands', make: () => ({ seconds: 1.5 }), fields: GESTURE_FIELDS,
+    }], {
+      onChange: () => { if (Object.keys(all).length) c.gestures = all; else delete c.gestures; setDirty(true); },
+      onStructural: renderGestures,
+    }));
   }
 
   function renderSettings() {
@@ -488,6 +533,7 @@ window.AnimTool = (() => {
   }
 
   function init({ tuning: t, interactions: i }) {
+    gestureState = '';
     tuning = t; interactions = i;
     ensureCharacter();
     render();
@@ -694,6 +740,7 @@ window.addEventListener('resize', () => {
 void loadCharacter();
 </script>
 <script src="/tools/pathnorm.js"></script>
+<script src="/tools/fields.js"></script>
 <script src="/tools/nav.js"></script>
 </body>
 </html>

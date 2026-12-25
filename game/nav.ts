@@ -13,6 +13,8 @@ export interface NavGrid {
   cellSize: number;
   /** walkable[row * cols + col] */
   walkable: Uint8Array;
+  /** wall segments of the map, so "stand next to it" never means "on the other side of the wall" */
+  walls?: readonly { from: [number, number]; to: [number, number] }[];
 }
 
 export interface Cell { col: number; row: number; }
@@ -120,7 +122,7 @@ export function bakeNavGrid(
     }
   }
 
-  return { cols, rows, cellSize, walkable };
+  return { cols, rows, cellSize, walkable, walls: map.walls };
 }
 
 function pointInPolygon(x: number, z: number, poly: [number, number][]): boolean {
@@ -160,6 +162,53 @@ export function nearestWalkable(grid: NavGrid, from: Cell, maxRadius = 6): Cell 
     }
   }
   return null;
+}
+
+/** Is there a wall between a person and the thing they want to touch? Walls that end at, or run
+ *  through, the thing itself (a poster on that very wall) do not count. */
+export function wallBetween(grid: NavGrid, person: [number, number], thing: [number, number], tolerance = 0.1): boolean {
+  const [px, pz] = person, dx = thing[0] - px, dz = thing[1] - pz, length = Math.hypot(dx, dz);
+  if (length < 1e-6) return false;
+  return (grid.walls ?? []).some(({ from, to }) => {
+    const ex = to[0] - from[0], ez = to[1] - from[1], cross = dx * ez - dz * ex;
+    if (Math.abs(cross) < 1e-9) return false;
+    const t = ((from[0] - px) * ez - (from[1] - pz) * ex) / cross;
+    const u = ((from[0] - px) * dz - (from[1] - pz) * dx) / cross;
+    return t > 0 && t * length < length - tolerance && u >= 0 && u <= 1;
+  });
+}
+
+/** Every cell somebody can walk to from `start` (1 = reachable). One flood fill answers "which of
+ *  these spots can I use?" without a failed path search per spot. */
+export function reachableFrom(grid: NavGrid, start: [number, number]): Uint8Array {
+  const reached = new Uint8Array(grid.cols * grid.rows);
+  const first = nearestWalkable(grid, worldToCell(grid, start[0], start[1]));
+  if (!first) return reached;
+  const queue = [first];
+  reached[first.row * grid.cols + first.col] = 1;
+  for (let cell = queue.pop(); cell; cell = queue.pop()) {
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const next = { col: cell.col + dc, row: cell.row + dr };
+      if (!isWalkable(grid, next) || reached[next.row * grid.cols + next.col]) continue;
+      reached[next.row * grid.cols + next.col] = 1;
+      queue.push(next);
+    }
+  }
+  return reached;
+}
+
+/** Walkable cells around a point, nearest first, on the same side of every wall as the point. */
+export function standCellsNear(grid: NavGrid, point: [number, number], maxRadius = 6): [number, number][] {
+  const from = worldToCell(grid, point[0], point[1]);
+  const found: { pos: [number, number]; distance: number }[] = [];
+  for (let row = from.row - maxRadius; row <= from.row + maxRadius; row++) {
+    for (let col = from.col - maxRadius; col <= from.col + maxRadius; col++) {
+      if (!isWalkable(grid, { col, row })) continue;
+      const pos = cellCenter(grid, { col, row });
+      if (!wallBetween(grid, pos, point)) found.push({ pos, distance: Math.hypot(pos[0] - point[0], pos[1] - point[1]) });
+    }
+  }
+  return found.sort((a, b) => a.distance - b.distance).map(({ pos }) => pos);
 }
 
 // ---------------------------------------------------------------- A*

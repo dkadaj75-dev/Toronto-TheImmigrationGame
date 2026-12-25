@@ -8,6 +8,7 @@ import type { NavGrid } from './nav';
 import { cellCenter, isWalkable, worldToCell } from './nav';
 import { SimAgent, type ActiveAction } from './sim';
 import { Autonomy, type AutonomyStats } from './autonomy';
+import { contactOf } from './gestures';
 import { AnimController } from './anim';
 import { loadRiggedCharacter } from './world';
 import { applyLook, type NpcLook } from './npclook';
@@ -477,7 +478,10 @@ export class NpcVisitorController {
       live.anim.play(moving ? 'walk' : agent.current ? actionAnim(agent.current) : 'idle');
       if (moving) live.anim.setWalkSpeed(this.options.getData().tuning.movement.walkSpeed);
     };
-    agent.onActionStart = (active) => live.anim?.play(this.interactionAction === active.action ? 'idle' : actionAnim(active));
+    agent.onActionStart = (active) => {
+      if (this.interactionAction === active.action) live.anim?.play('idle');
+      else live.anim?.play(actionAnim(active), contactOf(live.root, active, this.options.getData().assets.assets.find((def) => def.id === active.target.userData?.assetId)));
+    };
     agent.onActionStop = (active) => {
       if (this.interactionAction === active.action) this.interactionAction = null;
       live.anim?.play(agent.isMoving ? 'walk' : 'idle');

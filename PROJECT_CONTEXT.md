@@ -1083,3 +1083,12 @@ An asset can author MULTIPLE sit/lie locations; any character (player or NPC) cl
 - **Theme**: accordions gain `openAboveWidthPx` (Needs and Skills start open on wide screens). Notifications never grow past 46% of the screen height, so they cannot cover the phone.
 - **Tools**: `tools/fields.js` (`window.FieldKit.form(obj, fields, hooks)`) builds the newer cards in Events, Map, Quests, Career, Social, Assets and Endings.
 - **Verification**: strict tsc; every suite, with new `test/city-life.test.ts`, `test/requirements.test.ts` and `test/tool-forms.test.mjs`; production build; live runs of early game, each stage of visitor → citizen, three losing endings (visa expired, starved, repossessed), the dilemma cards (all but `life_going_home`, which needs day 8 and low happiness), and save/load made from a lot. Not played live: the `went_home` and `overstayed` endings, and one uninterrupted game from day 1 to citizenship.
+
+## 7.83 Using things properly: facing, hands and dishes — as-built (2026-12-25)
+
+- **Standing at things** (`game/facing.ts` `standSpotsFor`, `game/nav.ts` `reachableFrom`): a person tries the front first, then the sides, then the back, never through a wall, and turns square to the nearest part of the thing. Long counters have several places. `interaction.standSpotStep`, `useSpotClearance`.
+- **An item stays in the hands until it is where it belongs** (`game/itemflow.ts`). No more putting a plate on the floor between two steps. Stops on the way (fridge, bin) last `interaction.fetchSeconds`. `game/carrypose.ts` bends the arms for one or two hands (`tuning.carry`).
+- **Dishes.** Eating leaves `dirty_dishes`; tidy people (cleanliness ≥ 3, `spawnsAsset.autoIf`) take them to a sink and wash up, others leave them. New transfer mode in Interactions → Container transfer: **process** = carry it to one of `destinationAssetIds` and run `actionId` there. Rubbish goes straight to a bin (`alternativeAssetIds`: garbage can or blue bin).
+- **Eating at a table**: the plate goes straight ahead of the chair (`placeSettingFor`, `interaction.eatAtTableRadius`), or on the lap when no table is in reach.
+- **Hands** (`game/gestures.ts`, `tuning.character.gestures`): loops of hand positions per animation state, measured from the used thing (`assets.useHeight`, metres above its own base) or from the chest. Low things make the back bend. Editors: Animations → *Hands and posture*; Assets → *hands touch it at*.
+- **Guards**: `test/content.test.ts` checks that every chair at a table faces it and that every home has a sink and a bin.

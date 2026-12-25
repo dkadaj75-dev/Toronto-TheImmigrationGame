@@ -103,8 +103,8 @@ export function createTapHandler(rt: Runtime, deps: TapDeps) {
     deps.onPlayerOrder();
     if (action.containerTransfer && !items.containerTransferAvailable(action, target)) {
       notify('garbageUnavailable', action.containerTransfer.mode === 'deposit'
-        ? 'No compatible container has enough space'
-        : 'That container is empty or has no destination');
+        ? 'No bin here has room for that'
+        : action.containerTransfer.mode === 'process' ? 'There is nowhere here to do that' : 'That container is empty or has no destination');
       return;
     }
     if (items.order(action, target, asset)) cue.showAt(target.position.x, target.position.z);

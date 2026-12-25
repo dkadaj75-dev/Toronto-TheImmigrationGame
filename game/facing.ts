@@ -71,6 +71,58 @@ export function useSpotFor(instance: FacingInstance, def: AssetDef, tuning: Tuni
   return [instance.pos[0] + dx * reach, instance.pos[1] + dz * reach];
 }
 
+/** World XZ → the instance's own frame (inverse of rotateLocalOffset). */
+function toLocal(point: [number, number], instance: FacingInstance): [number, number] {
+  return rotateLocalOffset([point[0] - instance.pos[0], point[1] - instance.pos[1]], -instance.rotDeg);
+}
+
+/** Which way somebody standing at `from` looks while using the asset: squarely at the nearest part
+ *  of it, not at its centre, so nobody works a three-metre bar at an angle. Standing on or inside
+ *  the thing (treadmill, dance floor) means looking the way it faces. */
+export function standingFaceDeg(from: [number, number], instance: FacingInstance, def: AssetDef): number {
+  const authored = useFacingDegFor(from, instance, def);
+  if (authored !== null) return authored;
+  const [halfW, halfD] = [def.footprint[0] / 2, def.footprint[1] / 2];
+  const [x, z] = toLocal(from, instance);
+  if (Math.abs(x) < halfW - 0.05 && Math.abs(z) < halfD - 0.05) return worldFacingDeg(instance, def);
+  const core = Math.min(halfW, halfD); // the footprint shrunk to its centre line
+  const near: [number, number] = [
+    Math.max(core - halfW, Math.min(halfW - core, x)), Math.max(core - halfD, Math.min(halfD - core, z)),
+  ];
+  const [dx, dz] = rotateLocalOffset(near, instance.rotDeg);
+  return facingDegToward(from, [instance.pos[0] + dx, instance.pos[1] + dz]);
+}
+
+/** Metres from a person to the edge of the thing in front of them; 0 when standing on it. */
+export function reachToEdge(from: [number, number], instance: FacingInstance, def: AssetDef): number {
+  const [x, z] = toLocal(from, instance);
+  return Math.hypot(Math.max(0, Math.abs(x) - def.footprint[0] / 2), Math.max(0, Math.abs(z) - def.footprint[1] / 2));
+}
+
+export interface StandSpot { pos: [number, number]; cost: number }
+
+/** Places to stand while using an asset, best first: straight in front, further along the front,
+ *  the sides, and only then the back. */
+export function standSpotsFor(instance: FacingInstance, def: AssetDef, tuning: TuningData): StandSpot[] {
+  const clearance = tuning.interaction?.useSpotClearance ?? 0.4;
+  const step = tuning.interaction?.standSpotStep ?? 0.5;
+  const front = def.facingDeg ?? 0;
+  const spots: StandSpot[] = [];
+  for (const [turn, base] of [[0, 0], [90, 2], [-90, 2], [180, 5]] as const) {
+    const [dx, dz] = facingVector(front + turn);
+    const reach = Math.abs(dx) * def.footprint[0] / 2 + Math.abs(dz) * def.footprint[1] / 2 + clearance;
+    const span = Math.abs(dz) * def.footprint[0] / 2 + Math.abs(dx) * def.footprint[1] / 2;
+    for (let along = 0; along === 0 || along <= span - 0.2; along += step) {
+      for (const side of along === 0 ? [0] : [1, -1]) {
+        const local: [number, number] = [dx * reach + dz * along * side, dz * reach - dx * along * side];
+        const [ox, oz] = rotateLocalOffset(local, instance.rotDeg);
+        spots.push({ pos: [instance.pos[0] + ox, instance.pos[1] + oz], cost: base + along });
+      }
+    }
+  }
+  return spots.sort((a, b) => a.cost - b.cost);
+}
+
 /** True if `point` lies in the front half-space of an asset instance's world facing
  *  (dot(point − instance.pos, facingVector) > 0) — §7.2's seat-in-front-of-TV screen. */
 export function isInFrontHalfSpace(point: [number, number], instance: FacingInstance, def: AssetDef): boolean {

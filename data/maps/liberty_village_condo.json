@@ -491,9 +491,9 @@
       "asset": "dining_chair",
       "pos": [
         4.0,
-        5.4
+        5.325
       ],
-      "rotDeg": 0
+      "rotDeg": 180
     },
     {
       "asset": "canvas",

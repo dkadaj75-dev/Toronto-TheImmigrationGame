@@ -1,6 +1,6 @@
 // facing.test.ts — game/facing.ts pure logic (PROJECT_CONTEXT.md §7.2 as-built).
 // Run: npx tsx test/facing.test.ts
-import { worldFacingDeg, facingVector, useSpotFor, isInFrontHalfSpace, viewingPointFor, mutualFacingDeg, type FacingInstance } from '../game/facing';
+import { worldFacingDeg, facingVector, useSpotFor, standingFaceDeg, standSpotsFor, isInFrontHalfSpace, viewingPointFor, mutualFacingDeg, type FacingInstance } from '../game/facing';
 import type { AssetDef, TuningData } from '../game/data';
 
 let failures = 0;
@@ -94,6 +94,27 @@ console.log('facing.test — isInFrontHalfSpace + viewingPointFor (seat-in-front
   const dSofa = Math.hypot(sofaPos[0] - vx, sofaPos[1] - vz);
   const dArmchair = Math.hypot(armchairPos[0] - vx, armchairPos[1] - vz);
   check('sofa ranks closer to the viewing point than the off-axis armchair', dSofa < dArmchair, `${dSofa} vs ${dArmchair}`);
+}
+
+console.log('facing.test — standing at things: look at the nearest part, try the front first');
+{
+  const bar = asset({ footprint: [3, 0.75] });
+  const at: FacingInstance = { pos: [4, 4], rotDeg: 0 };
+  check('straight in front → look straight back', approx(standingFaceDeg([4, 5], at, bar), 180, 1e-3));
+  check('at the end of a long bar → still square to it', approx(standingFaceDeg([5, 5], at, bar), 180, 1e-3), `${standingFaceDeg([5, 5], at, bar)}`);
+  check('beside the bar → look sideways at it', approx(standingFaceDeg([6.5, 4], at, bar), 270, 1e-3), `${standingFaceDeg([6.5, 4], at, bar)}`);
+  check('a rotated bar turns the answer with it', approx(standingFaceDeg([5, 4], { pos: [4, 4], rotDeg: 90 }, bar), 270, 1e-3));
+  check('standing on the thing → look the way it faces', standingFaceDeg([4, 4], { pos: [4, 4], rotDeg: 90 }, asset({ footprint: [2, 2] })) === 90);
+  check('an authored target wins', approx(standingFaceDeg([5, 5], at, asset({ footprint: [3, 0.75], useFacingTarget: [0, 0] })), 225, 1e-3));
+
+  const spots = standSpotsFor(at, bar, tuning);
+  check('the best spot is the plain front', approx(spots[0].pos[0], 4) && approx(spots[0].pos[1], 4 + 0.375 + 0.4));
+  check('it is the same spot useSpotFor gives', approx(spots[0].pos[0], useSpotFor(at, bar, tuning)[0]) && approx(spots[0].pos[1], useSpotFor(at, bar, tuning)[1]));
+  const frontCount = spots.filter((spot) => approx(spot.pos[1], 4.775)).length;
+  check('a long front offers several places', frontCount >= 5, `${frontCount}`);
+  const back = spots.findIndex((spot) => spot.pos[1] < 4 - 0.375);
+  const side = spots.findIndex((spot) => Math.abs(spot.pos[0] - 4) > 1.5);
+  check('sides come before the back', side >= 0 && side < back, `${side} ${back}`);
 }
 
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }

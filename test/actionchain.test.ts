@@ -1,4 +1,4 @@
-import { actionConnectionIssues, actionGraphIssues, carriesSpawnedProduct, describeActionFlow, nearestRequiredAsset, requiresAssetPresence, resolvedFollowUpActionId } from '../game/actionchain';
+import { actionConnectionIssues, actionGraphIssues, carriesSpawnedProduct, describeActionFlow, nearestRequiredAsset, requiresAssetPresence, resolvedFollowUpActionId, transferAssetIds } from '../game/actionchain';
 import type { ActionDef, AssetDef } from '../game/data';
 import { readFileSync } from 'node:fs';
 
@@ -85,10 +85,23 @@ check('shipped food disposal uses the generic container-transfer seam',
 check('every shipped food-disposal target authors its own occupied space',
   ['snack', 'meal', 'rotten_food', 'coffee'].every((id) => (liveAssets.find((asset) => asset.id === id)?.containerSpace ?? 0) > 0));
 const liveEat = liveActions.find((action) => action.id === 'consume_food');
-check('eating uses the generic product -> action -> container-transfer graph',
+const liveWash = liveActions.find((action) => action.id === liveEat?.spawnsAsset?.actionId);
+check('eating leaves dirty dishes that are carried to a sink and washed, not binned',
   liveEat?.spawnsAsset?.assetId === 'dirty_dishes'
-  && liveEat.spawnsAsset.actionId === 'clean_up'
-  && !liveEat.producesWaste);
+  && !liveEat.producesWaste
+  && liveWash?.containerTransfer?.mode === 'process'
+  && liveWash.containerTransfer.destinationAssetIds.includes('kitchen_sink'));
+check('only a tidy sim washes up on their own', !!liveEat?.spawnsAsset?.autoIf);
+
+const processed = { id: 'wash', name: 'Wash', containerTransfer: { mode: 'process', destinationAssetIds: ['sink_a', 'sink_b'], actionId: 'scrub' } } as ActionDef;
+check('a process transfer can end at any of its destinations',
+  JSON.stringify(transferAssetIds(processed.containerTransfer!)) === '["sink_a","sink_b"]');
+check('a deposit can end at its container or an alternative', JSON.stringify(transferAssetIds({
+  mode: 'deposit', containerAssetId: 'can', alternativeAssetIds: ['blue'],
+})) === '["can","blue"]');
+const processCodes = actionConnectionIssues(processed, [processed], []).map((issue) => issue.code);
+check('missing sinks and a missing final step are reported',
+  processCodes.includes('missing_process_destination') && processCodes.includes('missing_process_action'));
 
 if (failures) process.exit(1);
 console.log('\nall actionchain tests passed');

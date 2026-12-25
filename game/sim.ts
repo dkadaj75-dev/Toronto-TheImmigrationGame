@@ -4,8 +4,8 @@
 
 import * as THREE from 'three';
 import type { TuningData, ActionDef, GameData, AssetDef, UsePoseEntry } from './data';
-import { findPath, nearestWalkable, worldToCell, cellCenter, isWalkable, type NavGrid } from './nav';
-import { useSpotFor, isInFrontHalfSpace, viewingPointFor, useFacingDegFor, usePoseFor, usePoseForEntry, type FacingInstance } from './facing';
+import { findPath, nearestWalkable, worldToCell, cellCenter, isWalkable, reachableFrom, standCellsNear, wallBetween, type NavGrid } from './nav';
+import { isInFrontHalfSpace, viewingPointFor, standSpotsFor, standingFaceDeg, usePoseFor, usePoseForEntry, type FacingInstance } from './facing';
 
 /** THREE.Object3D → the {pos, rotDeg} shape facing.ts's pure math works with. Objects are
  *  placed with `obj.rotation.y = degToRad(placed.rotDeg)` and nothing else touches that outer
@@ -13,6 +13,9 @@ import { useSpotFor, isInFrontHalfSpace, viewingPointFor, useFacingDegFor, usePo
 function facingInstanceOf(obj: THREE.Object3D): FacingInstance {
   return { pos: [obj.position.x, obj.position.z], rotDeg: THREE.MathUtils.radToDeg(obj.rotation.y) };
 }
+
+/** share of a turn made per second (eased) */
+const TURN_RATE = 10;
 
 /** What the sim is doing right now. */
 export interface ActiveAction {
@@ -118,6 +121,8 @@ export class SimAgent {
   /** true once the rigged GLB is attached: real clips replace the transform-pose hacks */
   hasRig = false;
   private wasMoving = false;
+  /** yaw a standing person is turning towards after arriving (radians) */
+  private turnTo: number | null = null;
 
   constructor(
     public readonly object: THREE.Group,
@@ -151,11 +156,10 @@ export class SimAgent {
    * to sitting at the target. Returns false only
    * if neither is reachable.
    *
-   * `targetDef` (optional, §7.2): when supplied, the walk-to point for `target` is
-   * useSpotFor's footprint-edge-along-facing point instead of the raw pivot — the sim
-   * approaches the asset from its front (fridge, stove, sink…) rather than beelining to
-   * its center. Omitting it (e.g. tests with no asset data) falls back to the old pivot
-   * heuristic. Seats use the same approach calculation when their AssetDef is available:
+   * `targetDef` (optional, §7.2): when supplied, the sim walks to the best free spot around the
+   * asset (standSpotsFor: its front first, then further along, the sides, the back; never across a
+   * wall) rather than beelining to its center. Omitting it (e.g. tests with no asset data) falls
+   * back to the old pivot heuristic. Seats use the same approach calculation when their AssetDef is available:
    * their pivot is normally inside a nav-blocked furniture footprint, and an arbitrary
    * `nearestWalkable` cell can be behind the seat or in a disconnected pocket. The FINAL
    * sit/lie position still snaps onto the seat/target itself (applyPose, below), so the
@@ -179,15 +183,21 @@ export class SimAgent {
       return this.route(sx, sz);
     };
     const routeToTargetFront = (obj: THREE.Object3D, def: AssetDef): boolean => {
-      const [fx, fz] = useSpotFor(facingInstanceOf(obj), def, this.tuning);
-      const exactCell = worldToCell(this.grid, fx, fz);
-      const stand = nearestWalkable(this.grid, exactCell);
-      if (!stand) return routeToPivot(obj); // front cell unreachable (e.g. asset flush against a wall) — old heuristic still works
-      const [sx, sz] = cellCenter(this.grid, stand);
-      // B10-12: route through the safe cell center, then perform the action at useSpotFor's
-      // precise point when that point belongs to a walkable cell. If geometry puts the computed
-      // spot in a blocked cell, retain the safe-center fallback instead.
-      return this.route(sx, sz, isWalkable(this.grid, exactCell) ? [fx, fz] : null);
+      const instance = facingInstanceOf(obj);
+      const { grid } = this;
+      const reached = reachableFrom(grid, [this.object.position.x, this.object.position.z]);
+      for (const { pos } of standSpotsFor(instance, def, this.tuning)) {
+        const cell = worldToCell(grid, pos[0], pos[1]);
+        if (!isWalkable(grid, cell) || !reached[cell.row * grid.cols + cell.col] || wallBetween(grid, pos, instance.pos)) continue;
+        // Walk through the safe cell centre, then act from the exact spot in front of the asset.
+        const [sx, sz] = cellCenter(grid, cell);
+        if (this.route(sx, sz, pos)) return true;
+      }
+      for (const [x, z] of standCellsNear(grid, instance.pos)) {
+        const cell = worldToCell(grid, x, z);
+        if (reached[cell.row * grid.cols + cell.col] && this.route(x, z)) return true;
+      }
+      return routeToPivot(obj); // enclosed on this side of the wall: old heuristic still gets close
     };
     const routeBesideSim = (obj: THREE.Object3D): boolean => {
       const occupied = worldToCell(this.grid, obj.position.x, obj.position.z);
@@ -268,6 +278,7 @@ export class SimAgent {
     this.path = [];
     this.pathIndex = 0;
     this.actionArrival = null;
+    this.turnTo = null;
     this.object.position.set(x, 0, z);
     this.object.rotation.set(0, (facingDeg * Math.PI) / 180, 0);
   }
@@ -298,13 +309,9 @@ export class SimAgent {
    * standing at its walk-up approach point, useSpotFor's point OUTSIDE the footprint edge).
    * `perch` also now defaults to `a.target` (not just seat-aware actions' resolved seat) — a
    * plain "Sit" on an armchair has no separate seat object, the armchair itself IS the seat.
-   * Stand actions (prefix neither "sit" nor "lie", e.g. "stand_use") are left alone UNLESS the
-   * asset explicitly defines `usePose.use` (ROADMAP_NEXT B2-3, e.g. the shower — "stand INSIDE
-   * it" instead of at the walk-up approach spot just outside its footprint): see the `use` branch
-   * below. No `usePose.use` on the asset = the sim stays at its walked-to spot, which is already
-   * a sensible "stand in front of it" position for a generic standing action (stove, sink…) — no
-   * computed default for `use`, unlike sit/lie (see game/data.ts's AssetDef.usePose doc comment
-   * for why: most standing actions want the approach spot, not the footprint center).
+   * Stand actions (prefix neither "sit" nor "lie", e.g. "stand_use") keep their walked-to spot and
+   * turn to the thing they use, UNLESS the asset defines `usePose.use` (ROADMAP_NEXT B2-3, e.g. the
+   * shower — "stand INSIDE it"): see the `use` branch below.
    */
   private applyPose(a: ActiveAction, safeGroundPose?: THREE.Vector3) {
     const saveGroundPose = () => ({
@@ -328,14 +335,14 @@ export class SimAgent {
     const def = this.assetsById.get(perch.userData?.assetId as string);
 
     if (!pose || pose === 'use') {
-      // Standing action: only snap onto the asset's own explicit `use` perch (B2-3) — no
-      // AssetDef, or an AssetDef with no `usePose.use`, means "keep the approach spot" (return,
-      // nothing to do — the sim is already standing where it walked to).
+      // Standing action: keep the approach spot and turn to the asset, unless it authors an
+      // explicit `use` perch (B2-3). People arrange themselves (socialstage.ts).
       if (!def?.usePose?.use) {
-        if (def?.useFacingTarget) {
-          const facing = useFacingDegFor([this.object.position.x, this.object.position.z], facingInstanceOf(perch), def);
-          if (facing !== null) this.object.rotation.y = THREE.MathUtils.degToRad(facing);
-        }
+        const { x, z } = this.object.position;
+        const dx = perch.position.x - x, dz = perch.position.z - z;
+        if (perch.userData?.npcId !== undefined || Math.hypot(dx, dz) < 0.05) return;
+        if (def) this.turnTo = THREE.MathUtils.degToRad(standingFaceDeg([x, z], facingInstanceOf(perch), def));
+        else if (Math.hypot(dx, dz) > 1e-3) this.turnTo = Math.atan2(dx, dz);
         return;
       }
       this.savedPose = saveGroundPose();
@@ -416,6 +423,11 @@ export class SimAgent {
       this.wasMoving = this.isMoving;
       this.onLocomotionChange?.(this.isMoving);
     }
+    if (this.isMoving) this.turnTo = null;
+    else if (this.turnTo !== null) {
+      this.object.rotation.y = lerpAngle(this.object.rotation.y, this.turnTo, Math.min(1, dt * TURN_RATE));
+      if (Math.abs(Math.sin((this.turnTo - this.object.rotation.y) / 2)) < 1e-3) this.turnTo = null;
+    }
     if (!this.isMoving) return;
     const speed = this.tuning.movement.walkSpeed;
     const arrive = this.tuning.movement.arrivalRadius;
@@ -439,7 +451,7 @@ export class SimAgent {
       }
 
       // face the direction of travel (nose cone points +Z in the stand-in)
-      this.object.rotation.y = lerpAngle(this.object.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 10));
+      this.object.rotation.y = lerpAngle(this.object.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * TURN_RATE));
 
       const step = Math.min(budget, dist);
       p.x += (dx / dist) * step;

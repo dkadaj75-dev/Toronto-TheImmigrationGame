@@ -1,6 +1,6 @@
 // Headless nav test: two rooms separated by a wall with a 1m door gap.
 // The path from room A to room B must exist and must pass through the gap.
-import { bakeNavGrid, findPath, isWalkable, worldToCell } from '../game/nav';
+import { bakeNavGrid, findPath, isWalkable, reachableFrom, standCellsNear, wallBetween, worldToCell } from '../game/nav';
 import type { MapData } from '../game/data';
 import { readFileSync } from 'node:fs';
 
@@ -56,6 +56,16 @@ assert(crossesDoor, 'path crosses through the doorway');
 const sealed: MapData = { ...map, doors: [], walls: [...map.walls, { from: [5, 2.5], to: [5, 3.5] }] };
 const g2 = bakeNavGrid(sealed);
 assert(findPath(g2, [2, 3], [8, 3]) === null, 'sealed room (no door) is unreachable');
+
+// using something through a wall is not using it
+assert(wallBetween(g2, [4.6, 1], [5.4, 1]), 'a wall between a person and a thing is noticed');
+assert(!wallBetween(g2, [4.6, 1], [4.2, 1]), 'no wall on the same side');
+const reach = reachableFrom(g2, [2, 3]);
+const cellIndex = (x: number, z: number) => { const c = worldToCell(g2, x, z); return c.row * g2.cols + c.col; };
+assert(reach[cellIndex(2, 1)] === 1, 'own room is reachable');
+assert(!reach[cellIndex(8, 3)], 'the sealed room is not');
+const near = standCellsNear(g2, [4.9, 1]);
+assert(near.length > 0 && near.every(([x, z]) => isWalkable(g2, worldToCell(g2, x, z))), 'only walkable cells are offered to stand on');
 
 // door carving beats a wall drawn straight across: same seal, but the door stays
 const sealedWithDoor: MapData = { ...map, walls: [...map.walls, { from: [5, 2.5], to: [5, 3.5] }] };

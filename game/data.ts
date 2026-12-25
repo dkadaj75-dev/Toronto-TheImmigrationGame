@@ -1,6 +1,7 @@
 // data.ts — single entry point for the "databases" (design pillar #2: data-driven everything).
 // Loads data/*.json and, in dev, polls for changes so tuning edits hot-reload into a running game.
 
+import type { Gesture } from './gestures';
 import type { NotificationsData } from './notifications';
 import { publicUrl } from './urls';
 
@@ -156,8 +157,11 @@ export interface ActionDef {
    * transient into the nearest compatible container with enough remaining space. An empty action
    * clears only its targeted container after reaching the authored destination asset type. */
   containerTransfer?:
-    | { mode: 'deposit'; containerAssetId: string }
-    | { mode: 'empty'; destinationAssetId: string };
+    | { mode: 'deposit'; containerAssetId: string; alternativeAssetIds?: string[] }
+    | { mode: 'empty'; destinationAssetId: string }
+    /** Carry the exact item to the nearest of these assets and do `actionId` there; the item is
+     *  used up when that action completes (dirty dishes → sink → clean). */
+    | { mode: 'process'; destinationAssetIds: string[]; actionId: string };
   /** B4-2: sparse action-start charge. The tap menu shows and disables this action against the
    *  live QuestRunner funds balance; QuestRunner.spend performs the authoritative deduction. */
   cost?: number;
@@ -423,6 +427,8 @@ export interface AssetDef {
   /** Newnew.txt: model-local [x,z] point every direct use pose faces toward. The Asset Editor
    * renders it as a ghost cube; no runtime object is spawned. */
   useFacingTarget?: [number, number];
+  /** Where hands touch this thing (stove top, sink, keyboard), in metres above its own base. */
+  useHeight?: number;
   /** ROADMAP_NEXT item 6 (fire spreading): sparse, normal assets only. `chancePercent` is rolled
    *  ONCE per (fire instance, this object) pair, `delaySeconds` after the fire's own spawn time,
    *  provided this object is within `tuning.fire.spreadRadius` of it — see game/accidents.ts's
@@ -907,6 +913,8 @@ export interface CharacterTuning {
   lieHeight: number;
   /** logical state → clip name in the GLB ("idle", "walk", "sit", "lie", any action.animation) */
   clipMap: Record<string, string>;
+  /** What the hands, back and head do in a state, on top of its clip (game/gestures.ts). */
+  gestures?: Record<string, Gesture>;
   /** extra GLBs whose clips are merged in (Mixamo-style one-clip-per-file exports; must share the model's skeleton) */
   animationPaths?: string[];
   /** Sims-style overhead marker (§7.7). All fields sparse/optional — see game/marker.ts's
@@ -979,7 +987,17 @@ export interface TuningData {
    *  useSpotClearance = gap beyond the footprint edge for a front-approach stand point;
    *  seatViewDistance = how far in front of a seat-aware target (e.g. the TV) the "viewing point"
    *  sits when ranking candidate seats — ports the Unreal prototype's RightVector·400 constant. */
-  interaction?: { useSpotClearance?: number; seatViewDistance?: number; seatSearchRadius?: number };
+  interaction?: {
+    useSpotClearance?: number; seatViewDistance?: number; seatSearchRadius?: number;
+    /** metres between alternative places to stand along the same side of an asset */
+    standSpotStep?: number;
+    /** how long a stop takes when an action has to fetch something first (fridge before stove) */
+    fetchSeconds?: number;
+    /** a table counts for eating only with a seat this close to the plate (metres) */
+    eatAtTableRadius?: number;
+  };
+  /** §7.83: carrying things in front of the chest (game/carrypose.ts) */
+  carry?: { height: number; forward: number; twoHandsFrom: number; blendSeconds: number; lap?: [number, number] };
   /** Optional so pre-existing tuning fixtures/tests stay valid (same precedent as `interaction?`
    *  above). Defaults for AssetDef.door fields when a door instance doesn't override them (§7.1).
    *  triggerDistance is in meters, independent from the map's nav tile size. */

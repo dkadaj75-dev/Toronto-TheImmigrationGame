@@ -426,9 +426,9 @@
       "asset": "dining_chair",
       "pos": [
         3.85,
-        6.3
+        6.125
       ],
-      "rotDeg": 0
+      "rotDeg": 180
     },
     {
       "asset": "lamp",

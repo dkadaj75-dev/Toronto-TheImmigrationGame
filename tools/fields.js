@@ -3,7 +3,7 @@
 //
 // Classic script exposing window.FieldKit (jsdom suites inject this source, like
 // condition-builder.js). A field is { key, label, type, … } where type is one of:
-//   text · area · number · check · select {options} · ids {options?} · lines · vec3
+//   text · area · number · check · select {options} · ids {options?} · lines {toLine?, fromLine?} · vec3
 //   cond {builder} · group {fields} (nested sparse object) · list {fields, make, addLabel, title}
 // `options` may be [[value,label],…] or a function returning that. `fields` may be a function of
 // the current object, so a row can change shape with its own type.
@@ -84,14 +84,17 @@
       });
     } else if (field.type === 'ids' || field.type === 'lines') {
       const lines = field.type === 'lines';
-      input = lines ? el('textarea', { rows: field.rows ?? 6, value: (value ?? []).join('\n') }) : el('input', { type: 'text', value: (value ?? []).join(', ') });
+      input = lines ? el('textarea', { rows: field.rows ?? 6, value: (value ?? []).map(field.toLine ?? String).join('\n') }) : el('input', { type: 'text', value: (value ?? []).join(', ') });
       input.placeholder = field.placeholder ?? (lines ? 'one per line' : 'ids, comma-separated');
       if (field.options) {
         const id = `fk-${path.replace(/\W/g, '-')}`;
         input.setAttribute('list', id);
         input.title = resolve(field.options, obj).map(([option]) => option).join(', ');
       }
-      input.addEventListener('input', () => write(input.value.split(lines ? '\n' : ',').map((part) => part.trim()).filter(Boolean)));
+      input.addEventListener('input', () => {
+        const parts = input.value.split(lines ? '\n' : ',').map((part) => part.trim()).filter(Boolean);
+        write(lines && field.fromLine ? parts.map(field.fromLine).filter((part) => part != null) : parts);
+      });
     } else {
       input = field.type === 'area' ? el('textarea', { rows: field.rows ?? 3, value: value ?? '' }) : el('input', { type: 'text', value: value ?? '' });
       input.placeholder = field.placeholder ?? '';

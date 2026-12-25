@@ -35,9 +35,13 @@
       "consumesFood": true,
       "spawnsAsset": {
         "assetId": "dirty_dishes",
-        "actionId": "clean_up"
+        "actionId": "wash_dishes",
+        "autoIf": {
+          "var": "personality.cleanliness",
+          "gte": 3
+        }
       },
-      "_note": "Eating creates the authored Dirty dishes transient, then automatically runs its ordinary Clean up container-transfer action. Eating itself never changes container fill.",
+      "_note": "Eating leaves dirty dishes. A reasonably clean sim carries them straight to the sink; a slob leaves them on the table.",
       "faceTarget": false
     },
     {
@@ -45,15 +49,18 @@
       "name": "Throw away",
       "needGains": {},
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "pickup",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
-        "baseSeconds": 2
+        "baseSeconds": 0.6
       },
       "containerTransfer": {
         "mode": "deposit",
-        "containerAssetId": "garbage_can"
+        "containerAssetId": "garbage_can",
+        "alternativeAssetIds": [
+          "blue_bin"
+        ]
       },
       "_note": "Authored container deposit: carry the exact targeted food/rotten-food transient to a compatible garbage can."
     },
@@ -115,7 +122,7 @@
         "fun": 0.3
       },
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "shower",
       "autonomyEligible": true,
       "primaryNeed": "hygiene",
       "sound": "/sounds/actions/shower.mp3",
@@ -128,7 +135,7 @@
         "hygiene": 2
       },
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "wash",
       "autonomyEligible": true,
       "primaryNeed": "hygiene"
     },
@@ -155,7 +162,7 @@
       "skillGains": {
         "cooking": 0.05
       },
-      "animation": "stand_use",
+      "animation": "cook",
       "autonomyEligible": true,
       "primaryNeed": null,
       "cost": 12,
@@ -209,7 +216,7 @@
       "name": "Use phone",
       "needGains": {},
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "phone_text",
       "autonomyEligible": false,
       "primaryNeed": null,
       "_note": "PROJECT_CONTEXT.md §7.20 V2 — opens the Jobs / Visas phone HUD when the sim reaches the phone."
@@ -223,7 +230,7 @@
       "skillGains": {
         "charisma": 0.03
       },
-      "animation": "Talking",
+      "animation": "phone_call",
       "autonomyEligible": true,
       "primaryNeed": "social",
       "_note": "Open decision #4 — what phone Talk to/Play grant"
@@ -235,7 +242,7 @@
         "fun": 3
       },
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "phone_text",
       "autonomyEligible": true,
       "primaryNeed": "fun"
     },
@@ -331,7 +338,7 @@
       "name": "Leave for work",
       "needGains": {},
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "press",
       "autonomyEligible": true,
       "duration": {
         "baseSeconds": 1
@@ -355,7 +362,7 @@
       "name": "Go visit",
       "needGains": {},
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "press",
       "autonomyEligible": false,
       "duration": {
         "baseSeconds": 1
@@ -364,27 +371,22 @@
     },
     {
       "id": "clean_up",
-      "name": "Clean up",
+      "name": "Put it in the bin",
       "needGains": {},
       "skillGains": {},
-      "animation": "cleaning",
+      "animation": "pickup",
       "autonomyEligible": true,
       "primaryNeed": null,
-      "_note": "Authored deposit action: after cleaning the targeted transient, carry that exact instance to the nearest compatible garbage_can with enough remaining capacity.",
-      "_durationNote": "ROADMAP_NEXT B2-5 — base ~6s, slower when tired (same energy modifier as extinguish/sweep/mop). Duration completion goes through the same agent.stopAction() path as any other stop, so the existing clearedBy/deposit flow above still fires normally.",
+      "_note": "Pick up, carry to the nearest bin with room, drop it in.",
       "duration": {
-        "baseSeconds": 6,
-        "modifiers": [
-          {
-            "var": "needs.energy",
-            "atMin": 1.6,
-            "atMax": 1
-          }
-        ]
+        "baseSeconds": 0.6
       },
       "containerTransfer": {
         "mode": "deposit",
-        "containerAssetId": "garbage_can"
+        "containerAssetId": "garbage_can",
+        "alternativeAssetIds": [
+          "blue_bin"
+        ]
       }
     },
     {
@@ -442,7 +444,7 @@
       "name": "Turn on",
       "needGains": {},
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "press",
       "autonomyEligible": true,
       "primaryNeed": null,
       "duration": {
@@ -456,7 +458,7 @@
       "name": "Turn off",
       "needGains": {},
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "press",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -519,7 +521,7 @@
       "skillGains": {
         "cooking": 0.07
       },
-      "animation": "stand_use",
+      "animation": "cook",
       "autonomyEligible": true,
       "primaryNeed": null,
       "cost": 25,
@@ -595,7 +597,7 @@
         "bladder": -2
       },
       "skillGains": {},
-      "animation": "sit_eat",
+      "animation": "sit_drink",
       "autonomyEligible": true,
       "primaryNeed": null,
       "faceTarget": false,
@@ -773,33 +775,19 @@
       "name": "Take it out",
       "needGains": {},
       "skillGains": {},
-      "animation": "",
+      "animation": "pickup",
       "autonomyEligible": true,
       "primaryNeed": null,
-      "faceTarget": false,
-      "carriedAsset": {
-        "assetId": "garbage_bag",
-        "bone": "mixamorigRightHand"
+      "duration": {
+        "baseSeconds": 0.6
       },
-      "requiredAsset": {
-        "assetId": "door_exterior",
-        "radiusMeters": 20,
-        "visitBefore": true
-      }
-    },
-    {
-      "id": "put_in_the_trash",
-      "name": "Put in the trash",
-      "needGains": {},
-      "skillGains": {},
-      "animation": "",
-      "autonomyEligible": true,
-      "primaryNeed": null,
       "containerTransfer": {
-        "mode": "deposit",
-        "containerAssetId": "garbage_can"
-      },
-      "faceTarget": false
+        "mode": "process",
+        "destinationAssetIds": [
+          "door_exterior"
+        ],
+        "actionId": "toss_outside"
+      }
     },
     {
       "id": "grab_a_beer",
@@ -834,7 +822,7 @@
       "skillGains": {
         "alcoholism": 0.4
       },
-      "animation": "sit_eat",
+      "animation": "sit_drink",
       "autonomyEligible": false,
       "primaryNeed": null,
       "seatAware": true,
@@ -849,7 +837,11 @@
       },
       "emitsEvent": "event_drink_check",
       "faceTarget": false,
-      "_note": "Alcohol slice: consume action mirroring consume_food. Completion leaves an Empty bottle and auto-runs its ordinary Clean up deposit; drinking itself never changes container fill. Fun/social up, small energy dip, bladder pressure."
+      "_note": "Alcohol slice: consume action mirroring consume_food. Completion leaves an Empty bottle and auto-runs its ordinary Clean up deposit; drinking itself never changes container fill. Fun/social up, small energy dip, bladder pressure.",
+      "carriedAsset": {
+        "assetId": "beer",
+        "bone": "mixamorigRightHand"
+      }
     },
     {
       "id": "pour_a_glass_of_wine",
@@ -884,7 +876,7 @@
       "skillGains": {
         "alcoholism": 0.5
       },
-      "animation": "sit_eat",
+      "animation": "sit_drink",
       "autonomyEligible": false,
       "primaryNeed": null,
       "seatAware": true,
@@ -899,7 +891,11 @@
       },
       "emitsEvent": "event_drink_check",
       "faceTarget": false,
-      "_note": "Alcohol slice: pricier, comfier, slower drink than beer with a bigger energy dip."
+      "_note": "Alcohol slice: pricier, comfier, slower drink than beer with a bigger energy dip.",
+      "carriedAsset": {
+        "assetId": "wine",
+        "bone": "mixamorigRightHand"
+      }
     },
     {
       "id": "quit_drinking",
@@ -910,7 +906,7 @@
       "skillGains": {
         "alcoholism": -0.6
       },
-      "animation": "stand_use",
+      "animation": "wash",
       "autonomyEligible": false,
       "primaryNeed": null,
       "cost": 4,
@@ -950,7 +946,7 @@
       "name": "Nuke a frozen lasagna",
       "needGains": {},
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "press",
       "autonomyEligible": true,
       "primaryNeed": null,
       "duration": {
@@ -995,7 +991,7 @@
       "skillGains": {
         "intelligence": 0.06
       },
-      "animation": "stand_use",
+      "animation": "sit_type",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1013,7 +1009,7 @@
       "skillGains": {
         "english": 0.04
       },
-      "animation": "stand_use",
+      "animation": "sit_type",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1033,7 +1029,7 @@
         "intelligence": 0.13,
         "engineering": 0.08
       },
-      "animation": "stand_use",
+      "animation": "sit_type",
       "autonomyEligible": false,
       "primaryNeed": null
     },
@@ -1047,7 +1043,7 @@
       "skillGains": {
         "finance": 0.03
       },
-      "animation": "stand_use",
+      "animation": "sit_type",
       "autonomyEligible": true,
       "primaryNeed": "fun"
     },
@@ -1152,7 +1148,7 @@
         "comfort": 3
       },
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "warm",
       "autonomyEligible": true,
       "primaryNeed": "comfort",
       "duration": {
@@ -1185,7 +1181,7 @@
         "hygiene": -1
       },
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "pet",
       "autonomyEligible": true,
       "primaryNeed": "fun",
       "duration": {
@@ -1221,7 +1217,7 @@
         "bladder": -3
       },
       "skillGains": {},
-      "animation": "sit_eat",
+      "animation": "sit_drink",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1250,7 +1246,7 @@
       "cost": 3,
       "spawnsAsset": {
         "assetId": "donut",
-        "actionId": "consume_food"
+        "actionId": "eat_donut"
       },
       "faceTarget": false,
       "sound": "sounds/fx/till.mp3"
@@ -1305,7 +1301,7 @@
         "alcoholism": 0.5,
         "charisma": 0.1
       },
-      "animation": "stand_use",
+      "animation": "sit_drink",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1313,7 +1309,11 @@
       },
       "consumesFood": true,
       "faceTarget": false,
-      "emitsEvent": "event_drink_check"
+      "emitsEvent": "event_drink_check",
+      "carriedAsset": {
+        "assetId": "shot",
+        "bone": "mixamorigRightHand"
+      }
     },
     {
       "id": "order_beer",
@@ -1378,7 +1378,7 @@
       "skillGains": {
         "charisma": 0.05
       },
-      "animation": "stand_use",
+      "animation": "dj",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1419,7 +1419,11 @@
       "seatAware": true,
       "seatSearch": "nearest",
       "faceTarget": false,
-      "emitsEvent": "event_street_meat"
+      "emitsEvent": "event_street_meat",
+      "carriedAsset": {
+        "assetId": "hotdog",
+        "bone": "mixamorigRightHand"
+      }
     },
     {
       "id": "nap_bench",
@@ -1462,7 +1466,7 @@
       "skillGains": {
         "cooking": 0.14
       },
-      "animation": "stand_use",
+      "animation": "cook",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1487,7 +1491,7 @@
       "skillGains": {
         "fitness": 0.04
       },
-      "animation": "cleaning",
+      "animation": "stand_use",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1505,7 +1509,7 @@
       "skillGains": {
         "english": 0.2
       },
-      "animation": "stand_use",
+      "animation": "sit_write",
       "autonomyEligible": false,
       "primaryNeed": null
     },
@@ -1519,7 +1523,7 @@
       "skillGains": {
         "french": 0.18
       },
-      "animation": "stand_use",
+      "animation": "sit_write",
       "autonomyEligible": false,
       "primaryNeed": null
     },
@@ -1533,7 +1537,7 @@
       "skillGains": {
         "finance": 0.18
       },
-      "animation": "stand_use",
+      "animation": "sit_write",
       "autonomyEligible": false,
       "primaryNeed": null
     },
@@ -1548,7 +1552,7 @@
         "intelligence": 0.18,
         "finance": 0.04
       },
-      "animation": "stand_use",
+      "animation": "sit_write",
       "autonomyEligible": false,
       "primaryNeed": null
     },
@@ -1563,7 +1567,7 @@
       "skillGains": {
         "fitness": 0.22
       },
-      "animation": "lie_sleep",
+      "animation": "lie_press",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1589,7 +1593,7 @@
       "skillGains": {
         "fitness": 0.14
       },
-      "animation": "slap",
+      "animation": "punch",
       "autonomyEligible": true,
       "primaryNeed": "fun",
       "duration": {
@@ -1607,7 +1611,7 @@
       "skillGains": {
         "fitness": 0.12
       },
-      "animation": "extinguishing_fire",
+      "animation": "lift",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1622,7 +1626,7 @@
         "comfort": -1
       },
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "press",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1657,7 +1661,7 @@
         "fun": -1
       },
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "press",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1756,7 +1760,7 @@
       "name": "Enrol (C$900, no refunds, no questions)",
       "needGains": {},
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "press",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1785,7 +1789,7 @@
         "english": 0.08,
         "finance": 0.06
       },
-      "animation": "stand_use",
+      "animation": "sit_write",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1805,7 +1809,7 @@
       "name": "Print your diploma (C$200)",
       "needGains": {},
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "press",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1861,7 +1865,7 @@
       "name": "Go out…",
       "needGains": {},
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "press",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1881,7 +1885,7 @@
       "name": "Take the TTC home",
       "needGains": {},
       "skillGains": {},
-      "animation": "stand_use",
+      "animation": "press",
       "autonomyEligible": false,
       "primaryNeed": null,
       "duration": {
@@ -1908,6 +1912,86 @@
         "baseSeconds": 0.6
       },
       "_note": "Ordered by the phone Transit tab and the door; the trip starts when this completes."
+    },
+    {
+      "id": "wash_dishes",
+      "name": "Wash the dishes",
+      "needGains": {},
+      "skillGains": {},
+      "animation": "pickup",
+      "autonomyEligible": true,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 0.6
+      },
+      "containerTransfer": {
+        "mode": "process",
+        "destinationAssetIds": [
+          "kitchen_sink",
+          "sink"
+        ],
+        "actionId": "do_dishes"
+      },
+      "_note": "§7.83: pick the exact dirty dishes up, carry them to the nearest sink and wash them there."
+    },
+    {
+      "id": "do_dishes",
+      "name": "Doing the dishes",
+      "needGains": {
+        "hygiene": 0.4,
+        "fun": -0.3
+      },
+      "skillGains": {},
+      "animation": "wash",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "_note": "Last step of wash_dishes; no asset offers it directly.",
+      "duration": {
+        "baseSeconds": 5,
+        "modifiers": [
+          {
+            "var": "needs.energy",
+            "atMin": 1.6,
+            "atMax": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "toss_outside",
+      "name": "Out it goes",
+      "needGains": {},
+      "skillGains": {},
+      "animation": "press",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 0.8
+      },
+      "_note": "Last step of take_it_out; no asset offers it directly."
+    },
+    {
+      "id": "eat_donut",
+      "name": "Eat the emotional donut",
+      "needGains": {
+        "fun": 1.5,
+        "comfort": 1
+      },
+      "skillGains": {},
+      "animation": "sit_eat",
+      "autonomyEligible": false,
+      "primaryNeed": null,
+      "duration": {
+        "baseSeconds": 4
+      },
+      "seatAware": true,
+      "seatSearch": "nearest",
+      "consumesFood": true,
+      "faceTarget": false,
+      "carriedAsset": {
+        "assetId": "donut",
+        "bone": "mixamorigRightHand"
+      }
     }
   ]
 }

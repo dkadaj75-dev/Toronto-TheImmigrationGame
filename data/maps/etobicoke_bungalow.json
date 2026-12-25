@@ -564,14 +564,14 @@
       "asset": "dining_chair",
       "pos": [
         9.6,
-        1.75
+        1.65
       ],
-      "rotDeg": 0
+      "rotDeg": 180
     },
     {
       "asset": "dining_chair",
       "pos": [
-        10.9,
+        10.7,
         0.9
       ],
       "rotDeg": 270
