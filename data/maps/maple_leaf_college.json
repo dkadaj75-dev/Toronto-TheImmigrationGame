@@ -17,15 +17,125 @@
       "to": 22
     },
     "crowd": {
-      "max": 3,
+      "max": 9,
       "minutesBetweenArrivals": 70,
       "npcs": [
         "kevin",
         "priya",
-        "camilo",
-        "Mahmoud"
+        "Mahmoud",
+        "wei",
+        "fatima",
+        "arjun",
+        "linh",
+        "ahmed",
+        "chloe",
+        "blessing",
+        "zoe",
+        "dylan",
+        "amara",
+        "stephanie",
+        "jorge",
+        "sunita"
+      ],
+      "doing": [
+        {
+          "do": "attend_lecture",
+          "seconds": [
+            24,
+            60
+          ],
+          "weight": 8
+        },
+        {
+          "do": "sit",
+          "animation": "phone_text",
+          "holding": "smartphone",
+          "seconds": [
+            10,
+            22
+          ],
+          "weight": 1.5
+        },
+        {
+          "do": "sit",
+          "animation": "Reading",
+          "holding": "book",
+          "seconds": [
+            12,
+            28
+          ],
+          "weight": 1.5
+        },
+        {
+          "do": "enrol",
+          "animation": "press",
+          "seconds": [
+            4,
+            8
+          ]
+        },
+        {
+          "do": "water_cooler_gossip",
+          "seconds": [
+            5,
+            10
+          ],
+          "weight": 1.5
+        },
+        {
+          "chat": true,
+          "seconds": [
+            12,
+            28
+          ],
+          "weight": 2
+        },
+        {
+          "animation": "phone_text",
+          "holding": "smartphone",
+          "seconds": [
+            6,
+            14
+          ],
+          "weight": 1.5
+        }
       ]
-    }
+    },
+    "staff": [
+      {
+        "npc": "whitcombe",
+        "pos": [
+          4.25,
+          1.25
+        ],
+        "facingDeg": 0,
+        "doing": [
+          {
+            "animation": "Talking",
+            "seconds": [
+              8,
+              20
+            ],
+            "weight": 4
+          },
+          {
+            "animation": "idle",
+            "seconds": [
+              4,
+              8
+            ]
+          },
+          {
+            "animation": "look_up",
+            "seconds": [
+              3,
+              5
+            ],
+            "weight": 0.6
+          }
+        ]
+      }
+    ]
   },
   "floors": [
     {

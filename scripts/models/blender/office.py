@@ -52,6 +52,16 @@ def weight_rack():
         for i, k in enumerate(ks): o = scan('dumbbell', k * .92, (0, 0, 0), 90 + q.uniform(-3, 3)); turn(o, (14, 0, 0)); move(o, (-W / 2 + .08 + step * (i + .5), y, z))
     sign('rackl', .34, .05, [('PUT THEM BACK, KEVIN', 'oswald-700', .8, '#1b1c1f', .5)], '#ffd23f', (0, .605, .058), tilt=0); finish(768)
 
+def dumbbell():
+    # The pink ones: neoprene over iron, one kilo each, held by the middle.
+    pink = mat('neoprene', '#e85a9b', .62, 0, bump=.35, bscale=220, grime=.12, wear=('#f6a9cb', .35)); grip = mat('grip', '#d6498a', .7, 0, bump=.8, bscale=320); face = plastic('kg', '#fbeef5', .5)
+    lathe([(.0125, -.062), (.0135, -.04), (.0148, 0), (.0135, .04), (.0125, .062)], grip, n=24, axis='x')
+    hexa = [(.037 * math.cos(math.radians(a)), .037 * math.sin(math.radians(a))) for a in range(30, 390, 60)]
+    for s in (-1, 1):
+        prism(hexa, .046, pink, 'zy', at=s * .078, r=.008)
+        t = text('1', (0, 0, 0), .034, face, .002, 'oswald-700', r=.0003); turn(t, (0, 90 * s, 0)); move(t, (s * .1015, 0, 0))
+    finish(256)
+
 def plates(x, y, z, side, sizes):
     p = 0
     for r, t in sizes: lathe([(.028, -t / 2), (r * .55, -t / 2), (r * .62, -t / 2 - .004), (r - .012, -t / 2 - .004), (r, -t / 2 + .004), (r, t / 2 - .004), (r - .012, t / 2 + .004), (r * .62, t / 2 + .004), (r * .55, t / 2), (.028, t / 2)], mat('plate', '#2a2d31', .5, .4, grime=.3, bump=.3, wear=('#6b6f75', .4)), (x + side * (p + t / 2), y, z), 40, axis='x'); p += t + .006
@@ -177,4 +187,4 @@ def diploma_printer():
     sign('dlogo', .52, .10, [('DIPLOMATIC 3000', 'anton-400', .66, '#fbf6ec', .5)], '#7a1f2b', (-.05, .975, .1765)); node('diploma', (-.05, .81, .20)); im, d = paint(700, 500, '#f8f0da'); d.rectangle((16, 16, 684, 484), outline='#b08a3a', width=10); d.rectangle((32, 32, 668, 468), outline='#b08a3a', width=3); ctext(d, 350, 92, 'Maple Leaf College*', font('great-vibes-400', 74), '#3a2a0c'); ctext(d, 350, 165, 'hereby confirms the payment of', font('playfair-display-400', 27), '#3a2a0c'); ctext(d, 350, 235, 'You, probably', font('great-vibes-400', 86), '#1f3f7a'); ctext(d, 350, 310, 'MASTER OF BEING OVERQUALIFIED', font('playfair-display-700', 31), '#3a2a0c'); ctext(d, 350, 440, '*not a real college, very real invoice', font('playfair-display-400', 20), '#8a7a50'); d.ellipse((560, 350, 640, 430), fill='#b3261e')
     o = card((-.05, .822, .275), .42, .30, picture('dipl', put(im, 'dipl'), .7), 'y'); turn(o, (10, 0, 0), (0, .81, .20)); move(o, (0, .012, 0)); node('body'); finish(768)
 
-MODELS = [espresso_machine, punching_bag, weight_rack, bench_press, service_desk, ticket_machine, waiting_chairs, now_serving, water_cooler, filing_cabinet, blackboard, desk, school_desk, study_desk, diploma_printer]
+MODELS = [espresso_machine, punching_bag, weight_rack, dumbbell, bench_press, service_desk, ticket_machine, waiting_chairs, now_serving, water_cooler, filing_cabinet, blackboard, desk, school_desk, study_desk, diploma_printer]

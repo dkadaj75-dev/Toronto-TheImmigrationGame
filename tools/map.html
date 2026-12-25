@@ -181,7 +181,7 @@ async function getJson(u) { const r = await fetch(u); if (!r.ok) throw new Error
 async function boot() {
   setStatus('loading…');
   try {
-    const [list, assets, tuning, textures, stats, simstate, quests, npcs] = await Promise.all([
+    const [list, assets, tuning, textures, stats, simstate, quests, npcs, interactions] = await Promise.all([
       getJson('/api/maps'), getJson(API + 'assets.json'), getJson(API + 'tuning.json'),
       getJson('/api/textures').catch(() => []), // B9-1: texture pickers; resilient if unlisted
       // R1: reference data for the Rental availability condition builder; resilient if unavailable.
@@ -189,8 +189,10 @@ async function boot() {
       getJson(API + 'simstate.json').catch(() => ({ variables: [] })),
       getJson(API + 'quests.json').catch(() => ({ quests: [] })),
       getJson(API + 'npcs.json').catch(() => ({ npcs: [] })),
+      getJson(API + 'interactions.json').catch(() => ({ actions: [] })), // names of what people can do here
     ]);
     state.maps = list.maps;
+    state.interactions = interactions;
     state.assets = assets;
     state.tuning = tuning;
     state.textures = Array.isArray(textures) ? textures : [];
@@ -462,6 +464,8 @@ function distToSegment(px, pz, ax, az, bx, bz) {
 function hitTest(x, z, mode = state.mode) {
   const doc = state.doc;
   if (mode === 'objects') {
+    const worker = (doc.lot?.staff ?? []).findIndex((post) => Math.hypot(post.pos[0] - x, post.pos[1] - z) < 0.25);
+    if (worker >= 0) return { kind: 'staff', index: worker };
     for (let i = doc.placedObjects.length - 1; i >= 0; i--) {
       const r = objectRect(doc.placedObjects[i]);
       if (x >= r.x && x <= r.x + r.w && z >= r.z && z <= r.z + r.d) return { kind: 'object', index: i };
@@ -549,6 +553,10 @@ function rotateSelected() {
     if (assetById(p.asset)?.wallMounted) { setStatus('wall-mounted assets face into the room automatically'); return; }
     pushUndo();
     p.rotDeg = normRot(p.rotDeg + 90);
+  } else if (state.sel?.kind === 'staff') {
+    pushUndo();
+    const post = state.doc.lot.staff[state.sel.index];
+    post.facingDeg = (post.facingDeg + 45) % 360;
   } else if (state.sel?.kind === 'door') {
     pushUndo();
     const d = state.doc.doors[state.sel.index];
@@ -566,6 +574,7 @@ function deleteSelected() {
   if (!s || s.kind === 'spawn') return;
   pushUndo();
   if (s.kind === 'object') state.doc.placedObjects.splice(s.index, 1);
+  if (s.kind === 'staff') { state.doc.lot.staff.splice(s.index, 1); if (!state.doc.lot.staff.length) delete state.doc.lot.staff; }
   if (s.kind === 'floor') state.doc.floors.splice(s.index, 1);
   if (s.kind === 'wall') state.doc.walls.splice(s.index, 1);
   if (s.kind === 'door') state.doc.doors.splice(s.index, 1);
@@ -732,6 +741,16 @@ function redraw() {
     ctx.fillText(p.asset, px + 3, py + 11);
   }
 
+  // people at work
+  (doc.lot?.staff ?? []).forEach((post, i) => {
+    const [px, py] = worldToPx(post.pos[0], post.pos[1]);
+    const th = (post.facingDeg * Math.PI) / 180;
+    ctx.strokeStyle = ctx.fillStyle = state.sel?.kind === 'staff' && state.sel.index === i ? '#ffd166' : '#ff9f43'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, view.s * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.sin(th) * view.s * 0.42, py + Math.cos(th) * view.s * 0.42); ctx.stroke();
+    ctx.font = '10px system-ui'; ctx.fillText(post.npc, px + view.s * 0.24, py + 3);
+  });
+
   // spawn
   {
     const [px, py] = worldToPx(doc.spawn.pos[0], doc.spawn.pos[1]);
@@ -780,7 +799,7 @@ function worldPointerDown(x, z, hint) {
     const hit = hinted ?? hitTest(x, z);
     state.sel = hit;
     if (hit) {
-      const p = state.doc.placedObjects[hit.index];
+      const p = hit.kind === 'staff' ? state.doc.lot.staff[hit.index] : state.doc.placedObjects[hit.index];
       state.drag = { kind: 'move', dx: p.pos[0] - x, dz: p.pos[1] - z, moved: false };
     }
   } else if (state.mode === 'floors') {
@@ -851,6 +870,7 @@ function worldPointerMove(x, z) {
       const snapped = snapWallObject(p, [nx, nz], Math.max(state.doc.gridSize, 0.75));
       if (snapped) { p.pos = snapped.pos; p.rotDeg = snapped.rotDeg; }
     }
+    if (state.sel?.kind === 'staff') state.doc.lot.staff[state.sel.index].pos = [nx, nz];
     if (state.sel?.kind === 'door') state.doc.doors[state.sel.index].at = [nx, nz];
     if (state.sel?.kind === 'window') state.doc.windows[state.sel.index].at = [nx, nz];
     markDirty(); renderInspector();
@@ -1074,11 +1094,44 @@ function getAvailabilityBuilder() {
   return availabilityBuilder;
 }
 
+/** Field lists for people in public places: what they do, and who works there (game/crowdlife.ts). */
+function crowdFields(doc) {
+  const npcs = () => (state.npcs?.npcs ?? []).map((npc) => [npc.id, npc.name]);
+  const here = () => [...new Set((doc.placedObjects ?? []).map((object) => object.asset))].map((id) => [id, assetById(id)?.name ?? id]);
+  const offered = () => [...new Set(here().flatMap(([id]) => assetById(id)?.interactions ?? []))]
+    .map((id) => [id, (state.interactions?.actions ?? []).find((action) => action.id === id)?.name ?? id]);
+  const things = () => (state.assets?.assets ?? []).filter((asset) => asset.carryHandle).map((asset) => [asset.id, asset.name]);
+  const poses = () => Object.keys(state.tuning?.character?.clipMap ?? {}).map((id) => [id, id]);
+  const nameOf = (list, id) => list.find(([value]) => value === id)?.[1] ?? id;
+  // One thing people do here: with an object, near one, or just standing around (game/crowdlife.ts).
+  const how = [
+    { key: 'animation', label: 'Movement', type: 'select', blank: '— the normal one —', options: poses },
+    { key: 'holding', label: 'In their hand', type: 'select', blank: '— nothing —', options: things },
+    { key: 'seconds', label: 'Lasts (seconds)', type: 'pair', placeholders: ['shortest', 'longest'] },
+    { key: 'weight', label: 'How often (1 = normal)', type: 'number' },
+  ];
+  const use = { key: 'do', label: 'Uses something', type: 'select', blank: '— no —', options: offered, hint: 'An action of one of the objects placed here.' };
+  const doing = [
+    { key: 'chat', label: 'Chats with somebody', type: 'check', hint: 'Two people meet and take turns; the pictures in the bubbles are in the Social Editor.' },
+    use,
+    { key: 'at', label: '… or stands near', type: 'select', blank: '— anywhere —', options: here, hint: 'A flat thing (dance floor, rug) is stood on.' },
+    ...how,
+  ];
+  const title = (activity) => activity.chat ? 'Chat' : [activity.do ? nameOf(offered(), activity.do) : activity.at ? `By: ${nameOf(here(), activity.at)}` : 'Standing', activity.animation, activity.holding].filter(Boolean).join(' · ');
+  const staff = [
+    { key: 'npc', label: 'Who', type: 'select', keep: true, options: npcs, hint: 'Always here during opening hours.' },
+    { key: 'pos', label: 'Stands at', type: 'pair', keep: true, placeholders: ['x', 'z'], hint: 'The orange dot on the map: drag it. Behind a counter, customers talk across it.' },
+    { key: 'facingDeg', label: 'Looks towards (degrees)', type: 'number', keep: true, hint: '0 = down the map, 90 = right, 180 = up, 270 = left. R turns the selected one.' },
+    { key: 'doing', label: 'What they do there', type: 'list', addLabel: '+ Add activity', make: () => ({ animation: 'idle', seconds: [5, 10] }), title, fields: [use, ...how] },
+  ];
+  return { npcs, doing, title, staff };
+}
+
 // "Public place" card: a map with a `lot` block shows in the phone's Transit tab (game/travel.ts).
 function renderLotCard(host, doc) {
   if (!window.FieldKit) return;
   host.appendChild(Object.assign(document.createElement('h2'), { textContent: 'Public place (Transit tab)' }));
-  const npcs = () => (state.npcs?.npcs ?? []).map((npc) => [npc.id, npc.name]);
+  const { npcs, doing, title, staff } = crowdFields(doc);
   host.appendChild(window.FieldKit.form(doc, [{ key: 'lot', label: 'Players can travel here', type: 'group', make: () => ({ tagline: '', travelMinutes: 30, fare: 3 }), fields: [
     { key: 'tagline', label: 'One-line description', type: 'area', rows: 2 },
     { key: 'icon', label: 'Picture', type: 'text', placeholder: 'icons/kit/park_bench.png', normalize: normalizeAdImagePath },
@@ -1088,9 +1141,13 @@ function renderLotCard(host, doc) {
       { key: 'from', label: 'Opens (0–24)', type: 'number', keep: true }, { key: 'to', label: 'Closes (0–24)', type: 'number', keep: true, hint: 'Smaller than opening = closes after midnight.' }] },
     { key: 'crowd', label: 'People who hang out here', type: 'group', make: () => ({ max: 3, minutesBetweenArrivals: 45, npcs: [] }), fields: [
       { key: 'max', label: 'At most', type: 'number', keep: true }, { key: 'minutesBetweenArrivals', label: 'Minutes between arrivals', type: 'number' },
-      { key: 'npcs', label: 'Who', type: 'ids', keep: true, options: npcs, hint: `Known people: ${npcs().map(([id]) => id).join(', ')}` }] },
+      { key: 'stayHours', label: 'Stay at least (hours)', type: 'number', hint: 'Blank = 8. A game day lasts a few minutes, so short stays look like a train station.' },
+      { key: 'npcs', label: 'Who', type: 'ids', keep: true, options: npcs, hint: `Known people: ${npcs().map(([id]) => id).join(', ')}` },
+      { key: 'doing', label: 'What they do', type: 'list', addLabel: '+ Add activity', make: () => ({ chat: true, seconds: [10, 25] }), title, fields: doing }] },
+    { key: 'staff', label: 'People who work here', type: 'list', addLabel: '+ Add someone at work', title: (post) => npcs().find(([id]) => id === post.npc)?.[1] ?? post.npc,
+      make: () => ({ npc: npcs()[0]?.[0] ?? '', pos: [...doc.spawn.pos], facingDeg: 0 }), fields: staff },
     { key: 'conditions', label: 'Only open to the player if', type: 'cond', builder: getAvailabilityBuilder },
-  ] }], { path: 'map', onChange: markDirty, onStructural: () => renderInspector() }));
+  ] }], { path: 'map', onChange: () => { markDirty(); redraw(); }, onStructural: () => { renderInspector(); redraw(); } }));
 }
 
 // Renders the "Rental ad" card into `host` for the current map's sparse `rental` block.
@@ -1436,6 +1493,10 @@ function renderInspector() {
     });
     windowAssetRow.append(windowAssetLabel, windowAssetSel);
     host.appendChild(windowAssetRow);
+    host.appendChild(del);
+  } else if (s.kind === 'staff') {
+    host.appendChild(Object.assign(document.createElement('h2'), { textContent: 'Works here' }));
+    host.appendChild(window.FieldKit.form(doc.lot.staff[s.index], crowdFields(doc).staff, { path: `staff.${s.index}`, onChange: () => { markDirty(); redraw(); }, onStructural: () => { renderInspector(); redraw(); } }));
     host.appendChild(del);
   } else if (s.kind === 'spawn') {
     host.appendChild(Object.assign(document.createElement('h2'), { textContent: 'Spawn' }));

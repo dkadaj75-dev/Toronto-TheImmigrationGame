@@ -56,6 +56,18 @@ console.log('npc.test — pending arrival and one-visitor gating');
   check('runtime arrival completion starts visiting', visits.markEntered() && visits.state.phase === 'visiting');
 }
 
+console.log('npc.test — staff and long stays in public places');
+{
+  const visits = make(), hooks = { ...reachable, stays: () => true, minimumHours: () => 8 };
+  visits.invite('amara'); tickMinutes(visits, 5, 12); visits.markEntered();
+  tickMinutes(visits, 60 * 30, 3, hooks);
+  check('someone at work never leaves on their own', visits.state.phase === 'visiting');
+  const stay = make(); stay.invite('amara'); tickMinutes(stay, 5, 12, hooks); stay.markEntered();
+  check('a crowd member stays at least as long as the place says', stay.state.resolvedVisitDurationMinutes === 8 * 60);
+  tickMinutes(stay, 8 * 60 - 1, 12, { ...hooks, stays: () => false }); check('until the time is up', stay.state.phase === 'visiting');
+  tickMinutes(stay, 1, 12, { ...hooks, stays: () => false }); check('and then goes', stay.state.phase === 'leaving');
+}
+
 console.log('npc.test — arrival waits for the invited rig to become ready');
 {
   const visits = make();

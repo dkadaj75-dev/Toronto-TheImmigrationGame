@@ -1,6 +1,7 @@
 // data.ts — single entry point for the "databases" (design pillar #2: data-driven everything).
 // Loads data/*.json and, in dev, polls for changes so tuning edits hot-reload into a running game.
 
+import type { CrowdActivity, StaffPost } from './crowdlife';
 import type { Gesture } from './gestures';
 import type { NotificationsData } from './notifications';
 import { publicUrl } from './urls';
@@ -279,6 +280,8 @@ export interface MovingPart {
   states?: string[];
   /** Turns per second while in use (washer drum, fan). */
   spin?: number;
+  /** While in use it is wherever the user's two hands are (a barbell). */
+  inHands?: boolean;
 }
 
 export interface AssetDef {
@@ -433,6 +436,8 @@ export interface AssetDef {
   placeableOnSurface?: boolean;
   /** Model-local XYZ point aligned exactly to a character bone while this asset is carried. */
   carryHandle?: [number, number, number];
+  /** Comes in twos: whoever takes it has one in each hand (dumbbells). */
+  pair?: boolean;
   /** Bone used when this asset is carried automatically (for example spawned food). Absent uses
    * the canonical right hand; action-authored carriedAsset.bone still overrides for that action. */
   carryBone?: string;
@@ -828,7 +833,17 @@ export interface LotConfig {
   /** Unmet = listed but locked, with the requirement shown. */
   conditions?: Condition;
   /** People who hang out here. `npcs` absent = anybody available. */
-  crowd?: { max: number; npcs?: string[]; minutesBetweenArrivals?: number };
+  crowd?: {
+    max: number;
+    npcs?: string[];
+    minutesBetweenArrivals?: number;
+    /** Nobody leaves sooner than this many hours after coming in. */
+    stayHours?: number;
+    /** What they do here (game/crowdlife.ts). */
+    doing?: CrowdActivity[];
+  };
+  /** People who work here: always present, always at their spot. */
+  staff?: StaffPost[];
 }
 
 export interface MapData {
@@ -930,6 +945,8 @@ export interface CharacterTuning {
   gestures?: Record<string, Gesture>;
   /** extra GLBs whose clips are merged in (Mixamo-style one-clip-per-file exports; must share the model's skeleton) */
   animationPaths?: string[];
+  /** GLB with bones and clips only, borrowed by every character file that has no clips of its own (game/sharedclips.ts). */
+  sharedClips?: string;
   /** Sims-style overhead marker (§7.7). All fields sparse/optional — see game/marker.ts's
    *  MARKER_DEFAULTS for the fallback values applied when absent. */
   marker?: MarkerTuning;

@@ -17,15 +17,128 @@
       "to": 24
     },
     "crowd": {
-      "max": 3,
+      "max": 9,
       "minutesBetweenArrivals": 60,
       "npcs": [
-        "coach_berta",
         "kevin",
         "camilo",
-        "jean_guy"
+        "jean_guy",
+        "liam",
+        "dmitri",
+        "chantal",
+        "kofi",
+        "steve",
+        "zoe",
+        "ahmed",
+        "duncan",
+        "graham",
+        "wei",
+        "amara"
+      ],
+      "doing": [
+        {
+          "do": "run_treadmill",
+          "seconds": [
+            16,
+            34
+          ],
+          "weight": 4
+        },
+        {
+          "do": "lift_dumbbells",
+          "seconds": [
+            12,
+            24
+          ],
+          "weight": 4
+        },
+        {
+          "do": "bench_press",
+          "seconds": [
+            12,
+            24
+          ],
+          "weight": 3
+        },
+        {
+          "do": "punch_landlord",
+          "seconds": [
+            10,
+            20
+          ],
+          "weight": 3
+        },
+        {
+          "do": "water_cooler_gossip",
+          "seconds": [
+            5,
+            10
+          ],
+          "weight": 1.5
+        },
+        {
+          "at": "mirror",
+          "animation": "phone_text",
+          "holding": "smartphone",
+          "seconds": [
+            6,
+            12
+          ],
+          "weight": 1.5
+        },
+        {
+          "chat": true,
+          "seconds": [
+            12,
+            28
+          ],
+          "weight": 2
+        },
+        {
+          "animation": "phone_text",
+          "holding": "smartphone",
+          "seconds": [
+            6,
+            14
+          ],
+          "weight": 1.5
+        }
       ]
-    }
+    },
+    "staff": [
+      {
+        "npc": "coach_berta",
+        "pos": [
+          6.75,
+          5.0
+        ],
+        "facingDeg": 0,
+        "doing": [
+          {
+            "animation": "idle",
+            "seconds": [
+              5,
+              10
+            ],
+            "weight": 2
+          },
+          {
+            "animation": "angry",
+            "seconds": [
+              3,
+              5
+            ]
+          },
+          {
+            "animation": "Talking",
+            "seconds": [
+              4,
+              7
+            ]
+          }
+        ]
+      }
+    ]
   },
   "floors": [
     {

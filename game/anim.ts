@@ -64,9 +64,10 @@ export class AnimController {
   }
 
   /** Cross-fade to the clip for a logical state. Unmapped states fall back to idle. `contact` tells
-   *  the state's hand gesture where the used thing is. */
-  play(state: string, contact?: Contact) {
-    this.gestures.play(this.tuning.gestures?.[state], contact);
+   *  the state's hand gesture where the used thing is; `phase` (0..1) starts part-way through the loop,
+   *  so a room full of people does not move in step. */
+  play(state: string, contact?: Contact, phase = 0) {
+    this.gestures.play(this.tuning.gestures?.[state], contact, phase);
     if (state === this.state) return;
     this.state = state;
 
@@ -82,7 +83,8 @@ export class AnimController {
 
     const next = this.actionFor(clip);
     if (next === this.currentAction) return; // two states mapped to the same clip
-    next.reset(); // restart from frame 0; timeScale persists (setWalkSpeed owns the walk rate)
+    next.reset(); // timeScale persists (setWalkSpeed owns the walk rate)
+    next.time = phase * clip.duration;
     next.setEffectiveWeight(1);
     next.play();
     if (this.currentAction) this.currentAction.crossFadeTo(next, this.tuning.crossFadeSeconds, false);

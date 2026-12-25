@@ -65,34 +65,37 @@ const people = JSON.parse(readFileSync(join(root, 'data/npcs.json'), 'utf8')).np
     import * as THREE from '/node_modules/.vite/deps/three.js';
     import { loadRiggedCharacter } from '/game/world.ts';
     import { applyLook } from '/game/npclook.ts';
-    window.portrait = async (npc, tuning) => {
-      const { model } = await loadRiggedCharacter({ ...tuning, meshPath: npc.mesh });
+    import { AnimController } from '/game/anim.ts';
+    import { prepareRenderer, makeReflections } from '/game/lighting.ts';
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(576, 576); prepareRenderer(renderer, { exposure: 1.02 });
+    const reflections = makeReflections(renderer);
+    const WALLS = ['#6f93a8', '#93789f', '#b08a66', '#6f9a78', '#a8707a', '#7c84b4', '#a8965e', '#5f8f93'];
+    window.portrait = async (npc, tuning, index) => {
+      const { model, clips } = await loadRiggedCharacter({ ...tuning, meshPath: npc.mesh });
       applyLook(model, npc.look);
       await new Promise((done) => setTimeout(done, 400));
-      // Models rest in a T-pose: swing the upper arms down to the sides.
-      model.updateMatrixWorld(true);
-      const bones = []; model.traverse((node) => { if (node.isBone && /upper_?arm|(left|right)arm$/i.test(node.name) && !/twist/i.test(node.name) && !/upper_?arm|(left|right)arm$/i.test(node.parent?.name ?? '')) bones.push(node); });
-      for (const bone of bones) {
-        const from = bone.getWorldPosition(new THREE.Vector3()), side = Math.sign(from.x - model.position.x) || 1;
-        const next = bone.children.find((child) => child.isBone); if (!next) continue;
-        const along = next.getWorldPosition(new THREE.Vector3()).sub(from).normalize();
-        const swing = new THREE.Quaternion().setFromUnitVectors(along, new THREE.Vector3(side * 0.22, -1, 0.05).normalize());
-        const parent = bone.parent.getWorldQuaternion(new THREE.Quaternion());
-        bone.quaternion.premultiply(parent.clone().invert().multiply(swing).multiply(parent));
-        bone.updateMatrixWorld(true);
-      }
-      const scene = new THREE.Scene(); scene.background = new THREE.Color(npc.look?.colors?.top ?? '#33405c').lerp(new THREE.Color('#1c2436'), 0.55);
-      const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(1.5, 3, 4);
-      scene.add(model, new THREE.AmbientLight(0xffffff, 1.6), sun); scene.updateMatrixWorld(true);
-      const height = tuning.heightMeters * (npc.look?.heightScale ?? 1);
-      const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 20); camera.position.set(0.35, height * 0.98, 1.75); camera.lookAt(0, height * 0.9, 0);
-      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(192, 192); renderer.render(scene, camera);
-      const png = renderer.domElement.toDataURL('image/png').split(',')[1]; renderer.dispose(); return png;
+      const anim = new AnimController(model, clips, { ...tuning, clipMap: npc.clipMap ?? tuning.clipMap });
+      anim.play('idle'); anim.update(0.4);
+      const scene = new THREE.Scene(); scene.background = new THREE.Color(WALLS[index % WALLS.length]);
+      scene.environment = reflections; scene.environmentIntensity = 0.8;
+      const sun = new THREE.DirectionalLight(0xfff1e0, 2.2); sun.position.set(1.6, 3, 3.2);
+      const rim = new THREE.DirectionalLight(0xcfe0ff, 1.1); rim.position.set(-2.5, 2.5, -2);
+      scene.add(model, sun, rim, new THREE.HemisphereLight(0xe6eefb, 0xb09880, 0.9)); scene.updateMatrixWorld(true);
+      let head = null; model.traverse((node) => { if (!head && /head$|spine\\.?006$/i.test(node.name)) head = node; });
+      const at = head ? head.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, tuning.heightMeters * 0.9, 0);
+      const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 20);
+      camera.position.set(at.x + 0.34, at.y + 0.09, at.z + 1.32); camera.lookAt(at.x + 0.005, at.y + 0.035, at.z);
+      renderer.render(scene, camera);
+      const small = document.createElement('canvas'); small.width = small.height = 192;
+      const ctx = small.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(renderer.domElement, 0, 0, 192, 192);
+      return small.toDataURL('image/png').split(',')[1];
     };` });
   await page.waitForFunction(() => window.portrait);
   const tuning = JSON.parse(readFileSync(join(root, 'data/tuning.json'), 'utf8')).character;
   mkdirSync(join(root, 'public/npcs'), { recursive: true });
-  for (const npc of people) writeFileSync(join(root, 'public', npc.portrait), Buffer.from(await page.evaluate(([n, t]) => window.portrait(n, t), [npc, tuning]), 'base64'));
+  const everyone = JSON.parse(readFileSync(join(root, 'data/npcs.json'), 'utf8')).npcs.map((npc) => npc.id);
+  for (const npc of people) writeFileSync(join(root, 'public', npc.portrait), Buffer.from(await page.evaluate(([n, t, i]) => window.portrait(n, t, i), [npc, tuning, everyone.indexOf(npc.id)]), 'base64'));
   console.log(`${people.length} portraits`);
   await browser.close();
 })();

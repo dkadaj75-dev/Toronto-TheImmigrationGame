@@ -16,15 +16,138 @@
       "to": 21
     },
     "crowd": {
-      "max": 3,
-      "minutesBetweenArrivals": 80,
+      "max": 9,
+      "minutesBetweenArrivals": 70,
       "npcs": [
         "priya",
         "jean_guy",
         "dona_gloria",
-        "amara"
+        "amara",
+        "walt",
+        "oksana",
+        "mei",
+        "wei",
+        "fatima",
+        "arjun",
+        "linh",
+        "jorge",
+        "blessing",
+        "sunita",
+        "tenzin",
+        "dylan",
+        "ahmed",
+        "chloe",
+        "whitcombe",
+        "harpreet",
+        "zoe"
+      ],
+      "doing": [
+        {
+          "do": "study_english",
+          "seconds": [
+            18,
+            45
+          ],
+          "weight": 5
+        },
+        {
+          "do": "sit",
+          "animation": "Reading",
+          "holding": "book",
+          "seconds": [
+            18,
+            45
+          ],
+          "weight": 5
+        },
+        {
+          "do": "read_book",
+          "seconds": [
+            6,
+            14
+          ],
+          "weight": 4
+        },
+        {
+          "at": "rug",
+          "animation": "idle",
+          "seconds": [
+            6,
+            10
+          ],
+          "weight": 0.6
+        },
+        {
+          "do": "water_cooler_gossip",
+          "seconds": [
+            5,
+            10
+          ],
+          "weight": 1.5
+        },
+        {
+          "chat": true,
+          "seconds": [
+            12,
+            28
+          ],
+          "weight": 2
+        },
+        {
+          "animation": "phone_text",
+          "holding": "smartphone",
+          "seconds": [
+            6,
+            14
+          ],
+          "weight": 1.5
+        }
       ]
-    }
+    },
+    "staff": [
+      {
+        "npc": "margaret",
+        "pos": [
+          11.125,
+          4.875
+        ],
+        "facingDeg": 270,
+        "doing": [
+          {
+            "do": "refresh_ircc",
+            "animation": "sit_type",
+            "seconds": [
+              16,
+              34
+            ],
+            "weight": 4
+          },
+          {
+            "do": "read_book",
+            "seconds": [
+              6,
+              12
+            ],
+            "weight": 1.5
+          },
+          {
+            "animation": "idle",
+            "seconds": [
+              5,
+              10
+            ]
+          },
+          {
+            "animation": "look_up",
+            "seconds": [
+              3,
+              5
+            ],
+            "weight": 0.5
+          }
+        ]
+      }
+    ]
   },
   "floors": [
     {
@@ -354,6 +477,14 @@
         8.15
       ],
       "rotDeg": 180
+    },
+    {
+      "asset": "desk",
+      "pos": [
+        10.35,
+        4.85
+      ],
+      "rotDeg": 90
     }
   ],
   "music": [

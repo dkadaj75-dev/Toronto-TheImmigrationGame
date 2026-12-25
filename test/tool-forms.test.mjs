@@ -92,11 +92,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 {
   const t = await open('social'); const tool = t.window.SocialTool;
   check('social: rendering leaves both files untouched', same(tool.state.npcs, data('npcs.json')) && same(tool.state.social, data('social.json')));
-  t.set('npc.amara.bio', 'New bio'); t.set('npc.amara.look.colors.top', '#123456');
+  t.set('npc.amara.bio', 'New bio'); t.set('npc.Mahmoud.look.colors.top', '#123456'); t.set('social.chat.topics', 'icons/talk/rent.svg\nicons/talk/skull.svg');
   const index = tool.state.social.interactions.findIndex((entry) => entry.id === 'buy_round'); t.set(`interactions.${index}.cost`, '20');
   await tool.save();
-  const amara = t.puts['npcs.json'].npcs.find((npc) => npc.id === 'amara');
-  check('social: bio, clothes and price are saved', amara.bio === 'New bio' && amara.look.colors.top === '#123456' && t.puts['social.json'].interactions[index].cost === 20);
+  const saved = (id) => t.puts['npcs.json'].npcs.find((npc) => npc.id === id);
+  check('social: speech bubble pictures are saved', t.puts['social.json'].chat.topics.join() === 'icons/talk/rent.svg,icons/talk/skull.svg');
+  check('social: bio, clothes and price are saved', saved('amara').bio === 'New bio' && saved('Mahmoud').look.colors.top === '#123456' && t.puts['social.json'].interactions[index].cost === 20);
 }
 // ---- quests, career
 {
@@ -111,8 +112,13 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const t = await open('map', '?map=la_rumba');
   const select = t.doc.querySelector('#map-select'); select.value = 'la_rumba'; select.dispatchEvent(new t.window.Event('change')); await new Promise((r) => setTimeout(r, 80));
   check('map: the lot card shows the live opening hours', t.find('map.lot.openHours.from')?.value === String(data('maps/la_rumba.json').lot.openHours.from), t.find('map.lot.openHours.from')?.value);
-  t.set('map.lot.fare', '5'); t.doc.querySelector('#save').click(); await new Promise((r) => setTimeout(r, 40));
-  check('map: the fare is saved', t.puts['maps/la_rumba.json']?.lot.fare === 5);
+  t.set('map.lot.fare', '5'); t.set('map.lot.crowd.doing.0.weight', '7'); t.set('map.lot.staff.0.pos.0', '3.5');
+  t.doc.querySelector('#save').click(); await new Promise((r) => setTimeout(r, 40));
+  const saved = t.puts['maps/la_rumba.json']?.lot, before = data('maps/la_rumba.json').lot;
+  check('map: the fare is saved', saved?.fare === 5);
+  check('map: what people do and where staff stand is saved, the rest stays', saved?.crowd.doing[0].weight === 7 && saved.staff[0].pos[0] === 3.5 && saved.staff[0].pos[1] === before.staff[0].pos[1]
+    && same(saved.crowd.doing.slice(1), before.crowd.doing.slice(1)));
+  check('map: no page errors', !t.errors.length, t.errors[0]);
   const a = await open('assets'); a.click('[data-asset-id="fridge"]');
   a.set('asset.movingParts.0.angleDeg', '-60'); a.doc.querySelector('#save').click(); await new Promise((r) => setTimeout(r, 40));
   check('assets: the door angle is saved', a.puts['assets.json']?.assets.find((asset) => asset.id === 'fridge')?.movingParts[0].angleDeg === -60);

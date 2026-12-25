@@ -13,11 +13,14 @@ import type { SimStats } from './stats';
 import type { AutonomyExtraCandidate } from './autonomy';
 import type { SocialRuntime } from './socialruntime';
 import { levelName, type InteractionDef, type SocialData } from './social';
-import { isNpcAvailable, NpcVisitorController, type NpcDef, type NpcVisitorControllerOptions } from './npc';
+import { NpcVisitorController, type NpcDef, type NpcVisitorControllerOptions } from './npc';
 import { availableSocialInteractions, matchesSocialTarget, pairedAssetPositions, SocialInteractionSession, socialActionDef, socialAnimationFor, socialNpcActionDef, socialRoutingDecision, socialScoringTarget, socialTargetList } from './social-interactions';
 import { mutualFacingDeg, usePoseFor } from './facing';
 import { isActionAvailable } from './quests';
-import { isWalkable, cellCenter, worldToCell } from './nav';
+import { isWalkable, worldToCell } from './nav';
+import { createCrowd } from './crowd';
+import { chatRules } from './crowdlife';
+import type { Bubbles } from './bubbles';
 
 export interface SocialStageDeps {
   sim: THREE.Group;
@@ -27,6 +30,7 @@ export interface SocialStageDeps {
   visitorOptions: Omit<NpcVisitorControllerOptions, 'getArrivalSpot' | 'onCallFallback' | 'feedback'>;
   onGuestCallFallback: NonNullable<NpcVisitorControllerOptions['onCallFallback']>;
   notify(eventId: string, title: string, body?: string): void;
+  bubbles: Bubbles;
   /** Completed-interaction hook: event firing, counters, contacts. */
   onCompleted(npc: NpcDef, interaction: InteractionDef): void;
 }
@@ -34,8 +38,9 @@ export interface SocialStageDeps {
 export interface PresentPerson { npc: NpcDef; object: THREE.Group; controller: NpcVisitorController }
 export type SocialStage = ReturnType<typeof createSocialStage>;
 
-const DEFAULT_ARRIVAL_GAP_MINUTES = 45;
 const DEFAULT_CONVERSATION_METERS = 0.8;
+/** Closer than this (a hug, a kiss), and nobody does it across a counter. */
+const ARMS_LENGTH_METERS = 0.7;
 
 export function createSocialStage(rt: Runtime, deps: SocialStageDeps) {
   const { sim, agent, stats, social } = deps;
@@ -52,10 +57,10 @@ export function createSocialStage(rt: Runtime, deps: SocialStageDeps) {
   let announcedGuestId: string | null = null;
 
   /** People at the current community lot; empty at home. */
-  let crowd: NpcVisitorController[] = [];
-  let crowdClockMinutes = 0;
+  const crowd = createCrowd(rt, { sim, agent, visitorOptions: deps.visitorOptions, bubbles: deps.bubbles });
+  agent.isSpotTaken = crowd.isTaken;
 
-  const controllers = () => [guest, ...crowd];
+  const controllers = () => [guest, ...crowd.controllers()];
   const npcOf = (controller: NpcVisitorController): NpcDef | null =>
     npcs().find((npc) => npc.id === controller.state.npcId) ?? null;
   const present = (): PresentPerson[] => controllers().flatMap((controller) => {
@@ -66,56 +71,11 @@ export function createSocialStage(rt: Runtime, deps: SocialStageDeps) {
   const personFor = (npcId: string) => present().find((person) => person.npc.id === npcId) ?? null;
   const people = () => controllers().flatMap((controller) => controller.visitorObject ?? []);
 
-  // --- crowds ------------------------------------------------------------------------------------
-  /** A random walkable spot, so a lot is already lived-in when the player walks in. */
-  const randomSpot = (): { pos: [number, number]; facingDeg: number } | null => {
-    const grid = rt.grid;
-    for (let attempt = 0; attempt < 60; attempt++) {
-      const cell = { col: Math.floor(Math.random() * grid.cols), row: Math.floor(Math.random() * grid.rows) };
-      if (!isWalkable(grid, cell)) continue;
-      const pos = cellCenter(grid, cell);
-      if (Math.hypot(pos[0] - sim.position.x, pos[1] - sim.position.z) < 1) continue;
-      return { pos, facingDeg: Math.random() * 360 };
-    }
-    return null;
-  };
-  const inviteStranger = (immediately: boolean): void => {
-    const config = rt.data.map.lot?.crowd;
-    if (!config) return;
-    const taken = new Set(controllers().map((controller) => controller.state.npcId));
-    const pool = npcs().filter((npc) => !taken.has(npc.id)
-      && (!config.npcs?.length || config.npcs.includes(npc.id))
-      && isNpcAvailable(rt.gameSeconds / 3600, npc.availableHours));
-    const npc = pool[Math.floor(Math.random() * pool.length)];
-    if (!npc) return;
-    const idle = crowd.find((controller) => controller.canInvite());
-    const controller: NpcVisitorController = idle ?? new NpcVisitorController({
-      ...deps.visitorOptions,
-      getArrivalSpot: () => (startsInside.has(controller) ? randomSpot() : null),
-    });
-    if (!idle) crowd.push(controller);
-    if (immediately) { startsInside.add(controller); controller.inviteNow(npc.id); }
-    else { startsInside.delete(controller); controller.invite(npc.id); }
-  };
-  const startsInside = new WeakSet<NpcVisitorController>();
-
-  const clearCrowd = () => { for (const controller of crowd) controller.clear(); crowd = []; };
   /** Call after every map switch: fills a lot with people, empties the room at home. */
   const onMapChanged = () => {
-    clearCrowd();
     guest.clear();
     announcedGuestId = null;
-    crowdClockMinutes = 0;
-    const max = rt.data.map.lot?.crowd?.max ?? 0;
-    for (let i = 0; i < Math.ceil(max * 0.7); i++) inviteStranger(true);
-  };
-  const tickCrowd = (gameMinutes: number) => {
-    const config = rt.data.map.lot?.crowd;
-    if (!config) return;
-    crowdClockMinutes += gameMinutes;
-    if (crowdClockMinutes < (config.minutesBetweenArrivals ?? DEFAULT_ARRIVAL_GAP_MINUTES)) return;
-    crowdClockMinutes = 0;
-    if (crowd.filter((controller) => !controller.canInvite()).length < config.max) inviteStranger(false);
+    crowd.fill([]);
   };
 
   // --- player interactions -----------------------------------------------------------------------
@@ -145,6 +105,8 @@ export function createSocialStage(rt: Runtime, deps: SocialStageDeps) {
     const person = personFor(npc.id);
     if (!person) return false;
     let target: THREE.Object3D = person.object;
+    const close = (interaction.distanceMeters ?? DEFAULT_CONVERSATION_METERS) < ARMS_LENGTH_METERS;
+    person.object.userData.talkFrom = close ? undefined : crowd.talkSpot(npc.id) ?? undefined;
     let targetDef: AssetDef | undefined;
     const wanted = socialTargetList(interaction);
     if (wanted.length) {
@@ -191,6 +153,20 @@ export function createSocialStage(rt: Runtime, deps: SocialStageDeps) {
     else if (free(...theirs)) { other.position.x = theirs[0]; other.position.z = theirs[1]; }
   };
 
+  /** While the player talks to somebody, both have something to say. */
+  let bubbleClock = 0, playersTurn = false;
+  const tickBubbles = (sdt: number): void => {
+    const other = partner?.visitorObject;
+    if (!session.active || !other || agent.current?.action !== session.active.action || paired) { bubbleClock = 0; return; }
+    bubbleClock -= sdt;
+    if (bubbleClock > 0) return;
+    const { secondsPerTurn, bubbleSeconds, bubbleMeters, topics } = chatRules(socialData().chat);
+    const pictures = session.active.interaction.topics?.length ? session.active.interaction.topics : topics;
+    bubbleClock = secondsPerTurn;
+    playersTurn = !playersTurn;
+    if (pictures.length) deps.bubbles.show(playersTurn ? sim : other, pictures[Math.floor(Math.random() * pictures.length)], bubbleSeconds, bubbleMeters);
+  };
+
   /** 'notSocial' = not ours; 'waiting' = both must reach the asset first; 'gone' = they left;
    *  'talking' = begins now, face to face. */
   const onArrival = (a: ActiveAction): 'notSocial' | 'waiting' | 'gone' | 'talking' => {
@@ -228,7 +204,7 @@ export function createSocialStage(rt: Runtime, deps: SocialStageDeps) {
   };
 
   return {
-    guest, session, present, people, interactionsFor, order, onArrival, tickRendezvous, onMapChanged,
+    guest, crowd, session, present, people, interactionsFor, order, onArrival, tickRendezvous, onMapChanged,
     isSocialAction: (action: ActionDef) => session.active?.action === action,
     /** Movement agents of everyone else on the map (their actions open fridges too). */
     agents: () => controllers().flatMap((controller) => controller.visitorAgent ?? []),
@@ -262,8 +238,9 @@ export function createSocialStage(rt: Runtime, deps: SocialStageDeps) {
         })));
     },
     update(sdt: number, clockScale: number): void {
-      tickCrowd((sdt * clockScale) / 60);
-      for (const controller of controllers()) controller.update(sdt, clockScale);
+      guest.update(sdt, clockScale);
+      crowd.update(sdt, clockScale, [guest.state.npcId]);
+      tickBubbles(sdt);
       const phase = guest.state.phase;
       if (phase === 'visiting' && announcedGuestId !== guest.state.npcId) {
         announcedGuestId = guest.state.npcId;

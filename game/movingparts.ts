@@ -51,6 +51,8 @@ export function partUsesState(part: MovingPart, stateId: string | undefined): bo
 interface LivePart {
   part: MovingPart; node: THREE.Object3D; motion: PartMotion;
   basePosition: THREE.Vector3; baseQuaternion: THREE.Quaternion;
+  /** `inHands` parts: where the hands were last, in the part's own parent. */
+  held?: THREE.Vector3;
 }
 
 const AXES = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
@@ -85,7 +87,9 @@ export class MovingPartsController {
     for (const live of this.partsOf(object) ?? []) if (partUsesAction(live.part, actionId)) live.motion.trigger();
   }
 
-  update(sdt: number, objects: readonly THREE.Object3D[], activeActions: ReadonlyMap<THREE.Object3D, readonly string[]>): void {
+  /** `handsOn` = the point between the hands of whoever uses an object. */
+  update(sdt: number, objects: readonly THREE.Object3D[], activeActions: ReadonlyMap<THREE.Object3D, readonly string[]>,
+    handsOn: (object: THREE.Object3D) => THREE.Vector3 | null = () => null): void {
     if (sdt <= 0) return;
     for (const object of objects) {
       const parts = this.partsOf(object);
@@ -95,16 +99,19 @@ export class MovingPartsController {
       const state = this.stateOf(object, def);
       for (const live of parts) {
         const inUse = actions.some((id) => partUsesAction(live.part, id)) || partUsesState(live.part, state);
-        if (live.motion.update(sdt, inUse)) this.apply(live);
+        const moved = live.motion.update(sdt, inUse);
+        if (live.part.inHands && inUse) { const at = handsOn(object); if (at) live.held = live.node.parent!.worldToLocal(at); }
+        if (moved || (live.held && live.motion.openness > 0)) this.apply(live);
       }
     }
   }
 
-  private apply({ part, node, motion, basePosition, baseQuaternion }: LivePart): void {
+  private apply({ part, node, motion, basePosition, baseQuaternion, held }: LivePart): void {
     const degrees = (part.angleDeg ?? 0) * motion.openness + motion.spinTurns * 360;
     turn.setFromAxisAngle(AXES[part.axis ?? 'y'], THREE.MathUtils.degToRad(degrees));
     node.quaternion.copy(baseQuaternion).multiply(turn);
     node.position.copy(basePosition);
     if (part.slide) node.position.addScaledVector(new THREE.Vector3(...part.slide), motion.openness);
+    if (held) node.position.lerp(held, motion.openness);
   }
 }

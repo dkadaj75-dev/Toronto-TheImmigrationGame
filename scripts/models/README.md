@@ -19,7 +19,7 @@ pip install bpy fonttools brotli
 | 3 | `blender/*.py` | one function per thing (`home`, `food`, `town`, `office`, `critters`); `kit.py` holds the shared modelling and baking helpers, `art.py` paints the pictures |
 | 4 | `post.mjs` | packs the result: small vertices, WebP textures |
 
-Also here: `trees.cjs` grows the two street trees with ez-tree, and `icons.cjs` (`npm run icons`, needs the dev
+Also here: `people/` makes the townsfolk ([its own README](people/README.md)), `trees.cjs` grows the two street trees with ez-tree, and `icons.cjs` (`npm run icons`, needs the dev
 server on 5173) photographs every asset for the catalog and everyone's face for the phone.
 
 **Rules for a recipe**: real metres, origin on the floor in the middle, front towards +Z. Anything that opens or turns

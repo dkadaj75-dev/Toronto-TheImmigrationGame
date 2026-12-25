@@ -199,6 +199,7 @@
   },
   "character": {
     "meshPath": "/models/Natalia.glb",
+    "sharedClips": "/models/people/clips.glb",
     "heightMeters": 1.55,
     "yawOffsetDeg": 0,
     "crossFadeSeconds": 0.25,

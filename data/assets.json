@@ -3086,12 +3086,9 @@
       "movingParts": [
         {
           "node": "barbell",
-          "slide": [
-            0,
-            0.25,
-            0.1
-          ],
-          "openSeconds": 0.9
+          "inHands": true,
+          "openSeconds": 0.8,
+          "closeSeconds": 0.7
         }
       ],
       "usePose": {
@@ -4333,6 +4330,30 @@
       "meshFit": {
         "realSize": true
       }
+    },
+    {
+      "id": "dumbbell",
+      "name": "One-kilo dumbbell (pink)",
+      "category": "transient",
+      "mesh": "models/kit/dumbbell.glb",
+      "buyPrice": 0,
+      "sellPrice": 0,
+      "environmentScore": 0,
+      "footprint": [
+        0.21,
+        0.08
+      ],
+      "interactions": [],
+      "buyable": false,
+      "carryHandle": [
+        0,
+        -0.085,
+        -0.032
+      ],
+      "meshFit": {
+        "realSize": true
+      },
+      "pair": true
     },
     {
       "id": "newspaper",

@@ -17,17 +17,149 @@
       "to": 23
     },
     "crowd": {
-      "max": 4,
-      "minutesBetweenArrivals": 50,
+      "max": 10,
+      "minutesBetweenArrivals": 60,
       "npcs": [
         "amara",
         "Mahmoud",
         "dona_gloria",
         "priya",
         "kevin",
-        "brad"
+        "brad",
+        "jean_guy",
+        "harpreet",
+        "walt",
+        "steve",
+        "oksana",
+        "liam",
+        "mei",
+        "wei",
+        "fatima",
+        "dmitri",
+        "arjun",
+        "ahmed",
+        "zoe",
+        "graham",
+        "sunita",
+        "dylan",
+        "jorge",
+        "linh",
+        "blessing",
+        "stephanie",
+        "tenzin"
+      ],
+      "doing": [
+        {
+          "do": "sit",
+          "animation": "sit_drink",
+          "holding": "double_double",
+          "seconds": [
+            16,
+            40
+          ],
+          "weight": 6
+        },
+        {
+          "do": "sit",
+          "animation": "sit_eat",
+          "holding": "donut",
+          "seconds": [
+            12,
+            24
+          ],
+          "weight": 3
+        },
+        {
+          "do": "sit",
+          "animation": "Reading",
+          "holding": "newspaper",
+          "seconds": [
+            16,
+            36
+          ],
+          "weight": 2
+        },
+        {
+          "do": "order_double_double",
+          "animation": "stand_use",
+          "seconds": [
+            5,
+            10
+          ],
+          "weight": 4
+        },
+        {
+          "at": "menu_board",
+          "animation": "idle",
+          "seconds": [
+            5,
+            10
+          ],
+          "weight": 1.5
+        },
+        {
+          "animation": "stand_drink",
+          "holding": "double_double",
+          "seconds": [
+            8,
+            18
+          ],
+          "weight": 2
+        },
+        {
+          "chat": true,
+          "seconds": [
+            12,
+            28
+          ],
+          "weight": 4
+        },
+        {
+          "animation": "phone_text",
+          "holding": "smartphone",
+          "seconds": [
+            6,
+            14
+          ],
+          "weight": 1.5
+        }
       ]
-    }
+    },
+    "staff": [
+      {
+        "npc": "deepa",
+        "pos": [
+          4.0,
+          1.125
+        ],
+        "facingDeg": 0,
+        "doing": [
+          {
+            "animation": "serve",
+            "seconds": [
+              5,
+              10
+            ],
+            "weight": 2
+          },
+          {
+            "animation": "stand_use",
+            "seconds": [
+              4,
+              8
+            ],
+            "weight": 2
+          },
+          {
+            "animation": "idle",
+            "seconds": [
+              4,
+              9
+            ]
+          }
+        ]
+      }
+    ]
   },
   "floors": [
     {
@@ -280,10 +412,10 @@
     {
       "asset": "stool",
       "pos": [
-        7,
+        7.775,
         2.75
       ],
-      "rotDeg": 0
+      "rotDeg": 90
     },
     {
       "asset": "cafe_table",
@@ -442,6 +574,38 @@
       "pos": [
         9,
         0.66
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "oldarmchair",
+      "pos": [
+        8.6,
+        7.7
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "cafe_table",
+      "pos": [
+        7.05,
+        4.35
+      ],
+      "rotDeg": 0
+    },
+    {
+      "asset": "dining_chair",
+      "pos": [
+        7.05,
+        5.075
+      ],
+      "rotDeg": 180
+    },
+    {
+      "asset": "stool",
+      "pos": [
+        7.05,
+        3.625
       ],
       "rotDeg": 0
     }

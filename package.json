@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "models": "bash scripts/models/build.sh",
+    "people": "bash scripts/models/people/build.sh",
     "icons": "node scripts/models/icons.cjs"
   },
   "dependencies": {

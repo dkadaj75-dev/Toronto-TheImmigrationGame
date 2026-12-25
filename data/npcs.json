@@ -4,7 +4,7 @@
       "id": "amara",
       "name": "Amara",
       "portrait": "npcs/amara.png",
-      "mesh": "/models/character.glb",
+      "mesh": "/models/people/amara.glb",
       "clipMap": null,
       "personality": {
         "cleanliness": 7,
@@ -20,13 +20,7 @@
         "sit",
         "watch_tv"
       ],
-      "bio": "Your first friend here. Two jobs, three side hustles, zero complaints until 2 a.m.",
-      "look": {
-        "colors": {
-          "top": "#e0a92e",
-          "skin": "#c98f63"
-        }
-      }
+      "bio": "Your first friend here. Two jobs, three side hustles, zero complaints until 2 a.m."
     },
     {
       "id": "Mahmoud",
@@ -63,17 +57,7 @@
       "name": "Doña Gloria",
       "bio": "From Pereira. Has been \"going back next year\" since 1998. Sells empanadas out of a cooler bag.",
       "portrait": "npcs/dona_gloria.png",
-      "mesh": "/models/character.glb",
-      "look": {
-        "colors": {
-          "top": "#c8202f",
-          "bottom": "#5a2f4a",
-          "hair": "#c9c4bc",
-          "skin": "#d9a57c"
-        },
-        "heightScale": 0.92,
-        "hat": "models/kit/hat_vueltiao.glb"
-      },
+      "mesh": "/models/people/dona_gloria.glb",
       "clipMap": null,
       "personality": {
         "cleanliness": 9,
@@ -89,23 +73,17 @@
         "sit",
         "watch_colombian_telenovelas",
         "eat"
-      ]
+      ],
+      "look": {
+        "hat": "models/kit/hat_vueltiao.glb"
+      }
     },
     {
       "id": "camilo",
       "name": "Camilo",
       "bio": "DJ, barber, tax consultant, and your cousin, somehow. Knows a guy.",
       "portrait": "npcs/camilo.png",
-      "mesh": "/models/Momo.glb",
-      "look": {
-        "colors": {
-          "top": "#f6c72b",
-          "bottom": "#1f4fa3",
-          "shoes": "#ff8a7a",
-          "skin": "#b97b4c"
-        },
-        "heightScale": 1.02
-      },
+      "mesh": "/models/people/camilo.glb",
       "clipMap": null,
       "personality": {
         "cleanliness": 2,
@@ -129,15 +107,7 @@
       "name": "Priya",
       "bio": "PhD in astrophysics. Scans parcels in Scarborough. The parcels are, technically, in motion.",
       "portrait": "npcs/priya.png",
-      "mesh": "/models/Natalia.glb",
-      "look": {
-        "colors": {
-          "top": "#7b4fa8",
-          "bottom": "#2b2d33",
-          "hair": "#3a2a2a",
-          "skin": "#b07a4c"
-        }
-      },
+      "mesh": "/models/people/priya.glb",
       "clipMap": null,
       "personality": {
         "cleanliness": 7,
@@ -160,17 +130,7 @@
       "name": "Kevin from LinkedIn",
       "bio": "\"Thrilled and humbled\" to announce everything. Third-generation Etobicoke. Says he is hustling.",
       "portrait": "npcs/kevin.png",
-      "mesh": "/models/Momo.glb",
-      "look": {
-        "colors": {
-          "top": "#dfe6f2",
-          "bottom": "#6d7480",
-          "skin": "#ffe3d3",
-          "hair": "#c9a24a"
-        },
-        "heightScale": 1.05,
-        "hat": "models/kit/hat_cap.glb"
-      },
+      "mesh": "/models/people/kevin.glb",
       "clipMap": null,
       "personality": {
         "cleanliness": 6,
@@ -192,17 +152,7 @@
       "name": "Jean-Guy",
       "bio": "Here from Québec for construction season. It has been eleven years of construction season.",
       "portrait": "npcs/jean_guy.png",
-      "mesh": "/models/Momo.glb",
-      "look": {
-        "colors": {
-          "top": "#e07b2c",
-          "bottom": "#3f5a7a",
-          "skin": "#f0c8ae",
-          "hair": "#8a4b2a"
-        },
-        "heightScale": 1.08,
-        "hat": "models/kit/hat_hard.glb"
-      },
+      "mesh": "/models/people/jean_guy.glb",
       "clipMap": null,
       "personality": {
         "cleanliness": 3,
@@ -225,16 +175,7 @@
       "name": "Coach Berta",
       "bio": "From Alberta, obviously. Survived the oil sands, professional arm wrestling and Finch station. Considers you \"soft\".",
       "portrait": "npcs/coach_berta.png",
-      "mesh": "/models/Natalia.glb",
-      "look": {
-        "colors": {
-          "top": "#17181c",
-          "bottom": "#c8202f",
-          "hair": "#f0d79a",
-          "skin": "#f6dccb"
-        },
-        "heightScale": 1.06
-      },
+      "mesh": "/models/people/coach_berta.glb",
       "clipMap": null,
       "personality": {
         "cleanliness": 8,
@@ -256,16 +197,7 @@
       "name": "Officer Linda",
       "bio": "IRCC, window 3. Has denied better than you before breakfast. Collects porcelain frogs.",
       "portrait": "npcs/officer_linda.png",
-      "mesh": "/models/character.glb",
-      "look": {
-        "colors": {
-          "top": "#1f4fa3",
-          "bottom": "#20242e",
-          "hair": "#a5512e",
-          "skin": "#f3d3bf"
-        },
-        "heightScale": 0.97
-      },
+      "mesh": "/models/people/officer_linda.glb",
       "clipMap": null,
       "personality": {
         "cleanliness": 10,
@@ -287,16 +219,7 @@
       "name": "Brad the Landlord",
       "bio": "Owns eleven basements. Lives in none. Will text \"hey bud\" before every rent increase.",
       "portrait": "npcs/brad.png",
-      "mesh": "/models/Momo.glb",
-      "look": {
-        "colors": {
-          "top": "#7f9ab5",
-          "bottom": "#cfc4a6",
-          "skin": "#f7cbb8",
-          "hair": "#d0b070"
-        },
-        "hat": "models/kit/hat_toque_blue.glb"
-      },
+      "mesh": "/models/people/brad.glb",
       "clipMap": null,
       "personality": {
         "cleanliness": 4,
@@ -310,6 +233,718 @@
       "arrivalDelayMinutes": 60,
       "visitorActions": [
         "sit",
+        "grab_a_beer"
+      ]
+    },
+    {
+      "id": "deepa",
+      "name": "Deepa",
+      "bio": "Shift supervisor at Tim Hortons. Has said \"double-double\" more often than her own name.",
+      "portrait": "npcs/deepa.png",
+      "mesh": "/models/people/deepa.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 8,
+        "intelligence": 7
+      },
+      "availableHours": {
+        "from": 5,
+        "to": 24
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "make_coffee"
+      ]
+    },
+    {
+      "id": "harpreet",
+      "name": "Harpreet",
+      "bio": "Drives a truck to Winnipeg and back to feel something. Brampton royalty.",
+      "portrait": "npcs/harpreet.png",
+      "mesh": "/models/people/harpreet.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 6,
+        "intelligence": 6
+      },
+      "availableHours": {
+        "from": 4,
+        "to": 23
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "eat"
+      ]
+    },
+    {
+      "id": "walt",
+      "name": "Walt",
+      "bio": "Retired in 1998. Same table, same coffee, same complaint about the coffee.",
+      "portrait": "npcs/walt.png",
+      "mesh": "/models/people/walt.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 5,
+        "intelligence": 5
+      },
+      "availableHours": {
+        "from": 5,
+        "to": 20
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "read_book"
+      ]
+    },
+    {
+      "id": "steve",
+      "name": "Big Steve",
+      "bio": "Season tickets for forty years of heartbreak. This is the year. It has been the year since 1967.",
+      "portrait": "npcs/steve.png",
+      "mesh": "/models/people/steve.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 2,
+        "intelligence": 3
+      },
+      "availableHours": {
+        "from": 10,
+        "to": 2
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "grab_a_beer",
+        "watch_tv_radio_canada"
+      ]
+    },
+    {
+      "id": "oksana",
+      "name": "Oksana",
+      "bio": "Feeds the ducks. The ducks report to her. Knows what you did in the stairwell.",
+      "portrait": "npcs/oksana.png",
+      "mesh": "/models/people/oksana.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 9,
+        "intelligence": 6
+      },
+      "availableHours": {
+        "from": 6,
+        "to": 21
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "read_book"
+      ]
+    },
+    {
+      "id": "liam",
+      "name": "Liam",
+      "bio": "Training for a marathon he mentions more than he runs.",
+      "portrait": "npcs/liam.png",
+      "mesh": "/models/people/liam.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 6,
+        "intelligence": 4
+      },
+      "availableHours": {
+        "from": 5,
+        "to": 23
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "run_treadmill"
+      ]
+    },
+    {
+      "id": "mei",
+      "name": "Mei",
+      "bio": "Tai chi at six, dumplings at seven, everybody's business by eight.",
+      "portrait": "npcs/mei.png",
+      "mesh": "/models/people/mei.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 9,
+        "intelligence": 8
+      },
+      "availableHours": {
+        "from": 5,
+        "to": 21
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "make_coffee"
+      ]
+    },
+    {
+      "id": "tariq",
+      "name": "Tariq",
+      "bio": "Two engineering degrees and a hot dog cart. The cart has never collapsed.",
+      "portrait": "npcs/tariq.png",
+      "mesh": "/models/people/tariq.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 7,
+        "intelligence": 10
+      },
+      "availableHours": {
+        "from": 8,
+        "to": 4
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "cook"
+      ]
+    },
+    {
+      "id": "margaret",
+      "name": "Margaret",
+      "bio": "Head librarian. Can silence a toddler at forty metres. Plays bass in a doom metal band.",
+      "portrait": "npcs/margaret.png",
+      "mesh": "/models/people/margaret.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 9,
+        "intelligence": 9
+      },
+      "availableHours": {
+        "from": 8,
+        "to": 22
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "read_book"
+      ]
+    },
+    {
+      "id": "wei",
+      "name": "Wei",
+      "bio": "Third degree. The first two are \"being evaluated\".",
+      "portrait": "npcs/wei.png",
+      "mesh": "/models/people/wei.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 4,
+        "intelligence": 9
+      },
+      "availableHours": {
+        "from": 8,
+        "to": 2
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "read_book"
+      ]
+    },
+    {
+      "id": "fatima",
+      "name": "Fatima",
+      "bio": "Studying for the pharmacist exam. Again. Already corrects the pharmacist.",
+      "portrait": "npcs/fatima.png",
+      "mesh": "/models/people/fatima.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 8,
+        "intelligence": 10
+      },
+      "availableHours": {
+        "from": 8,
+        "to": 23
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "read_book",
+        "make_coffee"
+      ]
+    },
+    {
+      "id": "dmitri",
+      "name": "Dmitri",
+      "bio": "Talks to the weights. They listen. Cries at every Tim Hortons commercial.",
+      "portrait": "npcs/dmitri.png",
+      "mesh": "/models/people/dmitri.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 6,
+        "intelligence": 3
+      },
+      "availableHours": {
+        "from": 5,
+        "to": 24
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv"
+      ]
+    },
+    {
+      "id": "chantal",
+      "name": "Chantal",
+      "bio": "Hot yoga, cold brew, room-temperature boyfriend.",
+      "portrait": "npcs/chantal.png",
+      "mesh": "/models/people/chantal.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 8,
+        "intelligence": 6
+      },
+      "availableHours": {
+        "from": 6,
+        "to": 24
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "dance_salsa"
+      ]
+    },
+    {
+      "id": "kofi",
+      "name": "Kofi",
+      "bio": "Ran the 400 for Ghana. Now runs for the 29 Dufferin, with similar results.",
+      "portrait": "npcs/kofi.png",
+      "mesh": "/models/people/kofi.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 7,
+        "intelligence": 6
+      },
+      "availableHours": {
+        "from": 6,
+        "to": 3
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "dance_salsa"
+      ]
+    },
+    {
+      "id": "valentina",
+      "name": "Valentina",
+      "bio": "Bartender. Pours by feeling for Latinos and by millilitre for everyone else.",
+      "portrait": "npcs/valentina.png",
+      "mesh": "/models/people/valentina.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 7,
+        "intelligence": 6
+      },
+      "availableHours": {
+        "from": 16,
+        "to": 6
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "pour_a_glass_of_wine"
+      ]
+    },
+    {
+      "id": "yulieth",
+      "name": "Yulieth",
+      "bio": "From Cali. Dances like the rent is due, because it is.",
+      "portrait": "npcs/yulieth.png",
+      "mesh": "/models/people/yulieth.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 7,
+        "intelligence": 5
+      },
+      "availableHours": {
+        "from": 12,
+        "to": 5
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "dance_salsa"
+      ]
+    },
+    {
+      "id": "duncan",
+      "name": "Duncan",
+      "bio": "Took one salsa class in 2019. Has been unstoppable since, medically speaking.",
+      "portrait": "npcs/duncan.png",
+      "mesh": "/models/people/duncan.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 5,
+        "intelligence": 5
+      },
+      "availableHours": {
+        "from": 10,
+        "to": 5
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "dance_salsa",
+        "grab_a_beer"
+      ]
+    },
+    {
+      "id": "whitcombe",
+      "name": "Professor Whitcombe",
+      "bio": "Teaches \"Canadian Experience 101\". Has never left Mississauga.",
+      "portrait": "npcs/whitcombe.png",
+      "mesh": "/models/people/whitcombe.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 5,
+        "intelligence": 4
+      },
+      "availableHours": {
+        "from": 8,
+        "to": 22
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "read_book",
+        "pour_a_glass_of_wine"
+      ]
+    },
+    {
+      "id": "arjun",
+      "name": "Arjun",
+      "bio": "International student. Pays three times the tuition, sleeps a third of the night.",
+      "portrait": "npcs/arjun.png",
+      "mesh": "/models/people/arjun.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 3,
+        "intelligence": 8
+      },
+      "availableHours": {
+        "from": 8,
+        "to": 4
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "eat"
+      ]
+    },
+    {
+      "id": "chloe",
+      "name": "Chloé",
+      "bio": "Moved from Montréal for a job. Tells everyone she is going back. Every day. Since 2014.",
+      "portrait": "npcs/chloe.png",
+      "mesh": "/models/people/chloe.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 6,
+        "intelligence": 7
+      },
+      "availableHours": {
+        "from": 9,
+        "to": 4
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "pour_a_glass_of_wine"
+      ]
+    },
+    {
+      "id": "tenzin",
+      "name": "Tenzin",
+      "bio": "Makes four hundred momos a day in Parkdale. Judges yours without saying a word.",
+      "portrait": "npcs/tenzin.png",
+      "mesh": "/models/people/tenzin.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 9,
+        "intelligence": 7
+      },
+      "availableHours": {
+        "from": 7,
+        "to": 23
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "cook"
+      ]
+    },
+    {
+      "id": "gary",
+      "name": "Gary",
+      "bio": "Security. Guards the ticket machine with his life. It ran out of paper in 2016.",
+      "portrait": "npcs/gary.png",
+      "mesh": "/models/people/gary.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 6,
+        "intelligence": 3
+      },
+      "availableHours": {
+        "from": 7,
+        "to": 20
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv"
+      ]
+    },
+    {
+      "id": "jorge",
+      "name": "Jorge",
+      "bio": "Took his number as a young man. It is almost his turn.",
+      "portrait": "npcs/jorge.png",
+      "mesh": "/models/people/jorge.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 6,
+        "intelligence": 6
+      },
+      "availableHours": {
+        "from": 8,
+        "to": 21
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "make_tinto"
+      ]
+    },
+    {
+      "id": "linh",
+      "name": "Linh",
+      "bio": "Filled out form IMM 5257 in blue ink. We do not talk about it.",
+      "portrait": "npcs/linh.png",
+      "mesh": "/models/people/linh.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 10,
+        "intelligence": 8
+      },
+      "availableHours": {
+        "from": 8,
+        "to": 22
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "read_book"
+      ]
+    },
+    {
+      "id": "blessing",
+      "name": "Blessing",
+      "bio": "Her application is in process. So is she. Laughs louder than the fire alarm.",
+      "portrait": "npcs/blessing.png",
+      "mesh": "/models/people/blessing.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 8,
+        "intelligence": 8
+      },
+      "availableHours": {
+        "from": 8,
+        "to": 1
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "dance_salsa",
+        "cook"
+      ]
+    },
+    {
+      "id": "stephanie",
+      "name": "Stephanie",
+      "bio": "Realtor. Calls closets \"dens\" and dens \"generational wealth\".",
+      "portrait": "npcs/stephanie.png",
+      "mesh": "/models/people/stephanie.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 9,
+        "intelligence": 3
+      },
+      "availableHours": {
+        "from": 8,
+        "to": 23
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "pour_a_glass_of_wine"
+      ]
+    },
+    {
+      "id": "ahmed",
+      "name": "Ahmed",
+      "bio": "Delivers forty dinners a night. Eats cereal over the sink.",
+      "portrait": "npcs/ahmed.png",
+      "mesh": "/models/people/ahmed.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 4,
+        "intelligence": 7
+      },
+      "availableHours": {
+        "from": 10,
+        "to": 4
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "eat"
+      ]
+    },
+    {
+      "id": "zoe",
+      "name": "Zoë",
+      "bio": "Barista, ceramicist, and treasurer of her polycule.",
+      "portrait": "npcs/zoe.png",
+      "mesh": "/models/people/zoe.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 3,
+        "intelligence": 7
+      },
+      "availableHours": {
+        "from": 7,
+        "to": 2
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "make_coffee"
+      ]
+    },
+    {
+      "id": "graham",
+      "name": "Graham",
+      "bio": "Drives the 501 streetcar. Short-turns it, emotionally as well.",
+      "portrait": "npcs/graham.png",
+      "mesh": "/models/people/graham.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 6,
+        "intelligence": 5
+      },
+      "availableHours": {
+        "from": 5,
+        "to": 24
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "watch_tv_radio_canada"
+      ]
+    },
+    {
+      "id": "sunita",
+      "name": "Sunita",
+      "bio": "Head nurse in Kerala, \"no Canadian experience\" in Scarborough. Fixed your posture while you read this.",
+      "portrait": "npcs/sunita.png",
+      "mesh": "/models/people/sunita.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 10,
+        "intelligence": 9
+      },
+      "availableHours": {
+        "from": 7,
+        "to": 23
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
+        "make_coffee"
+      ]
+    },
+    {
+      "id": "dylan",
+      "name": "Dylan",
+      "bio": "Has a podcast about not having a podcast. You have already been a guest.",
+      "portrait": "npcs/dylan.png",
+      "mesh": "/models/people/dylan.glb",
+      "clipMap": null,
+      "personality": {
+        "cleanliness": 2,
+        "intelligence": 5
+      },
+      "availableHours": {
+        "from": 9,
+        "to": 5
+      },
+      "visitDurationHours": 9,
+      "arrivalDelayMinutes": 45,
+      "visitorActions": [
+        "sit",
+        "watch_tv",
         "grab_a_beer"
       ]
     }

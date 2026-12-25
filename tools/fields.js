@@ -3,7 +3,8 @@
 //
 // Classic script exposing window.FieldKit (jsdom suites inject this source, like
 // condition-builder.js). A field is { key, label, type, … } where type is one of:
-//   text · area · number · check · select {options} · ids {options?} · lines {toLine?, fromLine?} · vec3
+//   text · area · number · check · select {options} · ids {options?} · lines {toLine?, fromLine?}
+//   vec3 · pair {placeholders} (two numbers, e.g. shortest and longest)
 //   cond {builder} · group {fields} (nested sparse object) · list {fields, make, addLabel, title}
 // `options` may be [[value,label],…] or a function returning that. `fields` may be a function of
 // the current object, so a row can change shape with its own type.
@@ -71,13 +72,14 @@
       if (value && !options.some(([id]) => id === value)) input.append(el('option', { value, textContent: `${value} (unknown)` }));
       input.value = value ?? '';
       input.addEventListener('change', () => write(input.value));
-    } else if (field.type === 'vec3') {
+    } else if (field.type === 'vec3' || field.type === 'pair') {
+      const names = field.type === 'pair' ? field.placeholders ?? ['from', 'to'] : ['x', 'y', 'z'];
       input = el('div', { className: 'fk-vec' });
-      [0, 1, 2].forEach((axis) => {
-        const part = el('input', { type: 'number', step: 'any', value: value?.[axis] ?? '', placeholder: 'xyz'[axis] });
+      names.forEach((name, axis) => {
+        const part = el('input', { type: 'number', step: 'any', value: value?.[axis] ?? '', placeholder: name, title: name });
         part.dataset.path = `${path}.${axis}`;
         part.addEventListener('input', () => {
-          const next = [...(obj[field.key] ?? [0, 0, 0])]; next[axis] = Number(part.value) || 0;
+          const next = [...(obj[field.key] ?? names.map(() => 0))]; next[axis] = Number(part.value) || 0;
           write(next.some(Boolean) ? next : undefined);
         });
         input.append(part);

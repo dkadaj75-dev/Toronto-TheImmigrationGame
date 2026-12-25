@@ -46,6 +46,7 @@ import { applyTheme } from './theme';
 import { compatibility, happinessSocialFactor } from './social';
 import { SocialRuntime } from './socialruntime';
 import { createSocialStage } from './socialstage';
+import { createBubbles } from './bubbles';
 import { phoneAutonomyCandidates } from './contacts';
 import { VisitAwayTracker } from './visit';
 import { crossedNightWindowBoundary } from './ambience';
@@ -74,6 +75,7 @@ import { animationFor, createActionFlow } from './actionflow';
 import { createTapHandler } from './taps';
 import { createSimOverlays } from './simoverlays';
 import { MovingPartsController } from './movingparts';
+import { betweenHands } from './actionprops';
 import { PHONE_TABS, wirePhone } from './phonewiring';
 import type { PhoneTab } from './phoneview';
 import { publicUrl } from './urls';
@@ -295,11 +297,13 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
       if (!pose || !key || !def) return undefined;
       const instance = { pos: [seat.position.x, seat.position.z] as [number, number], rotDeg: THREE.MathUtils.radToDeg(seat.rotation.y) };
       const candidates = seatLocationCandidates(def, pose, instance, def, data.tuning);
-      if (candidates.length < 2) return undefined;
-      const index = pickClosestFreeLocation(candidates, from, occupancy.claimedIndices(key));
+      if (!candidates.length) return undefined;
+      const pick = () => pickClosestFreeLocation(candidates, from, occupancy.claimedIndices(key));
+      let index = pick();
+      if (index === null && occupantId === 'player') { stage.crowd.makeRoom(seat); index = pick(); } // "sorry!"
       if (index === null) return null;
       occupancy.claim(key, index, occupantId);
-      return candidates[index].entry;
+      return candidates.length < 2 ? undefined : candidates[index].entry;
     };
   const seatReleaser = (occupantId: string) => () => occupancy.releaseOccupant(occupantId);
   agent.onClaimSeat = seatClaimer('player');
@@ -436,8 +440,9 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   const compatibilityWith = (personality: Record<string, number> | undefined) => data.social
     ? compatibility(Object.fromEntries(stats.personality), personality ?? {}, data.social).multiplier * happinessSocialFactor(data.social, happiness)
     : 1;
+  const bubbles = createBubbles(scene);
   const stage = createSocialStage(rt, {
-    sim, agent, stats, social, notify,
+    sim, agent, stats, social, notify, bubbles,
     visitorOptions: {
       scene,
       getData: () => data,
@@ -1088,6 +1093,11 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     return uses;
   };
 
+  const handsOn = (object: THREE.Object3D): THREE.Vector3 | null => {
+    const user = [agent, ...stage.agents()].find((person) => person.current?.target === object);
+    return user ? betweenHands(user.object) : null;
+  };
+
   // ---------------------------------------------------------------- frame loop
   const overlays = createSimOverlays(rt, { scene, sim, agent, stats, hud, canvas, container: shell.container, camera: cam.camera });
   let last = performance.now();
@@ -1113,12 +1123,13 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
     const at: [number, number] = [sim.position.x, sim.position.z];
     for (const door of doors.instances) door.update(sdt, at, agent.getPathPoints());
     exteriorTransit.update();
-    parts.update(sdt, world.children, activeUses());
+    parts.update(sdt, world.children, activeUses(), handsOn);
     accidents.tick(simClockSeconds);
     world.traverse((object) => { object.userData.spriteUpdate?.(sdt); });
     anim?.update(sdt);
     items.updateHands(sdt); // after the animated bone pose
     if (marker && data.tuning.character) marker.update(sdt, data.tuning.character);
+    bubbles.update(sdt);
     if (!away.isAway()) autonomy.update(sdt);
     simulate(sdt);
   };

@@ -10,6 +10,7 @@ import { resolveExterior, DEFAULT_BACKDROP_DISTANCE, type ResolvedBackdrop } fro
 import { classifyMeshPath, createSpriteInstance, createOverlayInstance, preloadGif } from './sprites';
 import { resolveScreenOverlay, overlayVisibleWhenOn, meshForStateId, allStateMeshes, type ResolvedScreenOverlay } from './stateviz';
 import { retargetTrackName, stripPositionTracks, resolveClipName, fileStem } from './fbxclips';
+import { fitClips, readClipLibrary, type ClipLibrary } from './sharedclips';
 import { resolveWindowConfig, windowFacePositions, windowPaneRect } from './windows';
 import { wallBehind, wallCutShownHeight, wallShouldCut, type WallSpan, type WallViewMode } from './wallview';
 import { resolveAssetLight, defaultAssetOn, defaultStateId, LEGACY_ON, LEGACY_OFF } from './assetstate';
@@ -854,6 +855,20 @@ export function normalizeModelToHeight(model: THREE.Object3D, height: number) {
 
 export interface LoadedCharacter { model: THREE.Group; clips: THREE.AnimationClip[] }
 
+const clipLibraries = new Map<string, Promise<ClipLibrary | null>>();
+function loadClipLibrary(url: string): Promise<ClipLibrary | null> {
+  let library = clipLibraries.get(url);
+  if (!library) {
+    library = new GLTFLoader().loadAsync(url).then((gltf) => readClipLibrary(gltf.scene, gltf.animations), (error) => {
+      clipLibraries.delete(url); // a lost connection may come back
+      console.warn(`Shared clips "${url}" failed to load; people without their own will not move.`, error);
+      return null;
+    });
+    clipLibraries.set(url, library);
+  }
+  return library;
+}
+
 // ------------------------------------------------------------------ FBX animation sources
 // A downloaded rigged character sometimes ships as a GLB body with its animation clips as
 // SEPARATE .fbx files (Mixamo-style exports). This section loads those and reuses game/fbxclips.ts
@@ -974,9 +989,14 @@ export function loadRiggedCharacter(character: CharacterTuning, trackInitialLoad
   if (unmatchedTracks.length) {
     console.warn(`FBX animation source(s) had ${unmatchedTracks.length} bone track(s) that didn't match the character rig (game/fbxclips.ts) — those tracks will be static in-game: ${unmatchedTracks.join(', ')}`);
   }
-  const clips = [...gltf.animations, ...extras.flat()];
+  let clips = [...gltf.animations, ...extras.flat()];
   const model = gltf.scene;
-  normalizeModelToHeight(model, character.heightMeters);
+  // People made by scripts/models/people are in real metres; downloaded rigs can be any size.
+  if (!model.userData.meters) normalizeModelToHeight(model, character.heightMeters);
+  if (!clips.length && character.sharedClips) {
+    const library = await loadClipLibrary(norm(character.sharedClips));
+    if (library) clips = fitClips(library, model, character.heightMeters);
+  }
   if (character.yawOffsetDeg) {
     // wrap so the yaw is baked inside; the agent freely rotates the outer group
     const inner = new THREE.Group();

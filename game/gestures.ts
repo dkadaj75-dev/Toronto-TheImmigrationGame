@@ -113,8 +113,8 @@ export class GesturePlayer {
 
   constructor(private rig: THREE.Object3D) {}
 
-  play(gesture: Gesture | null | undefined, contact: Contact = {}): void {
-    if (this.gesture !== (gesture ?? null)) this.time = 0;
+  play(gesture: Gesture | null | undefined, contact: Contact = {}, phase = 0): void {
+    if (this.gesture !== (gesture ?? null)) this.time = phase * (gesture?.seconds ?? 0);
     this.gesture = gesture ?? null;
     this.contact = contact;
   }

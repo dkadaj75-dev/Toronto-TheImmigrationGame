@@ -5,8 +5,9 @@ import type { ActionDef, AssetDef } from './data';
 import type { ActiveAction } from './sim';
 import { carriesSpawnedProduct } from './actionchain';
 import {
-  carryBoneTransform, hasCarryRotationLock, normalizeCarryBoneName, resolveLockedCarryEuler,
+  carryBoneTransform, DEFAULT_CARRY_BONE, hasCarryRotationLock, normalizeCarryBoneName, otherHand, PALM, resolveLockedCarryEuler,
 } from './carry';
+import { attachMesh } from './world';
 
 export interface TransientPropHost {
   spawnTransient(assetId: string, pos: [number, number], rotDeg?: number, now?: number): { key: string } | null;
@@ -33,6 +34,8 @@ interface CarriedPropState {
   actionDef: ActionDef;
   active: ActiveAction | null;
   group: THREE.Object3D;
+  /** The second one of a pair, in the other hand. */
+  twin?: THREE.Object3D | null;
   stableWorldEuler: THREE.Euler;
 }
 
@@ -78,8 +81,10 @@ export class CarriedPropController {
         THREE.MathUtils.degToRad(rotation[1]),
         THREE.MathUtils.degToRad(rotation[2]),
       )));
+    this.state?.twin?.removeFromParent();
     this.state = {
       key, actionDef, active, group,
+      twin: def?.pair ? putInHand(this.options.sim, def, otherHand(cfg.bone)) : null,
       stableWorldEuler: new THREE.Euler().setFromQuaternion(stableWorldQuaternion, 'XYZ'),
     };
     return true;
@@ -126,6 +131,7 @@ export class CarriedPropController {
   releaseBinding(key: string): boolean {
     if (this.state?.key !== key) return false;
     this.options.letGo?.(this.state.group);
+    this.state.twin?.removeFromParent();
     this.state = null;
     return true;
   }
@@ -136,6 +142,7 @@ export class CarriedPropController {
     if (state.active ? state.active !== active : state.actionDef.id !== active.action.id) return;
     if (this.transitioning) return;
     this.options.letGo?.(state.group);
+    state.twin?.removeFromParent();
     this.state = null;
     if (completed || state.actionDef.carriedAsset?.dropOnInterrupt === false) {
       this.options.transients.despawnTransient(state.key);
@@ -190,6 +197,28 @@ export function findCharacterBone(sim: THREE.Object3D, name: string): THREE.Obje
     if (!match && normalizeCarryBoneName(object.name) === wanted) match = object;
   });
   return match ?? sim;
+}
+
+/** A copy of the asset in one hand: company for the first one, or a visitor's coffee. It appears once
+ *  its model is loaded. Null when this rig has no such hand. */
+export function putInHand(person: THREE.Object3D, def: AssetDef, boneName: string | null = DEFAULT_CARRY_BONE): THREE.Object3D | null {
+  const bone = boneName ? findCharacterBone(person, boneName) : person;
+  if (bone === person) return null;
+  const prop = new THREE.Group();
+  void attachMesh(prop, def, { allowSprite: false });
+  attachGroupToBone(person, prop, bone, def.carryHandle, [0, 0, 0], [0, 0, 0], 1);
+  return prop;
+}
+
+/** The point between somebody's two palms, in the world; null without hands. */
+export function betweenHands(person: THREE.Object3D): THREE.Vector3 | null {
+  const palms = [DEFAULT_CARRY_BONE, otherHand(DEFAULT_CARRY_BONE)!].flatMap((name) => {
+    const bone = findCharacterBone(person, name);
+    if (bone === person) return [];
+    const scale = bone.getWorldScale(new THREE.Vector3());
+    return [bone.localToWorld(new THREE.Vector3(...PALM).divide(scale))];
+  });
+  return palms.length === 2 ? palms[0].add(palms[1]).multiplyScalar(0.5) : null;
 }
 
 /** Shared low-level attachment for generic props and the food registry's carried products. */

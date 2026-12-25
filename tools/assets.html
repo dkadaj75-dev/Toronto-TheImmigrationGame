@@ -561,6 +561,7 @@ function renderMovingPartsCard(a) {
     { key: 'angleDeg', label: 'Opens by (degrees)', type: 'number', hint: 'Negative opens the other way.' },
     { key: 'slide', label: 'Slides by (metres)', type: 'vec3', hint: 'For drawers and sliding doors.' },
     { key: 'spin', label: 'Spins (turns per second)', type: 'number', hint: 'Keeps turning while in use, like a washer drum.' },
+    { key: 'inHands', label: 'Goes where the hands are', type: 'check', hint: 'While in use, it follows the hands of whoever uses it (a barbell).' },
     { key: 'openSeconds', label: 'Opens in (s)', type: 'number' }, { key: 'closeSeconds', label: 'Closes in (s)', type: 'number', hint: 'Blank = same as opening.' },
     { key: 'holdSeconds', label: 'Stays open (s)', type: 'number', hint: 'Blank = until the action ends.' },
     { key: 'actions', label: 'Only for actions', type: 'ids', options: actions, hint: 'Blank = any use of the asset.' },
@@ -844,6 +845,7 @@ function renderEditor() {
     input.placeholder = axis; input.disabled = !a.carryHandle; handleCoords.appendChild(input);
   }
   handleCard.appendChild(frow('handle x / y / z', handleCoords));
+  handleCard.appendChild(frow('comes in a pair (one in each hand)', checkInput(() => a.pair === true, (value) => { if (value) a.pair = true; else delete a.pair; }, 'pair')));
   root.appendChild(handleCard);
 
   // --- sit/lie/use perch override (§7.8, roadmap item 1; `use` added ROADMAP_NEXT B2-3): sparse

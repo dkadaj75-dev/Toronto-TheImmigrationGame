@@ -142,6 +142,9 @@ export class SimAgent {
   }
 
   /** Route to a world position. Cancels any action. Returns false if no path exists. */
+  /** Everybody else's spots, so people do not stand inside each other (set by the stage). */
+  isSpotTaken?: (x: number, z: number) => boolean;
+
   goTo(x: number, z: number): boolean {
     this.stopAction();
     this.queued = null;
@@ -190,11 +193,14 @@ export class SimAgent {
       const usual = standSpotsFor(instance, def, this.tuning);
       const spots = back > 0 ? [...standSpotsFor(instance, def, this.tuning, back), ...usual] : usual;
       const close = back < 0 ? standSpotsFor(instance, def, this.tuning, back) : null; // walk up as usual, then step in
-      for (const [i, { pos }] of spots.entries()) {
+      const open = [...spots.entries()].filter(([, { pos }]) => {
         const cell = worldToCell(grid, pos[0], pos[1]);
-        if (!isWalkable(grid, cell) || !reached[cell.row * grid.cols + cell.col] || wallBetween(grid, pos, instance.pos)) continue;
+        return isWalkable(grid, cell) && reached[cell.row * grid.cols + cell.col] && !wallBetween(grid, pos, instance.pos);
+      });
+      const free = open.filter(([, { pos }]) => !this.isSpotTaken?.(pos[0], pos[1]));
+      for (const [i, { pos }] of free.length ? free : open) {
         // Walk through the safe cell centre, then act from the exact spot in front of the asset.
-        const [sx, sz] = cellCenter(grid, cell);
+        const [sx, sz] = cellCenter(grid, worldToCell(grid, pos[0], pos[1]));
         if (this.route(sx, sz, close?.[i]?.pos ?? pos)) return true;
       }
       for (const [x, z] of standCellsNear(grid, instance.pos)) {
@@ -204,6 +210,9 @@ export class SimAgent {
       return routeToPivot(obj); // enclosed on this side of the wall: old heuristic still gets close
     };
     const routeBesideSim = (obj: THREE.Object3D): boolean => {
+      // Across the counter from someone at work (game/crowd.ts), instead of climbing behind it.
+      const across = obj.userData.talkFrom as [number, number] | undefined;
+      if (across && this.route(across[0], across[1])) return true;
       const occupied = worldToCell(this.grid, obj.position.x, obj.position.z);
       const candidates: { pos: [number, number]; distance: number }[] = [];
       for (let rowOffset = -1; rowOffset <= 1; rowOffset++) {
@@ -228,6 +237,7 @@ export class SimAgent {
           this.queued = { action, target, seat, poseOverride, poseLocation: claimed ?? undefined };
           return true;
         }
+        if (seat === target) { this.halt(); return false; } // somebody sits there already
       }
     }
     const reachedTarget = target.userData?.npcId !== undefined
@@ -396,6 +406,33 @@ export class SimAgent {
     this.pathIndex = 0;
     this.actionArrival = actionArrival;
     return true;
+  }
+
+  /** Turns on the spot towards a point. */
+  faceToward(x: number, z: number): void {
+    const dx = x - this.object.position.x, dz = z - this.object.position.z;
+    if (Math.hypot(dx, dz) > 1e-3) this.turnTo = Math.atan2(dx, dz);
+  }
+
+  /** Skips the walk: people who were there before the player came in. */
+  arriveNow(): void {
+    const end = this.path[this.path.length - 1];
+    if (!end) return;
+    this.object.position.set(end[0], this.object.position.y, end[1]);
+    this.path = [end]; // the next update arrives, and starts what they came for
+    this.pathIndex = 0;
+  }
+
+  /** Where they are, or where they are walking to. */
+  get spot(): [number, number] {
+    const end = this.isMoving ? this.path[this.path.length - 1] : null;
+    return end ? [end[0], end[1]] : [this.object.position.x, this.object.position.z];
+  }
+
+  /** The things they are using or walking up to use: the target and the seat. */
+  get engagedWith(): THREE.Object3D[] {
+    const active = this.current ?? this.queued;
+    return active ? [active.target, ...(active.seat ? [active.seat] : [])] : [];
   }
 
   get isMoving(): boolean {

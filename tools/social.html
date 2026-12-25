@@ -236,7 +236,7 @@ function renderNpcs(){
 
     if(window.FieldKit) box.appendChild(window.FieldKit.form(npc,[
       { key:'bio', label:'Who they are', type:'area', rows:2, hint:'Shown on their contact card.' },
-      { key:'look', label:'Looks', type:'group', hint:'Dresses the shared character models, so new people need no new 3D files.', fields:[
+      { key:'look', label:'Looks', type:'group', hint:'Dresses the shared character models. People with their own file (models/people/…) come fully dressed: only height and hat work on them.', fields:[
         { key:'colors', label:'Colours', type:'group', fields:['top','bottom','shoes','hair','skin'].map((key)=>({ key, label:key, type:'text', placeholder:'#aa3344' })) },
         { key:'heightScale', label:'Height (1 = normal)', type:'number' },
         { key:'hat', label:'Hat model', type:'text', placeholder:'models/kit/hat_toque.glb', normalize:normalizeSourcePath },
@@ -273,6 +273,12 @@ function renderRelationship(){
   const root=$('levels'); root.innerHTML='';
   const talk=$('talkMenu'); talk.innerHTML='';
   if(window.FieldKit) talk.appendChild(window.FieldKit.form(state.social,[
+    { key:'chat', type:'group', label:'Speech bubbles', make:()=>({ topics:['icons/talk/rent.svg'] }), fields:[
+      { key:'secondsPerTurn', label:'Seconds before the other answers', type:'number' },
+      { key:'bubbleSeconds', label:'A bubble stays (seconds)', type:'number' },
+      { key:'bubbleMeters', label:'Bubble size (metres)', type:'number' },
+      { key:'topics', label:'Pictures', type:'lines', hint:'What people talk about when nothing else is set. Square pictures, one path per line.' },
+    ] },
     { key:'menu', type:'group', label:'Groups', addLabel:'+ Split long menus', make:()=>({ groups:[{ id:'friendly', name:'Friendly' }], flatUpTo:4, maxPerGroup:4 }), fields:[
       { key:'flatUpTo', label:'No groups up to … choices', type:'number', keep:true },
       { key:'maxPerGroup', label:'Most choices per group', type:'number', keep:true },
@@ -408,6 +414,7 @@ function renderInteractions(){
       { key:'group', label:'Menu group', type:'select', blank:'— always in the first ring —', options:()=>(state.social.menu?.groups||[]).map((g)=>[g.id,g.name||g.id]) },
       { key:'meeting', label:'Offered', type:'select', blank:'once they have met', options:[['first','only the first time they meet'],['any','always']] },
       { key:'cost', label:'Costs money', type:'number' },
+      { key:'topics', label:'Pictures in the bubbles', type:'lines', rows:2, hint:'Blank = the general ones.' },
       { key:'distanceMeters', label:'Distance between the two (m)', type:'number', hint:'Blank = the normal talking distance.' },
       { key:'emitsEvent', label:'Fires event', type:'select', blank:'— none —', options:()=>(state.events?.events||[]).map((e)=>[e.id,e.name||e.id]) },
       { key:'conditions', label:'Only offered if', type:'cond', builder:()=>conditionBuilder },

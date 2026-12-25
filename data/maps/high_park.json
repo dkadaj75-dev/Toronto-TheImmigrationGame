@@ -12,9 +12,163 @@
     "icon": "icons/kit/maple_tree.png",
     "travelMinutes": 20,
     "crowd": {
-      "max": 4,
-      "minutesBetweenArrivals": 60
-    }
+      "max": 12,
+      "minutesBetweenArrivals": 60,
+      "doing": [
+        {
+          "do": "sit",
+          "seconds": [
+            16,
+            36
+          ],
+          "weight": 3
+        },
+        {
+          "do": "sit",
+          "animation": "sit_eat",
+          "holding": "hotdog",
+          "seconds": [
+            12,
+            22
+          ],
+          "weight": 2
+        },
+        {
+          "do": "sit",
+          "animation": "Reading",
+          "holding": "book",
+          "seconds": [
+            18,
+            40
+          ],
+          "weight": 2
+        },
+        {
+          "do": "feed_ducks",
+          "seconds": [
+            12,
+            24
+          ],
+          "weight": 3
+        },
+        {
+          "do": "hug_tree",
+          "seconds": [
+            6,
+            12
+          ]
+        },
+        {
+          "do": "lean_lamppost",
+          "seconds": [
+            8,
+            18
+          ],
+          "weight": 1.5
+        },
+        {
+          "do": "buy_street_meat",
+          "animation": "stand_use",
+          "seconds": [
+            5,
+            9
+          ],
+          "weight": 2
+        },
+        {
+          "do": "negotiate_goose",
+          "seconds": [
+            5,
+            9
+          ]
+        },
+        {
+          "do": "grill_chorizo",
+          "seconds": [
+            12,
+            26
+          ],
+          "weight": 1.5
+        },
+        {
+          "at": "maple_tree",
+          "animation": "phone_text",
+          "holding": "smartphone",
+          "seconds": [
+            6,
+            12
+          ],
+          "weight": 2
+        },
+        {
+          "at": "pond",
+          "animation": "idle",
+          "seconds": [
+            8,
+            16
+          ]
+        },
+        {
+          "animation": "dance",
+          "seconds": [
+            5,
+            9
+          ],
+          "weight": 0.5
+        },
+        {
+          "chat": true,
+          "seconds": [
+            12,
+            28
+          ],
+          "weight": 6
+        },
+        {
+          "animation": "phone_text",
+          "holding": "smartphone",
+          "seconds": [
+            6,
+            14
+          ],
+          "weight": 1.5
+        }
+      ]
+    },
+    "staff": [
+      {
+        "npc": "tariq",
+        "pos": [
+          9.5,
+          2.875
+        ],
+        "facingDeg": 0,
+        "doing": [
+          {
+            "animation": "cook",
+            "seconds": [
+              6,
+              14
+            ],
+            "weight": 3
+          },
+          {
+            "animation": "serve",
+            "seconds": [
+              4,
+              8
+            ]
+          },
+          {
+            "animation": "idle",
+            "seconds": [
+              4,
+              8
+            ]
+          }
+        ]
+      }
+    ]
   },
   "floors": [
     {
@@ -226,10 +380,10 @@
     {
       "asset": "green_tree",
       "pos": [
-        15.5,
-        10.75
+        15.25,
+        10.5
       ],
-      "rotDeg": 45
+      "rotDeg": 60
     },
     {
       "asset": "park_bench",

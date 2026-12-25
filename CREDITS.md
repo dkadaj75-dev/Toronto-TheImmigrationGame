@@ -38,6 +38,14 @@ Jenelle van Heerden, Sergej Majboroda.
 
 Grown with [ez-tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck (MIT); leaves drawn for this game.
 
+## People (`public/models/people`)
+
+Built by `scripts/models/people`. Bodies, faces, clothes, shoes and hair come from [MakeHuman](http://www.makehumancommunity.org)
+and its community asset packs, all released as **CC0**: MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier),
+Margaret Toigo, Elvaerwyn, culturalibre, RehmanPolanski, aethelraed, mindfront, wdg; read from the npm package `ara3d-data` by
+Joshua Olatunde. **Changes**: reshaped, repainted, refitted to this game's skeleton, simplified. Hats, scarves, vests, name tags
+and prints were made for this game. Nobody here is a real person.
+
 ## Lettering
 
 Anton, Bebas Neue, Caveat, Great Vibes, Kaushan Script, Lobster, Oswald, Pacifico, Permanent Marker, Playfair Display,

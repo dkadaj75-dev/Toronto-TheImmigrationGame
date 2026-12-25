@@ -1,5 +1,29 @@
 {
   "conversationDistanceMeters": 0.8,
+  "chat": {
+    "secondsPerTurn": 2.8,
+    "bubbleSeconds": 2.2,
+    "bubbleMeters": 0.46,
+    "topics": [
+      "icons/talk/rent.svg",
+      "icons/talk/winter.svg",
+      "icons/talk/coffee.svg",
+      "icons/talk/plane.svg",
+      "icons/talk/money.svg",
+      "icons/talk/football.svg",
+      "icons/talk/music.svg",
+      "icons/talk/gossip.svg",
+      "icons/talk/joke.svg",
+      "icons/talk/heart.svg",
+      "icons/talk/arepa.svg",
+      "icons/talk/skull.svg",
+      "icons/talk/maple.svg",
+      "icons/talk/thumb.svg",
+      "icons/talk/streetcar.svg",
+      "icons/talk/passport.svg",
+      "icons/kit/raccoon.png"
+    ]
+  },
   "relationship": {
     "min": -100,
     "max": 100,
@@ -101,7 +125,12 @@
       "requiresLevelAtMost": null,
       "autonomyEligible": true,
       "censor": false,
-      "meeting": "first"
+      "meeting": "first",
+      "topics": [
+        "icons/talk/question.svg",
+        "icons/talk/thumb.svg",
+        "icons/talk/plane.svg"
+      ]
     },
     {
       "id": "intro_joke",
@@ -118,7 +147,11 @@
       "requiresLevelAtMost": null,
       "autonomyEligible": false,
       "censor": false,
-      "meeting": "first"
+      "meeting": "first",
+      "topics": [
+        "icons/talk/rent.svg",
+        "icons/talk/joke.svg"
+      ]
     },
     {
       "id": "intro_coat",
@@ -134,7 +167,11 @@
       "requiresLevelAtMost": null,
       "autonomyEligible": false,
       "censor": false,
-      "meeting": "first"
+      "meeting": "first",
+      "topics": [
+        "icons/talk/winter.svg",
+        "icons/talk/thumb.svg"
+      ]
     },
     {
       "id": "apologize",
@@ -150,7 +187,11 @@
       "requiresLevelAtLeast": null,
       "requiresLevelAtMost": "disliked",
       "autonomyEligible": false,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/maple.svg",
+        "icons/talk/heartbreak.svg"
+      ]
     },
     {
       "id": "small_talk",
@@ -166,7 +207,12 @@
       "requiresLevelAtLeast": "stranger",
       "requiresLevelAtMost": "acquaintance",
       "autonomyEligible": true,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/winter.svg",
+        "icons/talk/maple.svg",
+        "icons/talk/skull.svg"
+      ]
     },
     {
       "id": "chat",
@@ -198,7 +244,12 @@
       "requiresLevelAtMost": "good_friend",
       "autonomyEligible": true,
       "censor": false,
-      "emitsEvent": "event_ttc_story"
+      "emitsEvent": "event_ttc_story",
+      "topics": [
+        "icons/talk/streetcar.svg",
+        "icons/talk/skull.svg",
+        "icons/talk/angry.svg"
+      ]
     },
     {
       "id": "ask_home",
@@ -213,7 +264,12 @@
       "requiresLevelAtLeast": "acquaintance",
       "requiresLevelAtMost": "friend",
       "autonomyEligible": true,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/plane.svg",
+        "icons/talk/arepa.svg",
+        "icons/talk/football.svg"
+      ]
     },
     {
       "id": "gossip_landlord",
@@ -229,7 +285,12 @@
       "requiresLevelAtLeast": "friend",
       "requiresLevelAtMost": null,
       "autonomyEligible": true,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/gossip.svg",
+        "icons/talk/rent.svg",
+        "icons/talk/skull.svg"
+      ]
     },
     {
       "id": "hug",
@@ -246,7 +307,10 @@
       "requiresLevelAtMost": null,
       "autonomyEligible": true,
       "censor": false,
-      "distanceMeters": 0.35
+      "distanceMeters": 0.35,
+      "topics": [
+        "icons/talk/heart.svg"
+      ]
     },
     {
       "id": "cry_rent",
@@ -263,7 +327,11 @@
       "requiresLevelAtLeast": "good_friend",
       "requiresLevelAtMost": null,
       "autonomyEligible": true,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/rent.svg",
+        "icons/talk/heartbreak.svg"
+      ]
     },
     {
       "id": "landlord_joke",
@@ -279,7 +347,11 @@
       "requiresLevelAtLeast": "stranger",
       "requiresLevelAtMost": "friend",
       "autonomyEligible": true,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/rent.svg",
+        "icons/talk/joke.svg"
+      ]
     },
     {
       "id": "teach_spanish",
@@ -295,7 +367,12 @@
       "requiresLevelAtLeast": "acquaintance",
       "requiresLevelAtMost": "good_friend",
       "autonomyEligible": false,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/skull.svg",
+        "icons/talk/angry.svg",
+        "icons/talk/joke.svg"
+      ]
     },
     {
       "id": "officer_impression",
@@ -311,7 +388,12 @@
       "requiresLevelAtLeast": "friend",
       "requiresLevelAtMost": null,
       "autonomyEligible": true,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/passport.svg",
+        "icons/talk/question.svg",
+        "icons/talk/joke.svg"
+      ]
     },
     {
       "id": "dance_together",
@@ -328,7 +410,10 @@
       "requiresLevelAtLeast": "friend",
       "requiresLevelAtMost": null,
       "autonomyEligible": false,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/music.svg"
+      ]
     },
     {
       "id": "compliment_boots",
@@ -344,7 +429,11 @@
       "requiresLevelAtLeast": "acquaintance",
       "requiresLevelAtMost": "friend",
       "autonomyEligible": false,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/thumb.svg",
+        "icons/talk/winter.svg"
+      ]
     },
     {
       "id": "flirt",
@@ -360,7 +449,12 @@
       "requiresLevelAtLeast": "friend",
       "requiresLevelAtMost": null,
       "autonomyEligible": false,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/heart.svg",
+        "icons/talk/gossip.svg",
+        "icons/talk/question.svg"
+      ]
     },
     {
       "id": "hold_hands",
@@ -377,7 +471,11 @@
       "requiresLevelAtMost": null,
       "autonomyEligible": false,
       "censor": false,
-      "distanceMeters": 0.5
+      "distanceMeters": 0.5,
+      "topics": [
+        "icons/talk/heart.svg",
+        "icons/talk/winter.svg"
+      ]
     },
     {
       "id": "Kiss",
@@ -393,7 +491,10 @@
       "requiresLevelAtMost": null,
       "autonomyEligible": true,
       "censor": false,
-      "distanceMeters": 0.35
+      "distanceMeters": 0.35,
+      "topics": [
+        "icons/talk/heart.svg"
+      ]
     },
     {
       "id": "FRkiss",
@@ -409,7 +510,10 @@
       "requiresLevelAtMost": null,
       "autonomyEligible": true,
       "censor": true,
-      "distanceMeters": 0.35
+      "distanceMeters": 0.35,
+      "topics": [
+        "icons/talk/heart.svg"
+      ]
     },
     {
       "id": "foreplay",
@@ -431,7 +535,10 @@
           }
         ]
       },
-      "distanceMeters": 0.35
+      "distanceMeters": 0.35,
+      "topics": [
+        "icons/talk/heart.svg"
+      ]
     },
     {
       "id": "bed",
@@ -523,7 +630,11 @@
             ]
           }
         ]
-      }
+      },
+      "topics": [
+        "icons/talk/heart.svg",
+        "icons/talk/passport.svg"
+      ]
     },
     {
       "id": "exchange_numbers",
@@ -539,7 +650,11 @@
       "requiresLevelAtMost": null,
       "autonomyEligible": false,
       "censor": false,
-      "special": "exchangeContact"
+      "special": "exchangeContact",
+      "topics": [
+        "icons/talk/phone.svg",
+        "icons/talk/question.svg"
+      ]
     },
     {
       "id": "buy_round",
@@ -556,7 +671,11 @@
       "requiresLevelAtMost": null,
       "autonomyEligible": false,
       "censor": false,
-      "cost": 8
+      "cost": 8,
+      "topics": [
+        "icons/talk/coffee.svg",
+        "icons/talk/thumb.svg"
+      ]
     },
     {
       "id": "ask_reference",
@@ -580,7 +699,12 @@
             "neq": true
           }
         ]
-      }
+      },
+      "topics": [
+        "icons/talk/money.svg",
+        "icons/talk/thumb.svg",
+        "icons/talk/question.svg"
+      ]
     },
     {
       "id": "borrow_money",
@@ -604,7 +728,11 @@
             "lte": 200
           }
         ]
-      }
+      },
+      "topics": [
+        "icons/talk/money.svg",
+        "icons/talk/question.svg"
+      ]
     },
     {
       "id": "insult_poutine",
@@ -620,7 +748,11 @@
       "requiresLevelAtMost": "friend",
       "autonomyEligible": false,
       "censor": false,
-      "meeting": "any"
+      "meeting": "any",
+      "topics": [
+        "icons/talk/angry.svg",
+        "icons/talk/maple.svg"
+      ]
     },
     {
       "id": "eat_timbit",
@@ -636,7 +768,12 @@
       "requiresLevelAtLeast": "acquaintance",
       "requiresLevelAtMost": null,
       "autonomyEligible": false,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/coffee.svg",
+        "icons/talk/angry.svg",
+        "icons/talk/heartbreak.svg"
+      ]
     },
     {
       "id": "argue",
@@ -651,7 +788,11 @@
       "requiresLevelAtLeast": null,
       "requiresLevelAtMost": "acquaintance",
       "autonomyEligible": false,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/angry.svg",
+        "icons/talk/skull.svg"
+      ]
     },
     {
       "id": "Slap",
@@ -667,7 +808,10 @@
       "requiresLevelAtLeast": null,
       "requiresLevelAtMost": "disliked",
       "autonomyEligible": false,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/angry.svg"
+      ]
     },
     {
       "id": "ask_to_leave",
@@ -680,7 +824,11 @@
       "requiresLevelAtLeast": null,
       "requiresLevelAtMost": null,
       "autonomyEligible": false,
-      "censor": false
+      "censor": false,
+      "topics": [
+        "icons/talk/angry.svg",
+        "icons/talk/bed.svg"
+      ]
     }
   ],
   "phone": {

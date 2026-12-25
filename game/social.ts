@@ -16,6 +16,7 @@
 //     runtime container in the repo).
 
 import type { ActionMenuConfig } from './actionmenu';
+import type { ChatRules } from './crowdlife';
 
 // ---------------------------------------------------------------------------------------------------
 // Schema types (data/npcs.json + data/social.json). Kept in this module rather than game/data.ts so
@@ -86,6 +87,8 @@ export interface InteractionDef {
   /** engine-recognised side effect flag: "endVisit" (they leave) or "exchangeContact" (their number
    *  lands in the phone; hidden once you have it) */
   special?: string;
+  /** Pictures in the speech bubbles of this one; absent = the general `chat.topics`. */
+  topics?: string[];
   /** How far apart the two stand; absent = `conversationDistanceMeters`. Kisses want less. */
   distanceMeters?: number;
   /** Extra gate in the shared quest-condition namespace; unmet = not offered. */
@@ -120,6 +123,8 @@ export interface VisitTheirPlaceConfig {
 export interface SocialData {
   /** Default gap between two people talking. */
   conversationDistanceMeters?: number;
+  /** Small talk: whose turn it is and the pictures in the speech bubbles (game/crowdlife.ts). */
+  chat?: Partial<ChatRules>;
   relationship: RelationshipConfig;
   /** Sparse relationship-level multipliers for an NPC's authored base visit duration. */
   visitDuration?: { byLevel?: Record<string, number> };

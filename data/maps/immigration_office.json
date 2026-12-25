@@ -17,16 +17,173 @@
       "to": 17
     },
     "crowd": {
-      "max": 5,
-      "minutesBetweenArrivals": 45,
+      "max": 13,
+      "minutesBetweenArrivals": 60,
       "npcs": [
-        "officer_linda",
         "Mahmoud",
         "priya",
         "dona_gloria",
-        "jean_guy"
+        "jean_guy",
+        "harpreet",
+        "wei",
+        "fatima",
+        "arjun",
+        "jorge",
+        "linh",
+        "blessing",
+        "ahmed",
+        "sunita",
+        "tenzin",
+        "oksana",
+        "mei",
+        "yulieth",
+        "amara",
+        "kofi",
+        "camilo"
+      ],
+      "doing": [
+        {
+          "do": "sit",
+          "seconds": [
+            24,
+            60
+          ],
+          "weight": 6
+        },
+        {
+          "do": "sit",
+          "animation": "sit_eat",
+          "holding": "donut",
+          "seconds": [
+            12,
+            24
+          ],
+          "weight": 1
+        },
+        {
+          "do": "sit",
+          "animation": "Reading",
+          "holding": "newspaper",
+          "seconds": [
+            20,
+            45
+          ],
+          "weight": 2
+        },
+        {
+          "do": "sit",
+          "animation": "phone_text",
+          "holding": "smartphone",
+          "seconds": [
+            14,
+            30
+          ],
+          "weight": 3
+        },
+        {
+          "do": "ask_officer",
+          "animation": "Talking",
+          "seconds": [
+            8,
+            16
+          ],
+          "weight": 3
+        },
+        {
+          "do": "take_a_number",
+          "seconds": [
+            4,
+            7
+          ],
+          "weight": 1.5
+        },
+        {
+          "do": "stare_at_number",
+          "seconds": [
+            6,
+            14
+          ],
+          "weight": 2
+        },
+        {
+          "do": "water_cooler_gossip",
+          "seconds": [
+            5,
+            10
+          ]
+        },
+        {
+          "chat": true,
+          "seconds": [
+            12,
+            28
+          ],
+          "weight": 2
+        }
       ]
-    }
+    },
+    "staff": [
+      {
+        "npc": "officer_linda",
+        "pos": [
+          7.5,
+          1.5
+        ],
+        "facingDeg": 0,
+        "doing": [
+          {
+            "animation": "stand_use",
+            "seconds": [
+              6,
+              14
+            ],
+            "weight": 2
+          },
+          {
+            "animation": "idle",
+            "seconds": [
+              5,
+              12
+            ],
+            "weight": 2
+          },
+          {
+            "animation": "angry",
+            "seconds": [
+              2,
+              4
+            ],
+            "weight": 0.4
+          }
+        ]
+      },
+      {
+        "npc": "gary",
+        "pos": [
+          1.5,
+          4.25
+        ],
+        "facingDeg": 90,
+        "doing": [
+          {
+            "animation": "idle",
+            "seconds": [
+              8,
+              20
+            ],
+            "weight": 3
+          },
+          {
+            "animation": "look_up",
+            "seconds": [
+              3,
+              5
+            ],
+            "weight": 0.5
+          }
+        ]
+      }
+    ]
   },
   "floors": [
     {

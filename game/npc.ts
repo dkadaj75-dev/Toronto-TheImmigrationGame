@@ -11,6 +11,8 @@ import { Autonomy, type AutonomyStats } from './autonomy';
 import { contactOf } from './gestures';
 import { AnimController } from './anim';
 import { loadRiggedCharacter } from './world';
+import { DEFAULT_CARRY_BONE, otherHand } from './carry';
+import { putInHand } from './actionprops';
 import { applyLook, type NpcLook } from './npclook';
 import { effectiveNeedGain } from './stats';
 import { phoneGain, resolveVisitDurationHours, type PhoneGainResult, type SocialData } from './social';
@@ -68,6 +70,10 @@ export interface VisitTickHooks {
   /** Current level sampled exactly once after arrival routing succeeds. */
   relationshipLevel?(npc: NpcDef): string | null;
   onCallFallback?(npc: NpcDef, outcome: PhoneGainResult): void;
+  /** Works here: does not leave on their own. */
+  stays?(npc: NpcDef): boolean;
+  /** Shortest visit in this place, hours. */
+  minimumHours?(npc: NpcDef): number | undefined;
 }
 
 const idleState = (): VisitSaveState => ({
@@ -160,17 +166,17 @@ export class VisitLifecycle {
         return;
       }
       if (this.saved.resolvedVisitDurationMinutes === undefined) {
-        this.saved.resolvedVisitDurationMinutes = resolveVisitDurationHours(
+        this.saved.resolvedVisitDurationMinutes = 60 * Math.max(hooks.minimumHours?.(npc) ?? 0, resolveVisitDurationHours(
           npc.visitDurationHours,
           hooks.relationshipLevel?.(npc) ?? null,
           this.getSocial(),
-        ) * 60;
+        ));
       }
       this.saved.phase = 'entering';
       return;
     }
 
-    if (this.saved.phase !== 'visiting') return;
+    if (this.saved.phase !== 'visiting' || hooks.stays?.(npc)) return;
     this.saved.visitElapsedMinutes += deltaMinutes;
     const durationMinutes = this.saved.resolvedVisitDurationMinutes === undefined
       ? finiteNonNegative(npc.visitDurationHours) * 60
@@ -240,6 +246,10 @@ export interface NpcVisitorControllerOptions {
   wireSeatOccupancy?: (agent: SimAgent, npcId: string) => void;
   /** Overrides the map spawn for people who are already there (community-lot crowds). */
   getArrivalSpot?: () => { pos: [number, number]; facingDeg: number } | null;
+  /** Someone else decides what they do (game/crowdlife.ts): no free will, no social meter. */
+  directed?: boolean;
+  stays?: (npc: NpcDef) => boolean;
+  minimumHours?: () => number | undefined;
 }
 
 interface LiveVisitor {
@@ -258,6 +268,9 @@ interface LiveVisitor {
   entryStarted: boolean;
   entryClosed: boolean;
   exitTransitStarted: boolean;
+  /** What is in their hands. */
+  holding: AssetDef | null;
+  held: THREE.Object3D[];
 }
 
 interface PreparedVisitorRig {
@@ -292,9 +305,20 @@ export class NpcVisitorController {
   get state(): Readonly<VisitSaveState> { return this.lifecycle.state; }
   get visitorObject(): THREE.Group | null { return this.live?.root ?? null; }
   get visitorAgent(): SimAgent | null { return this.live?.agent ?? null; }
+  /** Inside, and not busy with the player. */
+  get isFree(): boolean { return !!this.live && this.lifecycle.state.phase === 'visiting' && !this.live.autonomyPaused; }
+
+  /** Puts a thing in their right hand (a pair in both), or empties them. */
+  hold(def: AssetDef | null): void {
+    const live = this.live;
+    if (!live || live.holding?.id === def?.id) return;
+    for (const thing of live.held) thing.removeFromParent();
+    live.holding = def;
+    live.held = !def ? [] : [putInHand(live.root, def), def.pair ? putInHand(live.root, def, otherHand(DEFAULT_CARRY_BONE)) : null].filter((thing) => thing !== null);
+  }
 
   /** S4 presentation/meter adapters. State math remains owned by VisitLifecycle. */
-  playInteraction(animation: string): void { this.live?.anim?.play(animation || 'idle'); }
+  playInteraction(animation: string, phase = 0): void { this.live?.anim?.play(animation || 'idle', undefined, phase); }
   stopInteraction(): void {
     const action = this.interactionAction;
     this.interactionAction = null;
@@ -378,6 +402,8 @@ export class NpcVisitorController {
       modelReadiness: (npc) => this.rigReadiness(npc),
       beginArrival: (npc) => this.spawn(npc),
       relationshipLevel: (npc) => this.options.getRelationshipLevel?.(npc.id) ?? null,
+      stays: this.options.stays,
+      minimumHours: this.options.minimumHours,
       onCallFallback: (npc, outcome) => {
         this.clearPreload();
         if (this.restoringVisit) { this.restoringVisit = false; return; }
@@ -399,7 +425,7 @@ export class NpcVisitorController {
       live.anim?.play('idle');
     }
 
-    if (this.lifecycle.state.phase === 'visiting' && !live.autonomyPaused) {
+    if (this.lifecycle.state.phase === 'visiting' && !live.autonomyPaused && !this.options.directed) {
       live.autonomy.update(sdtSeconds);
       live.decisionAcc += sdtSeconds;
       const decisionEvery = data.tuning.simulation.needsDecayTickSeconds;
@@ -458,7 +484,7 @@ export class NpcVisitorController {
       npc, root, agent, anim: prepared.anim, autonomyPaused: false, leaveOrdered: false,
       decisionAcc: 0, gainAcc: 0, loadToken: {},
       rigSignature: prepared.signature, transit: null,
-      entryStarted: true, entryClosed: true, exitTransitStarted: false,
+      entryStarted: true, entryClosed: true, exitTransitStarted: false, holding: null, held: [],
       autonomy: null as unknown as Autonomy,
     };
     live.autonomy = new Autonomy(
@@ -475,12 +501,12 @@ export class NpcVisitorController {
     );
     agent.onLocomotionChange = (moving) => {
       if (!live.anim) return;
-      live.anim.play(moving ? 'walk' : agent.current ? actionAnim(agent.current) : 'idle');
+      live.anim.play(moving ? 'walk' : agent.current ? actionAnim(agent.current) : 'idle', undefined, Math.random());
       if (moving) live.anim.setWalkSpeed(this.options.getData().tuning.movement.walkSpeed);
     };
     agent.onActionStart = (active) => {
       if (this.interactionAction === active.action) live.anim?.play('idle');
-      else live.anim?.play(actionAnim(active), contactOf(live.root, active, this.options.getData().assets.assets.find((def) => def.id === active.target.userData?.assetId)));
+      else live.anim?.play(actionAnim(active), contactOf(live.root, active, this.options.getData().assets.assets.find((def) => def.id === active.target.userData?.assetId)), Math.random());
     };
     agent.onActionStop = (active) => {
       if (this.interactionAction === active.action) this.interactionAction = null;

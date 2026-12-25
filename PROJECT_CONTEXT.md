@@ -1066,7 +1066,7 @@ An asset can author MULTIPLE sit/lie locations; any character (player or NPC) cl
 - **Lot**: a map with a `lot` block (`tagline, icon, fare, travelMinutes, openHours, crowd, conditions?`) is a public place. Seven ship: Tim Hortons, Public Library, High Park, La Rumba, Sweatshop Gym, Immigration Office, Maple Leaf College. Editor: Map Editor → **Public place**.
 - **Travel**: phone → Transit (`game/travel.ts`, pure). A place must be open when you ARRIVE. At closing time the sim is sent home. Shared tuning: `tuning.travel`.
 - **Home is kept**: `game/homestate.ts` snapshots home-bound systems on leaving and restores them on return. A save made while out stores the home, and loads there.
-- **Regulars**: NPCs listed in the lot's `crowd` appear there with their own look; `standApart` keeps talking sims from overlapping.
+- **Regulars**: NPCs listed in the lot's `crowd` appear there with their own look (now §7.89); `standApart` keeps talking sims from overlapping.
 
 ## 7.81 Events that ask, random life, achievements and endings — as-built (2026-12-22)
 
@@ -1150,3 +1150,15 @@ hand, or belongs to a public place (a map with `lot`). An object added in the As
 - **Feedback** (`game/highlight.ts`): white outline and name under the mouse, yellow outline while its menu is open. Replaces the wire boxes.
 - First home: the fridge moved to the end of the kitchen, so it no longer hides the stove from the default camera.
 - Tests: `test/picking.test.ts`.
+
+## 7.89 People everywhere — as-built (2026-12-25)
+
+- **41 people** in `data/npcs.json`, each with a body, face, clothes, story and opening hours of their own. All but Mahmoud are built by `scripts/models/people` (see its README) and share the player's movements: `tuning.character.sharedClips` points to a file with clips only, `game/sharedclips.ts` fits them to a body (taller legs, longer steps; same seat height). `npm run icons -- <id>` photographs the face for the phone.
+- **A place is full when you walk in**: 80 % of `lot.crowd.max` are already there and busy, the others come and go through the door. An empty `crowd.npcs` list lets everybody in. `crowd.stayHours` (default 8, a game day being 200 s) is the shortest visit; opening hours still end it.
+- **What they do** (`lot.crowd.doing`, drawn by `weight`): use something placed there (`do`, with a free seat or some room beside it), stand near something (`at`), stand around, or walk up to somebody for a `chat`. Each has a movement, something in the hands and a duration in real seconds. `game/crowdlife.ts` decides (pure), `game/crowd.ts` moves the bodies.
+- **Staff** (`lot.staff`): someone always at work at a spot, looking one way, or at a desk (`do` in their list). Behind a counter, customers and the player talk **across** it (`talkAcross`); nobody else goes back there. One named person can thus be found: Deepa at Tim Hortons, Margaret at the library, Tariq at his hot dog cart, Officer Linda at window 3.
+- **The player comes first**: people give up a seat or a machine the player asks for, and stop what they do when spoken to. A seat keeps its place while the player is on the way.
+- **Speech bubbles** (`game/bubbles.ts`): pictures, not text. `social.json → chat` (pictures, seconds per turn, size) for people among themselves; `topics` on an interaction for the player's own talks. Pictures live in `public/icons/talk`.
+- **Hands**: `AssetDef.pair` (dumbbells: one in each hand), `MovingPart.inHands` (the barbell follows the point between both palms, then goes back to its rack).
+- **Editing**: Map Editor → the *Public place* card has the crowd, its activities and the staff; staff are orange dots on the map (drag, `R` turns, `Delete` removes). Social Editor has the bubbles. `test/content.test.ts` refuses activities that a place cannot offer, staff inside furniture, objects nobody can walk up to, and places that would stand empty while open.
+- Tests: `test/crowdlife.test.ts`, `test/npc.test.ts`, `test/content.test.ts`, `test/tool-forms.test.mjs`.

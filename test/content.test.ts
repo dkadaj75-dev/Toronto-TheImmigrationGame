@@ -6,7 +6,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { InteractionsData, AssetsData, Condition, EventEffect, EventsData, JobsData, MapData, NotificationsData, QuestsData, SimStateData, StatsData, TuningData, VisasData } from '../game/data';
-import type { NpcsData } from '../game/npc';
+import { isNpcAvailable, type NpcsData } from '../game/npc';
+import { bakeNavGrid, isWalkable, reachableFrom, wallBetween, worldToCell } from '../game/nav';
+import { standSpotsFor } from '../game/facing';
 import type { SocialData } from '../game/social';
 import { ENGINE_ENDINGS, type ProgressData } from '../game/progress';
 import { LIFE_COUNTERS } from '../game/lifestats';
@@ -141,11 +143,62 @@ check('tuning names a real start', [A.map.has(tuning.game?.activeMap ?? 'condo')
 // and nothing is there for ever: it can be sold, got rid of, or belongs to a public place.
 {
   const objects = assets.assets.filter((def) => def.category !== 'door' && def.category !== 'window');
-  check('every object can be used', objects.filter((def) => !def.interactions.length).map((def) => def.id));
-  const inPublic = new Set(maps.filter((map) => map.lot).flatMap((map) => map.placedObjects.map((object) => object.asset)));
   const inHand = new Set(actions.actions.flatMap((action) => action.carriedAsset?.assetId ?? []));
+  check('every object can be used', objects.filter((def) => !def.interactions.length && !inHand.has(def.id)).map((def) => def.id));
+  const inPublic = new Set(maps.filter((map) => map.lot).flatMap((map) => map.placedObjects.map((object) => object.asset)));
   check('every object can be sold, got rid of, or belongs to a public place', objects.filter((def) => !(def.buyable !== false && def.sellable !== false)
     && !def.clearedBy?.length && !inPublic.has(def.id) && !inHand.has(def.id)).map((def) => def.id));
+}
+
+// Public places are full of people who know what to do there.
+{
+  const defs = new Map(assets.assets.map((def) => [def.id, def]));
+  const states = new Set(Object.keys(tuning.character?.clipMap ?? {}));
+  const people = new Map(npcs.npcs.map((npc) => [npc.id, npc]));
+  const problems: string[] = [], quiet: string[] = [], lost: string[] = [];
+  for (const map of maps) {
+    if (!map.lot) continue;
+    const { crowd, staff = [], openHours } = map.lot;
+    const here = map.placedObjects.flatMap((object) => defs.get(object.asset) ?? []);
+    const say = (what: string) => problems.push(`${map.id}: ${what}`);
+    const pool = crowd?.npcs?.length ? crowd.npcs : [...people.keys()];
+    for (const id of [...pool, ...staff.map((post) => post.npc)]) if (!people.has(id)) say(`nobody called ${id}`);
+    for (const activity of [...crowd?.doing ?? [], ...staff.flatMap((post) => post.doing ?? [])]) {
+      if (activity.do && !here.some((def) => def.interactions.includes(activity.do!))) say(`nothing here for ${activity.do}`);
+      if (activity.at && !here.some((def) => def.id === activity.at)) say(`no ${activity.at} here`);
+      if (activity.animation && !states.has(activity.animation)) say(`no movement ${activity.animation}`);
+      if (activity.holding && !defs.get(activity.holding)?.carryHandle) say(`${activity.holding} cannot be held`);
+      if (activity.seconds && !(activity.seconds[0] > 0 && activity.seconds[1] >= activity.seconds[0])) say(`odd duration ${activity.seconds}`);
+    }
+    const grid = bakeNavGrid(map, assets);
+    for (const post of staff) if (!isWalkable(grid, worldToCell(grid, ...post.pos))) lost.push(`${map.id}: ${post.npc} stands in something`);
+    const from = openHours?.from ?? 0, hours = ((openHours?.to ?? 24) - from + 24) % 24 || 24;
+    for (let h = 0; h < hours; h++) {
+      const about = pool.filter((id) => !staff.some((post) => post.npc === id) && isNpcAvailable(from + h, people.get(id)!.availableHours)).length;
+      if (about < (crowd?.max ?? 0) * 0.4) quiet.push(`${map.id} at ${(from + h) % 24}: ${about} of ${crowd?.max}`);
+    }
+  }
+  check('everything people do in public places can be done there', problems);
+  check('staff have room to stand', lost);
+  check('no place is deserted while it is open', quiet);
+  const pictures = [...social.chat?.topics ?? [], ...social.interactions.flatMap((interaction) => interaction.topics ?? [])];
+  check('speech bubbles have pictures', pictures.length && pictures.every((path) => present.has(path)) ? [] : pictures.filter((path) => !present.has(path)));
+}
+
+// Everything that can be used can also be walked up to, from where people come in.
+{
+  const defs = new Map(assets.assets.map((def) => [def.id, def]));
+  const cut = maps.flatMap((map) => {
+    const grid = bakeNavGrid(map, assets), reached = reachableFrom(grid, map.spawn.pos);
+    return map.placedObjects.filter((object) => {
+      const def = defs.get(object.asset);
+      return !!def?.interactions.length && !def.wallMounted && !standSpotsFor({ pos: object.pos, rotDeg: object.rotDeg ?? 0 }, def, tuning).some(({ pos }) => {
+        const cell = worldToCell(grid, pos[0], pos[1]);
+        return isWalkable(grid, cell) && reached[cell.row * grid.cols + cell.col] && !wallBetween(grid, pos, object.pos);
+      });
+    }).map((object) => `${map.id}: ${object.asset} at ${object.pos.join(',')}`);
+  });
+  check('every object can be walked up to', cut);
 }
 
 // People sit where they can use the table, and every home can cope with its own dishes.

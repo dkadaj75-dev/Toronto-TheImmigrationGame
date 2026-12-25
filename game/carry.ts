@@ -4,6 +4,14 @@ export type Vec3 = [number, number, number];
 export interface CarryAxisLocks { x?: boolean; y?: boolean; z?: boolean }
 export interface CarryBoneTransform { position: Vec3; scale: Vec3 }
 export const DEFAULT_CARRY_BONE = 'mixamorigRightHand';
+/** Middle of the palm in the hand bone's own axes, metres: fingers point along +y, the palm looks along +z. */
+export const PALM: Vec3 = [0, 0.085, 0.03];
+
+/** The same bone on the other side; null for one in the middle. */
+export function otherHand(bone: string): string | null {
+  if (/right/i.test(bone)) return bone.replace(/right/i, 'Left');
+  return /left/i.test(bone) ? bone.replace(/left/i, 'Right') : null;
+}
 
 /** Canonical bone key across Mixamo exports (`mixamorigRightHand`, `mixamorig:RightHand`,
  * `mixamorig2:RightHand`) and plain rig names (`RightHand`). */
