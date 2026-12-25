@@ -2001,7 +2001,7 @@
         ],
         "lots": [
           "high_park",
-          "jim_nortons"
+          "tim_hortons"
         ]
       },
       "cooldownSeconds": 2400,
@@ -2638,7 +2638,7 @@
         ],
         "lots": [
           "la_rumba",
-          "jim_nortons"
+          "tim_hortons"
         ]
       },
       "conditions": {
@@ -2799,7 +2799,7 @@
         ],
         "lots": [
           "high_park",
-          "jim_nortons",
+          "tim_hortons",
           "immigration_office"
         ]
       },

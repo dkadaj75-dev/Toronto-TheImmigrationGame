@@ -221,10 +221,10 @@
       ]
     },
     {
-      "id": "sveta",
-      "name": "Sveta",
-      "bio": "Coach. Survived Siberia, competitive gymnastics and Finch station. Considers you \"soft\".",
-      "portrait": "npcs/sveta.png",
+      "id": "coach_berta",
+      "name": "Coach Berta",
+      "bio": "From Alberta, obviously. Survived the oil sands, professional arm wrestling and Finch station. Considers you \"soft\".",
+      "portrait": "npcs/coach_berta.png",
       "mesh": "/models/Natalia.glb",
       "look": {
         "colors": {

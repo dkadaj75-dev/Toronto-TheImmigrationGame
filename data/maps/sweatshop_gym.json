@@ -20,7 +20,7 @@
       "max": 3,
       "minutesBetweenArrivals": 60,
       "npcs": [
-        "sveta",
+        "coach_berta",
         "kevin",
         "camilo",
         "jean_guy"

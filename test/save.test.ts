@@ -2,6 +2,7 @@
 
 import {
   SaveRegistry,
+  SAVE_VERSION,
   applyEnvelope,
   assembleEnvelope,
   extractSlotMeta,
@@ -28,7 +29,7 @@ console.log('save.test — registry and round-trip');
     restore: (payload) => { restored = payload; },
   });
   const envelope = assembleEnvelope(registry, { savedAt: '2026-07-18T12:00:00.000Z', name: 'Home', mapId: 'condo', gameHour: 8, playSeconds: 90 });
-  check('assembles current-version envelope', envelope.version === 1 && envelope.mapId === 'condo');
+  check('assembles current-version envelope', envelope.version === SAVE_VERSION && envelope.mapId === 'condo');
   check('collects opaque system payload', (envelope.systems.fake as { score: number }).score === 42);
   const result = applyEnvelope(registry, envelope);
   check('applies valid envelope', result.ok);
@@ -84,6 +85,16 @@ console.log('save.test — migrations and refusal');
   check('future refusal gives clear version reason', !future.ok && future.reason.includes('newer') && future.reason.includes('4'));
   const missingMigration = validateEnvelope(old, { currentVersion: 2 });
   check('missing migration is refused rather than guessed', !missingMigration.ok && missingMigration.reason.includes('No migration'));
+}
+
+{
+  const v1: SaveEnvelope = {
+    version: 1, savedAt: '2026-12-01T00:00:00.000Z', mapId: 'jim_nortons', gameHour: 9,
+    systems: { quests: { counters: { 'lot.jim_nortons': 3 } } },
+  };
+  const now = validateEnvelope(v1);
+  check('a v1 save finds the renamed café', now.ok && now.envelope.mapId === 'tim_hortons'
+    && JSON.stringify(now.envelope.systems) === '{"quests":{"counters":{"lot.tim_hortons":3}}}');
 }
 
 console.log('save.test — metadata');

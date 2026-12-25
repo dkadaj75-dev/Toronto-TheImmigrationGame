@@ -1,6 +1,6 @@
 // save.ts — pure, versioned runtime-save orchestration. No storage, DOM, or game-module coupling.
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const FUNDS_SYSTEM_ID = 'quests';
 
 export interface SaveEnvelope {
@@ -35,7 +35,11 @@ export interface SaveCore {
   migrations?: MigrationTable;
 }
 
-export const DEFAULT_SAVE_CORE: SaveCore = { currentVersion: SAVE_VERSION, migrations: {} };
+/** v2: the café goes by its real name, so visits, quests and "you are here" follow it. */
+const renameCafe: Migration = (envelope) => ({
+  ...JSON.parse(JSON.stringify(envelope).replace(/jim_nortons/g, 'tim_hortons')), version: 2,
+});
+export const DEFAULT_SAVE_CORE: SaveCore = { currentVersion: SAVE_VERSION, migrations: { 1: renameCafe } };
 
 export interface SaveSlotMeta {
   name?: string;

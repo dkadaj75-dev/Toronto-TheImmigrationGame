@@ -1063,7 +1063,7 @@ An asset can author MULTIPLE sit/lie locations; any character (player or NPC) cl
 
 ## 7.80 A city to explore: community lots — as-built (2026-12-22)
 
-- **Lot**: a map with a `lot` block (`tagline, icon, fare, travelMinutes, openHours, crowd, conditions?`) is a public place. Seven ship: Jim Nortons, Public Library, High Park, La Rumba, Sweatshop Gym, Immigration Office, Maple Leaf College. Editor: Map Editor → **Public place**.
+- **Lot**: a map with a `lot` block (`tagline, icon, fare, travelMinutes, openHours, crowd, conditions?`) is a public place. Seven ship: Tim Hortons, Public Library, High Park, La Rumba, Sweatshop Gym, Immigration Office, Maple Leaf College. Editor: Map Editor → **Public place**.
 - **Travel**: phone → Transit (`game/travel.ts`, pure). A place must be open when you ARRIVE. At closing time the sim is sent home. Shared tuning: `tuning.travel`.
 - **Home is kept**: `game/homestate.ts` snapshots home-bound systems on leaving and restores them on return. A save made while out stores the home, and loads there.
 - **Regulars**: NPCs listed in the lot's `crowd` appear there with their own look; `standApart` keeps talking sims from overlapping.

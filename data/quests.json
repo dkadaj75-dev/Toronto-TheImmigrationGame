@@ -462,7 +462,7 @@
       "id": "get_a_number",
       "name": "Networking",
       "description": "In Canada nobody says \"come over\". You must obtain a Number.\nTalk to people out there and ask for theirs.",
-      "hint": "Go somewhere with people (Jim Nortons, La Rumba), tap a person → Ask for their number.",
+      "hint": "Go somewhere with people (Tim Hortons, La Rumba), tap a person → Ask for their number.",
       "trigger": {
         "var": "quests.leave_the_basement.state",
         "eq": "done"
@@ -483,7 +483,7 @@
       "id": "side_hustle",
       "name": "Side hustle",
       "description": "Everybody here has one job and three \"projects\".\nSolve CAPTCHAs, or collect empties, five times.",
-      "hint": "Buy a desk (Buy → Electronics) for CAPTCHAs, or raid the blue bins in Low Park.",
+      "hint": "Buy a desk (Buy → Electronics) for CAPTCHAs, or raid the blue bins in High Park.",
       "trigger": {
         "var": "quests.first_shift.state",
         "eq": "done"
@@ -628,8 +628,8 @@
     {
       "id": "goose_diplomacy",
       "name": "Goose diplomacy",
-      "description": "The geese of Low Park run this city. Earn the respect of two of them.",
-      "hint": "Low Park → tap a goose → Negotiate. Bring patience and long trousers.",
+      "description": "The geese of High Park run this city. Earn the respect of two of them.",
+      "hint": "High Park → tap a goose → Negotiate. Bring patience and long trousers.",
       "trigger": {
         "var": "quests.leave_the_basement.state",
         "eq": "done"
@@ -648,8 +648,8 @@
     },
     {
       "id": "not_soft",
-      "name": "Sveta says you are soft",
-      "description": "Coach Sveta looked at your arms and laughed in three languages.\nReach 15 Fitness.",
+      "name": "Coach Berta says you are soft",
+      "description": "Coach Berta looked at your arms and laughed in three languages.\nReach 15 Fitness.",
       "hint": "Sweatshop Fitness (Transit), a treadmill at home, or dancing. Physical jobs pay better with fitness.",
       "trigger": {
         "any": [

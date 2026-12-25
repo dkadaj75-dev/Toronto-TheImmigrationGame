@@ -2138,7 +2138,7 @@
     },
     {
       "id": "cafe_counter",
-      "name": "Jim Nortons counter",
+      "name": "Tim Hortons counter",
       "category": "surfaces",
       "mesh": "models/kit/cafe_counter.glb",
       "buyPrice": 1400,

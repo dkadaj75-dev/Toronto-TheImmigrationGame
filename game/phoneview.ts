@@ -225,7 +225,7 @@ export class PhoneView {
 
   private renderContacts(args: PhoneViewData): void {
     if (args.contacts.length === 0) {
-      this.body.appendChild(phoneEmpty('Nobody yet. Take the Transit tab to Jim Nortons or Low Park, talk to people, and exchange numbers.'));
+      this.body.appendChild(phoneEmpty('Nobody yet. Take the Transit tab to Tim Hortons or High Park, talk to people, and exchange numbers.'));
       return;
     }
     for (const contact of args.contacts) {

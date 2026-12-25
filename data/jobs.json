@@ -225,7 +225,7 @@
     },
     {
       "id": "barista",
-      "name": "Jim Nortons",
+      "name": "Tim Hortons",
       "requirements": {
         "var": "skills.charisma",
         "gte": 2
@@ -765,7 +765,7 @@
           }
         },
         {
-          "suffix": "Sveta’s Equal",
+          "suffix": "Berta’s Equal",
           "payPerShift": 480,
           "promoteChancePercent": 0,
           "requirements": {
