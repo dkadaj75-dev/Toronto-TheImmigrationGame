@@ -960,6 +960,8 @@ export interface CharacterTuning {
   yawOffsetDeg?: number;
   /** cross-fade duration between clips, seconds */
   crossFadeSeconds: number;
+  /** How long the body takes to get onto a seat or off it (game/glide.ts), default 0.45. */
+  settleSeconds?: number;
   /** ground speed (units/s) the walk clip was authored at; playback rate = walkSpeed / this */
   walkClipSpeedReference: number;
   /** root height while sitting on a seat / lying on a bed (replaces the old hardcoded 0.25/0.55) */

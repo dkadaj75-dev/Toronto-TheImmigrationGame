@@ -165,6 +165,9 @@ export interface MarkerInstance {
   dispose(): void;
 }
 
+/** Metres per second: much faster than anybody walks. */
+const CATCH_UP = 6;
+
 /**
  * Creates the marker and adds it to `scene`. `characterRoot` is read (position only, every
  * update()) to follow walking/turning — never its rotation, see the module doc comment.
@@ -201,7 +204,11 @@ export function createMarkerInstance(
     pivot,
     update(dtSeconds, char) {
       elapsed += dtSeconds;
-      pivot.position.copy(characterRoot.position); // translation only — rotation deliberately never read, see ANCHOR DESIGN
+      // Translation only — rotation deliberately never read, see ANCHOR DESIGN. Somebody who sits down is on
+      // the seat at once (glide.ts): the marker slides there instead of jumping.
+      const gap = pivot.position.distanceTo(characterRoot.position);
+      if (gap > 1.5) pivot.position.copy(characterRoot.position);
+      else if (gap > 0) pivot.position.lerp(characterRoot.position, Math.min(1, (CATCH_UP * dtSeconds) / gap));
 
       const cfg = resolveMarkerConfig(char.marker);
       if (cfg.mesh !== meshSig) rebuild(cfg.mesh);

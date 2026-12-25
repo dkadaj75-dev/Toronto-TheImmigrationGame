@@ -431,6 +431,7 @@ export async function startGame(shell: GameShell, initialLoadSlotId?: string): P
   boot.registering = false;
   bootScreen.loads.seal();
 
+  agent.onSettle = (from, sittingDown) => anim?.settle(from, sittingDown);
   agent.onLocomotionChange = (moving) => {
     if (moving) { anim?.play('walk'); anim?.setWalkSpeed(data.tuning.movement.walkSpeed); return; }
     if (!agent.current) anim?.play('idle');

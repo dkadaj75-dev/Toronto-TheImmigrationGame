@@ -505,6 +505,7 @@ export class NpcVisitorController {
       ),
       { allowedActionIds: () => live.npc.visitorActions ?? [] },
     );
+    agent.onSettle = (from, sittingDown) => live.anim?.settle(from, sittingDown);
     agent.onLocomotionChange = (moving) => {
       if (!live.anim) return;
       if (moving) live.anim.setWalkSpeed(this.options.getData().tuning.movement.walkSpeed);

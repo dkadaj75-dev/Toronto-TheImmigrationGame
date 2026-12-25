@@ -189,7 +189,7 @@ def diploma_printer():
 
 def park_gate():
     """The way into High Park: two stone pillars, an iron arch and a gate nobody ever oiled."""
-    ir = iron('#20282a'); st = mat('pillar', '#f1ead9', .85, 0, tex='wall_stone', size=1.1, mix=.6, grime=.3); cp = mat('capstone', '#d9d3c4', .8, 0, tex='floor_concrete', size=.9, mix=.35, grime=.2)
+    ir = iron('#20282a'); st = mat('pillar', '#f1ead9', .85, 0, tex='wall_stone', size=1.1, mix=.6, grime=.3); cp = mat('capstone', '#d2ccbd', .85, 0, bump=.35, bscale=45, vary=.10, grime=.25)
     for x in (-.75, .75):
         box((x, .06, 0), (.42, .12, .42), cp, .015, 3); box((x, .80, 0), (.36, 1.40, .36), st, .012, 3); box((x, 1.535, 0), (.45, .07, .45), cp, .016, 3); box((x, 1.59, 0), (.34, .05, .34), cp, .014, 3); sphere((x, 1.73, 0), .125, cp, n=28, k=16)
     arch = lambda r, k: [(-.75 + 1.5 * i / 24, 1.86 + r + k * math.sin(math.pi * i / 24), 0) for i in range(25)]

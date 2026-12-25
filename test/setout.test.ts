@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { setOutPlace, SetOut } from '../game/setout';
 import { PuffView, puffCount, puffsAt } from '../game/puffs';
 import { boxOf } from '../game/picking';
+import { Glide, standOf, stillToGo } from '../game/glide';
 import { AccidentsController } from '../game/accidents';
 import { createSurvivalFlow, type SurvivalFlowDeps } from '../game/survivalflow';
 import { SimAgent, type ActiveAction } from '../game/sim';
@@ -87,6 +88,29 @@ const known = new Map(live.assets.assets.map((def) => [def.id, def]));
   for (let i = 0; i < 60; i++) agent.update(1 / 30);
   check('she sits down to play', agent.current?.action.id === 'play' && !!agent.current.seat, agent.current?.action.id);
   check('and looks straight ahead', Math.abs(Math.cos(body.rotation.y) + 1) < 1e-3, body.rotation.y);
+}
+
+{ // sitting down: there at once for the game, a moment later for the eye
+  const holder = new THREE.Group(), body = new THREE.Group(); holder.add(body); body.position.y = 0.02;
+  const seen = () => { holder.updateMatrixWorld(true); const at = body.getWorldPosition(new THREE.Vector3()); return [at.x, at.y, at.z]; };
+  const facing = () => { const ahead = new THREE.Vector3(0, 0, 1).applyQuaternion(body.getWorldQuaternion(new THREE.Quaternion())); return [ahead.x, ahead.z]; };
+  const glide = new Glide(body);
+  holder.position.set(1, 0, 1); holder.rotation.y = Math.PI; // walks up, looking at the chair
+  const from = standOf(holder);
+  holder.position.set(1, 0.13, 0.3); holder.rotation.y = 0; // sits, looking away from it
+  glide.start(from, 0.5, true);
+  check('the body is still where it stood', near(seen(), [1, 0.02, 1]) && near(facing(), [0, -1]), [seen(), facing()]);
+  glide.update(0.25); const half = seen();
+  check('soon it is nearly there', half[2] > 0.3 && half[2] < 0.42 && half[1] > 0.12 && half[1] < 0.16, half);
+  const up = standOf(holder); holder.position.set(1, 0, 1); holder.rotation.y = Math.PI;
+  glide.start(up, 0.5, false);
+  check('up again half-way: nothing jumps', near(seen(), half), [seen(), half]);
+  glide.update(0.6); check('and it ends exactly where the person is', near(seen(), [1, 0.02, 1]) && near(facing(), [0, -1]), [seen(), facing()]);
+  const floor = standOf(holder); holder.position.set(1, 0.3, 0.2);
+  glide.start(floor, 0.5, true); glide.update(0.08);
+  check('into bed over the footboard, not through it', seen()[1] > 0.4, seen());
+  glide.stop(); check('a new map ends it at once', near(seen(), [1, 0.32, 0.2]), seen());
+  check('sitting leads, getting up lags', stillToGo(0.4, true) < 0.25 && stillToGo(0.4, false) > 0.6 && stillToGo(1, true) === 0 && stillToGo(1, false) === 0);
 }
 
 { // a fire burns on top of the thing, and whoever is putting it out does not run away

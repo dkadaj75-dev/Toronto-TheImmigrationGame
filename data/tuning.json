@@ -210,6 +210,7 @@
     "heightMeters": 1.55,
     "yawOffsetDeg": 0,
     "crossFadeSeconds": 0.25,
+    "settleSeconds": 0.45,
     "walkClipSpeedReference": 2,
     "sitHeight": 0.25,
     "lieHeight": 0.55,

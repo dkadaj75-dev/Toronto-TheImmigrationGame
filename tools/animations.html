@@ -139,13 +139,14 @@ window.AnimTool = (() => {
   ];
   const DEFAULT_CHARACTER = {
     meshPath: '/models/character.glb', heightMeters: 1.55, yawOffsetDeg: 0,
-    crossFadeSeconds: 0.25, walkClipSpeedReference: 2.0, sitHeight: 0.25, lieHeight: 0.55,
+    crossFadeSeconds: 0.25, settleSeconds: 0.45, walkClipSpeedReference: 2.0, sitHeight: 0.25, lieHeight: 0.55,
     clipMap: {}, animationPaths: [],
   };
   const NUM_FIELDS = [
     ['heightMeters', 'Height (m)', 0.5, 3],
     ['yawOffsetDeg', 'Yaw offset (°) — if the model doesn\u2019t face +Z', -180, 360],
     ['crossFadeSeconds', 'Cross-fade (s)', 0, 2],
+    ['settleSeconds', 'Sitting down, getting up (s)', 0, 2],
     ['walkClipSpeedReference', 'Walk clip authored speed (units/s)', 0.1, 10],
     ['sitHeight', 'Sit height (root y on seats)', 0, 2],
     ['lieHeight', 'Lie height (root y on beds)', 0, 2],

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import type { TuningData, ActionDef, GameData, AssetDef, UsePoseEntry } from './data';
 import { findPath, nearestWalkable, worldToCell, cellCenter, isWalkable, reachableFrom, standCellsNear, wallBetween, type NavGrid } from './nav';
 import { placeSettingFor, TABLE_REACH } from './surfaces';
+import { standOf, type Stand } from './glide';
 import { isInFrontHalfSpace, viewingPointFor, standSpotsFor, standingFaceDeg, usePoseFor, usePoseForEntry, type FacingInstance } from './facing';
 
 /** THREE.Object3D → the {pos, rotDeg} shape facing.ts's pure math works with. Objects are
@@ -119,6 +120,9 @@ export class SimAgent {
   /** undefined = legacy/single location; null = authored multi-location asset is fully occupied. */
   onClaimSeat: ((action: ActionDef, seat: THREE.Object3D, fromPos: [number, number]) => UsePoseEntry | null | undefined) | null = null;
   onReleaseSeat: (() => void) | null = null;
+  /** Put on a seat, in a bed or a shower, or back on their feet, in one step from `from`. Null = moved
+   *  somewhere else altogether. */
+  onSettle: ((from: Stand | null, sittingDown?: boolean) => void) | null = null;
   /** true once the rigged GLB is attached: real clips replace the transform-pose hacks */
   hasRig = false;
   private wasMoving = false;
@@ -296,6 +300,7 @@ export class SimAgent {
     this.turnTo = null;
     this.object.position.set(x, 0, z);
     this.object.rotation.set(0, (facingDeg * Math.PI) / 180, 0);
+    this.onSettle?.(null);
   }
 
   // --- stand-in poses (replaced by real animation clips when the rigged GLB lands) ---
@@ -394,9 +399,11 @@ export class SimAgent {
 
   private restorePose() {
     if (!this.savedPose) return;
+    const from = standOf(this.object);
     this.object.position.copy(this.savedPose.pos); // back to the stand cell beside the seat
     this.object.rotation.x = this.savedPose.rotX;
     this.savedPose = null;
+    this.onSettle?.(from, false);
   }
 
   private route(x: number, z: number, actionArrival: [number, number] | null = null): boolean {
@@ -521,7 +528,7 @@ export class SimAgent {
       // B10-12: B10-8's route endpoint remains the safe pose used for later restoration, while
       // the live action returns to useSpotFor's precise footprint-edge point. Generic standing
       // actions keep that precise position; sit/lie/authored-use poses replace it visually.
-      const safeGroundPose = this.actionArrival ? p.clone() : undefined;
+      const safeGroundPose = this.actionArrival ? p.clone() : undefined, from = standOf(this.object);
       if (this.actionArrival) {
         p.x = this.actionArrival[0];
         p.z = this.actionArrival[1];
@@ -538,6 +545,7 @@ export class SimAgent {
         const dx = a.target.position.x - p.x, dz = a.target.position.z - p.z;
         if (Math.hypot(dx, dz) > 1e-3) this.object.rotation.y = Math.atan2(dx, dz);
       }
+      if (this.savedPose) this.onSettle?.(from);
       this.onActionStart?.(a);
     }
     // Say at once that the walk is over: a step later it would overwrite what they do by then.

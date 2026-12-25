@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import type { CharacterTuning } from './data';
 import { GesturePlayer, type Contact } from './gestures';
 import { normalizeCarryBoneName } from './carry';
+import { Glide, type Stand } from './glide';
 
 const OVERLAY_BONES = new Set(['spine', 'spine1', 'spine2', 'head', 'rightarm', 'rightforearm', 'leftarm', 'leftforearm']);
 
@@ -26,6 +27,7 @@ export class AnimController {
    *  so their clean pose is put back before every update. */
   private overlay: { bone: THREE.Object3D; clean: THREE.Quaternion }[] = [];
   private posed = false;
+  private readonly glide: Glide;
 
   constructor(
     root: THREE.Object3D,
@@ -34,6 +36,7 @@ export class AnimController {
   ) {
     this.mixer = new THREE.AnimationMixer(root);
     this.gestures = new GesturePlayer(root);
+    this.glide = new Glide(root);
     root.traverse((bone) => {
       if (OVERLAY_BONES.has(normalizeCarryBoneName(bone.name))) this.overlay.push({ bone, clean: bone.quaternion.clone() });
     });
@@ -101,6 +104,11 @@ export class AnimController {
     this.actionFor(this.walkClip).setEffectiveTimeScale(unitsPerSecond / ref);
   }
 
+  /** The person has just been put on a seat, or back on their feet: the body follows. Null = no gliding. */
+  settle(from: Stand | null, sittingDown = true): void {
+    if (from) this.glide.start(from, this.tuning.settleSeconds ?? 0.45, sittingDown); else this.glide.stop();
+  }
+
   /** Advance the mixer. Pass simulation dt (speed-scaled) so pause freezes animation. */
   update(dt: number) {
     if (dt <= 0 && this.posed) return; // paused: keep the pose, hands included
@@ -108,6 +116,7 @@ export class AnimController {
     for (const { bone, clean } of this.overlay) bone.quaternion.copy(clean);
     this.mixer.update(dt);
     for (const { bone, clean } of this.overlay) clean.copy(bone.quaternion);
+    this.glide.update(dt);
     this.gestures.update(dt);
   }
 
